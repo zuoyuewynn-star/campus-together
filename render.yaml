@@ -1,0 +1,12 @@
+services:
+  - type: web
+    name: campus-together
+    runtime: docker
+    plan: free
+    envVars:
+      - key: ARK_API_KEY
+        sync: false
+      - key: ARK_MODEL_ID
+        sync: false
+      - key: CAMPUS_DAILY_LIMIT
+        value: "30"
