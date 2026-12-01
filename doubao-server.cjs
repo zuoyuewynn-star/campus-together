@@ -14,6 +14,10 @@ function publicLibraryRecord(input) {
     record[key] = input[key];
   }
   if (!record.name.trim() || !record.place.trim() || !record.time.trim()) return null;
+  if (input.formatDetail !== undefined) {
+    if (typeof input.formatDetail !== 'string' || input.formatDetail.length > 80) return null;
+    record.formatDetail = input.formatDetail;
+  }
   if (!Array.isArray(input.checks) || input.checks.length !== 7) return null;
   record.checks = [];
   for (const check of input.checks) {
