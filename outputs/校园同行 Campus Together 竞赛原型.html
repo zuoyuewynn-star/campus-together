@@ -199,10 +199,42 @@ label.check-label input[type=checkbox]{inline-size:1em;block-size:1em;min-inline
 main{padding-top:24px;padding-bottom:36px}
 .hero{margin:0 0 30px;padding:clamp(22px,4vw,38px)}
 .hero p{max-width:48ch}
-.library-header{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px 20px;margin-block-end:22px}
+.library-header{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px 20px;padding-block-end:20px;margin-block-end:24px;border-block-end:1px solid var(--line)}
 .library-header h2{margin:0}
-#public-library[data-section="query"] .library-header{padding-block-end:20px;margin-block-end:24px;border-block-end:1px solid var(--line)}
+.library-header-actions{display:flex;flex-wrap:wrap;gap:10px}
+#admin-back-actions{margin-block-end:24px}
+#admin-ticket-title{margin-block-end:16px}
+#tickets{display:grid;gap:16px}
+#active-tickets,#resolved-tickets-list{display:grid;gap:16px}
+#resolved-tickets{border-block-start:1px solid var(--line);padding-block-start:12px}
+#resolved-tickets > summary{cursor:pointer;padding-block:10px}
+#resolved-tickets-list{margin-block-start:12px}
+#tickets .ticket-card{
+  margin:0;
+  padding:clamp(16px,3vw,28px);
+  background:var(--pale);
+  border:1px solid var(--line);
+  border-radius:12px;
+  overflow-wrap:anywhere;
+}
+.ticket-disclosure summary{padding-block:8px;min-block-size:44px;cursor:pointer}
+.ticket-disclosure summary .ticket-summary-text{display:block;margin-block-start:5px;color:var(--muted);font-size:.9em;font-weight:400}
+.ticket-disclosure .ticket-detail{margin-block-start:18px}
+.ticket-disclosure .ticket-detail h4{margin:0 0 6px;font-size:1em;color:var(--ink)}
+.ticket-disclosure .ticket-detail p{margin:0;white-space:pre-wrap}
+.ticket-disclosure .ticket-previous-reply{padding:12px 14px;border-inline-start:3px solid var(--edge);border-radius:6px;background:var(--surface)}
+.ticket-disclosure .reply-form{margin-block-start:22px;padding-block-start:20px}
+.ticket-disclosure textarea,.ticket-disclosure .reply-form button{background:var(--surface)}
+.library-search-fields{background:var(--pale);border:1px solid var(--line);border-radius:12px;padding:clamp(14px,3vw,24px);margin-block:12px 18px}
+.library-search-fields input,.library-search-fields select{background:var(--surface)}
+.library-search-fields .field:first-child{margin-block-start:0}
 #library-query-options{gap:16px}
+.library-keyword-wrap{position:relative}
+#library-resource-suggestions{position:absolute;z-index:3;inset-inline:0;top:100%;max-block-size:16rem;overflow:auto;overscroll-behavior:contain;background:var(--surface);color:var(--ink);border:1px solid var(--line);font:inherit}
+#library-resource-suggestions [role="option"]{padding:3px 13px;font:inherit;line-height:1.4;cursor:pointer;overflow-wrap:anywhere}
+#library-resource-suggestions [role="option"]:hover,#library-resource-suggestions [aria-selected="true"]{background:#686868;color:#fff}
+[data-mode="reader"] #library-resource-suggestions [role="option"],[data-mode="easy"] #library-resource-suggestions [role="option"]{display:flex;align-items:center;min-block-size:48px}
+[data-mode="easy"] #library-resource-suggestions [role="option"]{min-block-size:56px}
 #library-query-options button{min-block-size:68px;padding:14px 18px;background:var(--surface);border-color:var(--accent)}
 [data-theme="milk-frog"] #library-query-options button{background:var(--accent);color:var(--action-ink)}
 :root[data-theme="milk-frog"] body #library-query-options button:enabled:hover{background:#29431d;color:var(--action-ink)}
@@ -295,6 +327,8 @@ summary{cursor:pointer;color:var(--accent);font-weight:650;padding:7px 0}
 .admin-resource-actions .admin-resource-remove{background:var(--surface)}
 .admin-resource-state-label{display:block;font-weight:700;margin-block-end:5px}
 .admin-resource-actions{display:flex;flex-wrap:wrap;gap:8px}
+:root[data-theme] body .admin-resource-actions .admin-resource-edit{background:#223e70;border-color:#223e70;color:#fff}
+:root[data-theme] body .admin-resource-actions .admin-resource-edit:enabled:hover{background:#17345f;border-color:#17345f;color:#fff}
 .admin-stock{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px;align-items:stretch}
 .admin-stock label{grid-column:1/-1}
 .admin-stock button{width:100%;min-inline-size:44px}
@@ -317,17 +351,11 @@ summary{cursor:pointer;color:var(--accent);font-weight:650;padding:7px 0}
     justify-items:start;
   }
 }
-.feedback-layout .feedback-lookup{border-inline-start:4px solid var(--accent);background:var(--pale);border-radius:12px;padding:clamp(14px,3vw,22px);margin-block-end:22px}
-.feedback-layout .feedback-lookup h2{margin:0 0 8px}
-.feedback-layout .feedback-lookup .search{align-items:end;margin:0}
-.feedback-layout .feedback-lookup .field{margin:0}
-.feedback-layout .feedback-lookup .lookup-submit{align-self:end}
-.feedback-layout .lookup-context{font-size:.9em;margin-block:10px 0}
-.feedback-layout #participant-feedback-guide{margin:0 0 14px}
-.feedback-layout #lookup-status:empty{margin:0}
+.feedback-list-view :is(.feedback-lookup,#profile,#lookup-status,#participant-photo-editor){display:none}
 #attended-events{margin-block:28px;border-block-start:1px solid var(--line);padding-block-start:20px}
 .attended-heading{display:flex;align-items:baseline;justify-content:space-between;gap:8px 16px;flex-wrap:wrap;margin-block-end:12px}
-.attended-heading h3,.attended-heading .status{margin:0}
+.attended-heading h2,.attended-heading .status{margin:0}
+.feedback-list-view #participant-activity-library{display:none}
 .attended-filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(10em,100%),1fr));gap:10px;background:var(--pale);padding:12px;border-radius:12px;margin-block-end:12px}
 .attended-filters .field{margin:0}
 .attended-table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px}
@@ -339,6 +367,7 @@ summary{cursor:pointer;color:var(--accent);font-weight:650;padding:7px 0}
 .attended-table tbody tr:last-child>*{border-block-end:none}
 [data-mode="easy"] .attended-filters{grid-template-columns:1fr}
 .participant-library-entry .help{margin:8px 0 0}
+.attended-report-entry{border-block-start:1px solid var(--line);padding-block-start:20px}
 .status:empty{min-height:0;margin:0}
 .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
 #organizer-check{max-width:740px;margin-inline:auto}
@@ -419,7 +448,7 @@ header .nav{align-items:center}
 <article class="card portal-card"><h2>组织者</h2><p>活动无障碍检查、活动反馈、活动收录与回顾、上报资源问题。</p><button type="button" data-role="organizer">进入组织者端口</button></article>
 <article class="card portal-card"><h2>参与者</h2><p>查找活动档案、活动反馈与评价、反馈与报障消息收件箱。</p><button type="button" data-role="participant">进入参与者端口</button></article>
 <article class="card portal-card"><h2>资源管理员</h2><p>管理校园无障碍资源、处理报障工单。</p><button type="button" data-role="admin">进入资源管理员端口</button></article>
-<article class="card portal-card"><h2>开放云库</h2><p>无需登录即可查校园活动和资源、上报资源问题。</p><button type="button" id="home-library" class="library-shortcut">打开云库</button></article>
+<article class="card portal-card"><h2>开放云库</h2><p>登录演示账号后可查询校园活动和资源、上报资源问题。</p><button type="button" id="home-library" class="library-shortcut">登录并打开云库</button></article>
 </div>
 <section id="role-access" class="card" hidden aria-labelledby="role-access-title">
 <button type="button" id="back-roles" class="return-action">返回选择角色</button>
@@ -496,7 +525,7 @@ header .nav{align-items:center}
 <label class="field">活动预算（人民币，可选）<input id="event-budget" name="budget" type="text" inputmode="decimal" pattern="[0-9]+([.][0-9]+)?" maxlength="18" aria-describedby="budget-help"></label>
 <p id="budget-help" class="help">预算和预计支出仅供组织者规划。</p>
 <label class="field">活动形式<select name="format" id="format" required><option value="">请选择</option><optgroup label="学习与交流"><option value="讲座">讲座</option><option value="工作坊">工作坊</option><option value="小组讨论">小组讨论</option><option value="论坛与分享会">论坛与分享会</option><option value="辩论">辩论</option></optgroup><optgroup label="创意与表演活动"><option value="创意工作坊">创意工作坊</option><option value="戏剧观演">戏剧观演</option><option value="乐队现场演出">乐队现场演出</option><option value="时装秀">时装秀</option><option value="舞蹈演出">舞蹈演出</option><option value="电影放映">电影放映</option><option value="艺术展览">艺术展览</option><option value="创意市集">创意市集</option></optgroup><optgroup label="校园与社群"><option value="社团招新">社团招新</option><option value="校园导览">校园导览</option><option value="志愿服务">志愿服务</option><option value="体育活动">体育活动</option><option value="比赛与展示">比赛与展示</option></optgroup><option value="其他">其他</option></select></label>
-<label class="field" id="other-format-field" hidden>写明其他活动形式<input name="customFormat" id="custom-format" maxlength="80" disabled></label>
+<label class="field">写明具体活动形式（如活动各环节）<input name="customFormat" id="custom-format" maxlength="80" placeholder="例如：主题讲座、分组讨论、现场问答"></label>
 <details class="disclosure" id="optional-event-details"><summary>补充路线和参与方式（可选）</summary>
 <label class="field">到达路线和入口<textarea name="route" maxlength="350" placeholder="例如 从东门进入，乘直升电梯至二层。"></textarea></label>
 <label class="field">参与方式<textarea name="agenda" maxlength="350" placeholder="例如 现场发言，也可用文字提交问题。"></textarea></label>
@@ -627,15 +656,12 @@ header .nav{align-items:center}
 <section id="participant" class="card" hidden aria-labelledby="lookup-title">
 <nav class="organizer-nav participant-nav" aria-label="参与者功能">
 <button type="button" id="participant-lookup-tab" aria-pressed="true" aria-controls="lookup">查找活动档案</button>
-<button type="button" id="participant-feedback-tab" aria-pressed="false" aria-controls="participant-activity">活动反馈与评价</button>
+<button type="button" id="participant-feedback-tab" aria-pressed="false" aria-controls="participant-activity">我的活动反馈</button>
 <button type="button" id="participant-replies-tab" aria-pressed="false" aria-controls="participant-replies"><span>消息收件箱</span><span id="participant-reply-badge" class="unread-badge" hidden></span></button>
 </nav>
 <div id="participant-activity">
 <div class="feedback-lookup">
 <h2 id="lookup-title" tabindex="-1">查找活动档案</h2>
-<p id="participant-feedback-guide" class="help" hidden>活动开始前可提出建议或补充无障碍需求。</p>
-<form id="lookup" class="search"><label class="field">活动编号<input id="code" required placeholder="例如 CAC-DEMO"></label><div class="lookup-submit"><button class="primary">查询</button></div></form>
-<p class="help lookup-context">同一浏览器中可按编号查询。跨设备请打开分享链接。</p>
 </div>
 <p id="lookup-status" class="status" role="status"></p>
 <article id="profile" class="published" aria-labelledby="profile-title" hidden></article>
@@ -673,9 +699,10 @@ header .nav{align-items:center}
 </section>
 <section id="attended-events" aria-labelledby="attended-title" hidden>
 <div class="attended-heading">
-<h3 id="attended-title">已参加的活动</h3>
-<p id="attended-status" class="status" role="status"></p>
+<h2 id="attended-title" tabindex="-1">已参加的活动</h2>
+<button id="add-attended-event" type="button">添加已参加的活动</button>
 </div>
+<p id="attended-status" class="status" role="status"></p>
 <div id="attended-filters" class="attended-filters" hidden>
 <label class="field">活动名称<input id="attended-name" type="search"></label>
 <label class="field">活动日期<input id="attended-date" type="date"></label>
@@ -689,8 +716,12 @@ header .nav{align-items:center}
 <table class="attended-table"><thead><tr><th scope="col">活动名称</th><th scope="col">活动日期</th><th scope="col">主办方</th><th scope="col">操作</th></tr></thead>
 <tbody id="attended-rows"></tbody></table>
 </div>
+<div class="participant-library-entry attended-report-entry">
+<button id="attended-report-link" type="button" aria-describedby="attended-report-help">上报资源问题</button>
+<p id="attended-report-help" class="help">发现校园无障碍资源有故障、库存不足，或云库未收录所需资源时，可以在这里上报。</p>
+</div>
 </section>
-<div class="participant-library-entry">
+<div id="participant-activity-library" class="participant-library-entry">
 <div id="participant-photo-editor"></div>
 <button id="participant-library-link" type="button" class="library-shortcut" aria-describedby="participant-library-help">打开开放云库</button>
 <p id="participant-library-help" class="help">可查找云库收录的过往校园活动。</p>
@@ -711,8 +742,10 @@ header .nav{align-items:center}
 <section id="public-library" class="card workspace-panel" hidden aria-labelledby="public-library-title">
 <header class="library-header">
 <h2 id="public-library-title" tabindex="-1">开放云库</h2>
+<div class="library-header-actions">
+<button id="library-back" type="button" class="return-action" hidden>返回云库首页</button>
 <button id="leave-library" type="button" class="return-action">返回</button>
-<button id="library-back" type="button" class="return-action" hidden>返回云库入口</button>
+</div>
 </header>
 <div id="library-entrance" class="role-grid">
 <button class="primary" id="library-query-entry" type="button">查询校园活动与资源</button>
@@ -729,15 +762,20 @@ header .nav{align-items:center}
 <div id="campus-notice-list"></div>
 </section>
 <form id="library-search" aria-labelledby="library-section-title">
+<div class="library-search-fields">
 <div id="event-filters">
-<label class="field">活动编号<input id="library-event-id" type="search" placeholder="例如 CAC-DEMO"></label>
+<label class="field">活动编号<input id="library-event-id" type="search"></label>
 <label class="field">活动形式<select id="library-format"></select></label>
 <label class="field">活动主办方<select id="library-host"></select></label>
 <label class="field">已确认的无障碍支持<select id="library-support"></select></label>
 </div>
 <label class="field" id="resource-filters" hidden>资源类别<select id="library-resource-category"></select></label>
+<div class="library-keyword-wrap">
 <label class="field">关键词<input id="library-query" type="search"></label>
-<button type="submit">查询</button>
+<div id="library-resource-suggestions" role="listbox" aria-label="可选资源" hidden></div>
+</div>
+<button class="primary" type="submit">查询</button>
+</div>
 <p id="library-status" class="status" role="status"></p>
 <div id="library-results"></div>
 </form>
@@ -749,7 +787,8 @@ header .nav{align-items:center}
 <option value="participant">活动参与者</option><option value="organizer">活动组织者</option>
 <option value="admin">资源管理员</option><option value="staff">校园工作人员</option><option value="other">其他</option>
 </select></label>
-<label class="field">资源<select id="report-resource"></select></label>
+<label class="field">资源类别<select id="report-resource-category" required></select></label>
+<label id="report-resource-field" class="field" hidden>具体资源<select id="report-resource" required disabled></select></label>
 <label class="field">问题说明<textarea id="issue-text" required maxlength="200"></textarea></label>
 <button type="submit">提交报障</button>
 <p id="report-status" role="status" class="status"></p>
@@ -759,11 +798,13 @@ header .nav{align-items:center}
 <section id="admin" class="card" hidden aria-labelledby="admin-title">
 <h2 id="admin-title" tabindex="-1">资源管理员工作区</h2>
 <p id="admin-storage-note" class="help">资源更新和报障工单仅保存在当前浏览器。</p>
-<nav class="organizer-nav" aria-label="管理员功能">
-<button id="admin-resources-tab" type="button" aria-pressed="true" aria-controls="admin-resource-panel">资源管理</button>
-<button id="admin-tickets-tab" type="button" aria-pressed="false" aria-controls="admin-ticket-panel">报障工单</button>
+<nav id="admin-entry" class="organizer-nav" aria-label="管理员功能">
+<button id="admin-resources-tab" type="button" aria-controls="admin-resource-panel">资源管理</button>
+<button id="admin-tickets-tab" type="button" aria-controls="admin-ticket-panel"><span>报障工单</span><span id="admin-ticket-count" class="unread-badge" hidden></span></button>
+<span id="admin-ticket-count-label" class="sr-only" role="status"></span>
 </nav>
-<section id="admin-resource-panel" aria-labelledby="admin-resource-title">
+<div id="admin-back-actions" class="actions" hidden><button id="admin-back" class="return-action" type="button">返回管理员入口</button></div>
+<section id="admin-resource-panel" aria-labelledby="admin-resource-title" hidden>
 <h3 id="admin-resource-title" tabindex="-1">资源管理</h3>
 <details class="disclosure" id="add-resource">
 <summary>新增资源</summary>
@@ -783,7 +824,13 @@ header .nav{align-items:center}
 <section id="admin-ticket-panel" aria-labelledby="admin-ticket-title" hidden>
 <h3 id="admin-ticket-title" tabindex="-1">资源报障工单</h3>
 <p id="admin-ticket-status" role="status" class="status"></p>
-<div id="tickets"></div>
+<div id="tickets">
+<div id="active-tickets"></div>
+<details id="resolved-tickets" hidden>
+<summary id="resolved-tickets-title">已处理工单</summary>
+<div id="resolved-tickets-list"></div>
+</details>
+</div>
 </section>
 </section>
 </main>
@@ -1043,7 +1090,7 @@ sample.hostCategory='其他或联合主办';
 sample.time='2026-12-04 14:00–15:00 UTC+8';
 const sampleEnglish = {...sample,host:'Fictional campus events team',name:'Campus Ideas Talk (fictional)',checks:sample.checks.map((check,index)=>({...check,detail:({0:'Use the step-free east entrance and elevator to level 2. Wheelchair spaces are available in the front row.',1:'The main screen provides live Simplified Chinese captions, including during Q&A.',4:'Paper and pens are available at check-in for written questions.',5:'A separate quiet room is currently unavailable.'})[index]||''})),time:'Dec 4, 14:00–15:00',place:'Demo Teaching Building, Room 201',route:'Enter through the east door and take the elevator to level 2.',agenda:'Ask a question aloud or submit it in writing.'};
 let reviewed = false;
-const en = {"跳到主要内容": "Skip to main content", "组织活动": "Organize", "查找活动": "Find an event", "语言": "Language", "界面模式": "Display mode", "标准模式": "Standard", "低视力／读屏友好": "Low vision / screen reader", "大按钮／简易交互": "Large buttons / easy interaction", "角色": "What would you like to do?", "组织者工作区": "Organizer workspace", "活动无障碍检查": "Event accessibility check", "录入活动，核对参与条件，再发布便于查阅的活动档案。": "Enter an event, review access arrangements, and publish its profile.", "活动无障碍档案": "Event accessibility profile", "查看到达路线、现场支持和仍待核验的事项。": "Check routes, on-site support, and details still awaiting verification.", "活动信息": "Event details", "竞赛原型，请使用虚构活动资料。发布内容可通过链接查看。": "Competition prototype. Use fictional event details. Published details are visible through the link.", "活动名称": "Event name", "时间": "Time", "地点": "Venue", "活动形式": "Event format", "讲座": "Talk", "工作坊": "Workshop", "小组讨论": "Group discussion", "其他": "Other", "到达路线和入口": "Arrival route and entrance", "参与方式": "How to participate", "生成检查建议": "Generate checks", "载入虚构示例": "Load fictional example", "无障碍检查": "Accessibility checks", "先从已填写的信息和策划案识别支持与限制，再起草公开说明。组织者核对后可一键采用。": "Review support and limitations found in the event details and plan, then accept or edit the proposed public wording.", "填写活动信息后生成检查项。": "Enter event details to generate checks.", "发布活动档案": "Publish event profile", "查找活动档案": "Find an event profile", "活动编号": "Event ID", "查询": "Search", "同一浏览器中可按编号查询。跨设备请打开分享链接。": "Search by ID in the same browser. On another device, use the profile link.", "例如 12 月 4 日 14:00–15:00": "E.g. Dec 4, 14:00–15:00", "例如 从东门进入，乘直升电梯至二层。": "E.g. enter through the east door and take the elevator to level 2.", "例如 现场发言，也可用文字提交问题。": "E.g. speak in person or submit questions in writing.", "例如 CAC-DEMO": "E.g. CAC-DEMO", "身体与环境": "Physical access", "听觉": "Hearing", "视觉": "Vision", "认知": "Cognition", "沟通": "Communication", "心理与感官": "Mental and sensory access", "内容与社交": "Content and social access", "从到达点到会场的路线是否连续可通行？核实入口、直升电梯与备用路线。": "Check the continuous route to the venue, including entrances, elevators, and alternatives.", "确认话筒和音响，并核查字幕、文字资料和书面提问选项。": "Check microphones, sound, captions, written materials, and written questions.", "提供文字路线，说明关键信息如何朗读或以可读文本提供。": "Provide written directions and make key information audible or available as readable text.", "提供简明议程、分步指引及临时变更提醒。": "Provide a clear agenda, step-by-step guidance, and updates about changes.", "确认文字与口头两种沟通渠道，允许足够的表达时间。": "Offer written and spoken communication and allow time to respond.", "告知音量、灯光与拥挤情况，说明休息和自由进出的安排。": "Describe noise, lights, crowds, breaks, and re-entry arrangements.", "核查用语、等价参与方式、拍摄同意和退出选择。": "Review language, equivalent participation, consent to filming, and the option to opt out.", "核验状态": "Verification status", "待核验": "Pending verification", "已确认措施": "Support confirmed", "已知限制": "Known limitation", "公开说明": "Public details", "当前活动尚缺路线。": "The route is still missing.", "当前为讲座，请优先确认口语清晰度。": "For a talk, prioritize speech clarity.", "活动信息已变更，请重新生成检查项。": "Event details changed. Generate the checks again.", "请填写活动名称、时间和地点。": "Enter an event name, time, and venue.", "已生成七维检查建议。": "Checks generated across seven areas.", "请为已确认措施或已知限制填写具体说明。": "Add details for any confirmed support or known limitation.", "此浏览器未允许保存。": "This browser could not save the profile.", "查看并分享档案": "View and share profile", "活动档案快照": "Event profile snapshot", "已找到活动。": "Event found.", "未找到该活动。请核对编号或打开分享链接。": "Event not found. Check the ID or open the shared link.", "分享链接无效或不完整。": "The shared link is invalid or incomplete.", "编号": "ID", "形式": "Format", "路线": "Route"};
+const en = {"跳到主要内容": "Skip to main content", "组织活动": "Organize", "查找活动": "Find an event", "语言": "Language", "界面模式": "Display mode", "标准模式": "Standard", "低视力／读屏友好": "Low vision / screen reader", "大按钮／简易交互": "Large buttons / easy interaction", "角色": "What would you like to do?", "组织者工作区": "Organizer workspace", "活动无障碍检查": "Event accessibility check", "录入活动，核对参与条件，再发布便于查阅的活动档案。": "Enter an event, review access arrangements, and publish its profile.", "活动无障碍档案": "Event accessibility profile", "查看到达路线、现场支持和仍待核验的事项。": "Check routes, on-site support, and details still awaiting verification.", "活动信息": "Event details", "竞赛原型，请使用虚构活动资料。发布内容可通过链接查看。": "Competition prototype. Use fictional event details. Published details are visible through the link.", "活动名称": "Event name", "时间": "Time", "地点": "Venue", "活动形式": "Event format", "讲座": "Talk", "工作坊": "Workshop", "小组讨论": "Group discussion", "其他": "Other", "到达路线和入口": "Arrival route and entrance", "参与方式": "How to participate", "生成检查建议": "Generate checks", "载入虚构示例": "Load fictional example", "无障碍检查": "Accessibility checks", "先从已填写的信息和策划案识别支持与限制，再起草公开说明。组织者核对后可一键采用。": "Review support and limitations found in the event details and plan, then accept or edit the proposed public wording.", "填写活动信息后生成检查项。": "Enter event details to generate checks.", "发布活动档案": "Publish event profile", "查找活动档案": "Find an event profile", "活动编号": "Event ID", "查询": "Search", "同一浏览器中可按编号查询。跨设备请打开分享链接。": "Search by ID in the same browser. On another device, use the profile link.", "例如 12 月 4 日 14:00–15:00": "E.g. Dec 4, 14:00–15:00", "例如 从东门进入，乘直升电梯至二层。": "E.g. enter through the east door and take the elevator to level 2.", "例如 现场发言，也可用文字提交问题。": "E.g. speak in person or submit questions in writing.",  "身体与环境": "Physical access", "听觉": "Hearing", "视觉": "Vision", "认知": "Cognition", "沟通": "Communication", "心理与感官": "Mental and sensory access", "内容与社交": "Content and social access", "从到达点到会场的路线是否连续可通行？核实入口、直升电梯与备用路线。": "Check the continuous route to the venue, including entrances, elevators, and alternatives.", "确认话筒和音响，并核查字幕、文字资料和书面提问选项。": "Check microphones, sound, captions, written materials, and written questions.", "提供文字路线，说明关键信息如何朗读或以可读文本提供。": "Provide written directions and make key information audible or available as readable text.", "提供简明议程、分步指引及临时变更提醒。": "Provide a clear agenda, step-by-step guidance, and updates about changes.", "确认文字与口头两种沟通渠道，允许足够的表达时间。": "Offer written and spoken communication and allow time to respond.", "告知音量、灯光与拥挤情况，说明休息和自由进出的安排。": "Describe noise, lights, crowds, breaks, and re-entry arrangements.", "核查用语、等价参与方式、拍摄同意和退出选择。": "Review language, equivalent participation, consent to filming, and the option to opt out.", "核验状态": "Verification status", "待核验": "Pending verification", "已确认措施": "Support confirmed", "已知限制": "Known limitation", "公开说明": "Public details", "当前活动尚缺路线。": "The route is still missing.", "当前为讲座，请优先确认口语清晰度。": "For a talk, prioritize speech clarity.", "活动信息已变更，请重新生成检查项。": "Event details changed. Generate the checks again.", "请填写活动名称、时间和地点。": "Enter an event name, time, and venue.", "已生成七维检查建议。": "Checks generated across seven areas.", "请为已确认措施或已知限制填写具体说明。": "Add details for any confirmed support or known limitation.", "此浏览器未允许保存。": "This browser could not save the profile.", "查看并分享档案": "View and share profile", "活动档案快照": "Event profile snapshot", "已找到活动。": "Event found.", "未找到该活动。请核对编号或打开分享链接。": "Event not found. Check the ID or open the shared link.", "分享链接无效或不完整。": "The shared link is invalid or incomplete.", "编号": "ID", "形式": "Format", "路线": "Route"};
 Object.assign(en,{"学习与交流": "Learning and discussion", "创意与表演活动": "Creative and performing arts", "校园与社群": "Campus and community", "文字大小": "Text size", "默认 100%": "Default 100%", "较大 125%": "Large 125%", "很大 150%": "Larger 150%", "最大 200%": "Largest 200%", "请填写活动形式": "Enter the event format", "写明其他活动形式": "Specify another event format", "确认是否有字幕或剧情简介，并提前告知闪光、突发音效和迟到入场安排。": "Check captions or a synopsis, and announce flashing lights, sudden sounds, and late-entry arrangements.", "提前说明音量、灯光和站席安排，核查可坐位置、安静区域和离场后返回的规则。": "Describe sound levels, lighting and standing areas. Check seated options, quiet areas and re-entry.", "核查轮椅位的视线、走秀路线与观众通道是否交叉，以及灯光变化与口述介绍。": "Check wheelchair sightlines, runway crossings with audience routes, lighting changes, and spoken introductions.", "讲座": "Talk", "工作坊": "Workshop", "小组讨论": "Group discussion", "论坛与分享会": "Forum or panel", "戏剧观演": "Theatre performance", "乐队现场演出": "Live band performance", "时装秀": "Fashion show", "舞蹈演出": "Dance performance", "电影放映": "Film screening", "艺术展览": "Art exhibition", "创意市集": "Creative market", "社团招新": "Club recruitment", "校园导览": "Campus tour", "志愿服务": "Volunteering", "体育活动": "Sports event", "比赛与展示": "Competition or showcase"});
 Object.assign(en,{'第 1 步，共 2 步':'Step 1 of 2','第 2 步，共 2 步':'Step 2 of 2','返回活动信息':'Back to event details'});
 Object.assign(en,{"从这里开始": "Get started", "这是竞赛演示。使用下列虚拟账号，不要输入真实账号或密码。": "Competition demo. Use the fictional credentials below and do not enter your real account or password.", "组织者": "Organizer", "参与者": "Participant", "资源管理员": "Resource administrator", "检查无障碍、发布档案、上报资源问题。": "Check accessibility, publish an event profile, or report a resource issue.", "查活动档案和云库、提交反馈。": "View event profiles and the library, or leave feedback.", "维护资源状态、处理报障。": "Update resource availability and resolve reports.", "进入组织者端口": "Open organizer portal", "进入参与者端口": "Open participant portal", "进入资源管理员端口": "Open resource admin portal", "演示登录": "Demo sign-in", "虚拟账号": "Demo username", "虚拟密码": "Demo password", "进入端口": "Enter workspace", "填入演示账号": "Fill demo credentials", "返回角色入口": "Return to role selection", "请选择要进入的端口。": "Choose the workspace you want to enter.", "账号或密码与此端口的演示凭据不匹配。": "These credentials do not match this demo workspace.", "上报资源问题": "Report a resource issue", "资源": "Resource", "问题说明": "Issue description", "提交报障": "Submit report", "报障已提交。": "Report submitted.", "请填写问题说明。": "Describe the issue.", "资源管理员工作区": "Resource administrator workspace", "以下资源为虚构测试数据，更新和工单仅保存在当前浏览器。": "These are fictional resources. Changes and tickets stay in this browser.", "资源状态": "Resource availability", "资源报障工单": "Resource issue tickets", "可用": "Available", "受限": "Limited", "停用": "Unavailable", "保存状态": "Save status", "已更新资源状态。": "Resource status updated.", "暂无报障。": "No issues reported.", "待处理": "Open", "已处理": "Resolved", "标记已处理": "Mark as resolved", "工单已处理。": "Ticket marked as resolved."});
@@ -1054,7 +1101,7 @@ Object.assign(en,{"组织者功能": "Organizer tools", "过往活动反馈": "P
 Object.assign(en,{"暖色舒适": "Warm display", "夜间模式": "Night mode", "导入活动策划案": "Import an event plan", "拖拽或选择一个 PDF、Word（.docx）、TXT 或 Markdown 文件。PDF 须含可选中文字。": "Drag and drop or choose one PDF, Word (.docx), TXT, or Markdown file. PDFs need selectable text.", "选择策划案文件": "Choose an event plan file", "待确认的提取结果": "Extracted details to confirm", "填入空白字段": "Fill empty fields", "请选择一个文件。": "Choose one file.", "支持 .pdf、.docx、.txt 和 .md 文件。": "Supported formats are .pdf, .docx, .txt, and .md.", "文件须小于 5 MB。": "Use a file smaller than 5 MB.", "正在读取策划案。": "Reading the event plan.", "已提取并填入下方活动信息，请核对。也可直接编辑。": "Extracted details are in the event form below. You can review and edit them directly.", "没有识别到可填写的字段，请手动填写。": "No fields were recognized. You can fill the form manually.", "无法读取文件。请检查是否加密，或尝试另存为 Word 或 UTF-8 纯文本。": "The file could not be read. Check whether it is encrypted, or save it as Word or UTF-8 plain text.", "已填入空白字段，请核对。现有内容已保留。": "Empty fields were filled. Please review them. Existing entries were kept.", "现有字段已填写，未覆盖任何内容。": "Existing fields were kept. Nothing was overwritten.", "开始时间": "Start time", "结束时间": "End time"});
 Object.assign(en,{"开放云库": "Campus Accessibility Hub", "无需登录即可查校园活动和资源、上报资源问题。": "Search campus events and resources or report issues without signing in.", "打开云库": "Open Accessibility Hub", "打开开放云库": "Open Accessibility Hub", "活动收录与回顾": "Event archive & recaps", "返回": "Back", "上报身份": "Reporter role", "活动参与者": "Event participant", "活动组织者": "Event organizer", "校园工作人员": "Campus staff"});
 Object.assign(en,{"页面暖色程度": "Page warmth", "轻微": "Subtle", "适中": "Medium", "偏暖": "Warmer", "已确认的无障碍支持": "Confirmed accessibility support", "所有活动形式": "All event formats", "所有支持状态": "All support statuses", "关键词": "Keyword", "具体无障碍支持": "Specific accessibility measures", "尚无已确认措施。": "No confirmed measures yet."});
-Object.assign(en,{"校园活动": "Campus events", "校园资源与报障": "Campus resources and reporting", "按编号、活动形式或无障碍支持查询活动。": "Find events by ID, event format, or accessibility support.", "查找校园资源、查看状态或上报问题。": "Find campus resources, check availability, or report an issue.", "进入校园活动": "Open campus events", "进入校园资源与报障": "Open campus resources and reporting", "返回云库入口": "Back to library choices", "此 PDF 没有可读取的文字。扫描版目前需要先转成可搜索 PDF 或 Word。": "No selectable text was found. Convert scanned PDFs to searchable PDFs or Word documents first."});
+Object.assign(en,{"校园活动": "Campus events", "校园资源与报障": "Campus resources and reporting", "按编号、活动形式或无障碍支持查询活动。": "Find events by ID, event format, or accessibility support.", "查找校园资源、查看状态或上报问题。": "Find campus resources, check availability, or report an issue.", "进入校园活动": "Open campus events", "进入校园资源与报障": "Open campus resources and reporting", "返回云库首页": "Back to library home", "此 PDF 没有可读取的文字。扫描版目前需要先转成可搜索 PDF 或 Word。": "No selectable text was found. Convert scanned PDFs to searchable PDFs or Word documents first."});
 Object.assign(en,{"应用提取结果": "Apply extracted details", "识别结果已填入下方活动信息，可直接修改。应用时会保留你在表单里做的修改。": "Extracted details are already in the event form below. Applying keeps any edits you make there.", "表单内容与提取结果一致，无需更新。": "The form already matches the extracted details.", "已填写或更新": "Filled or updated"});
 Object.assign(en,{"显示与语言": "Display and language", "返回选择角色": "Back to role selection", "手动输入演示账号": "Enter demo credentials manually", "补充路线和参与方式（可选）": "Add route and participation details (optional)", "可查找云库收录的所有校园无障碍资源，也可上报校园资源故障或不足。": "Find all campus accessibility resources listed in the library, or report resource faults or gaps."});
 Object.assign(en,{"活动主办方": "Event host", "主办方": "Host", "主办方名称": "Host name", "学院与教学单位": "Schools and teaching units", "书院": "Colleges", "校内部门与中心": "Campus offices and centres", "学生组织": "Student organizations", "其他或联合主办": "Other or joint hosts", "这里只显示你上传到云库的活动及参与者反馈。": "View only the events you added to the library and their participant feedback.", "还没有上传到云库的活动。": "You have not added any events to the library yet.", "请填写活动主办方。": "Enter the event host.", "虚构校园活动团队": "Fictional campus events team", "经管学院": "School of Management and Economics", "理工学院": "School of Science and Engineering", "人文社科学院": "School of Humanities and Social Science", "数据科学学院": "School of Data Science", "医学院": "School of Medicine", "音乐学院": "School of Music", "公共政策学院": "School of Public Policy", "人工智能学院": "School of Artificial Intelligence", "研究生院": "Graduate School", "逸夫书院": "Shaw College", "学勤书院": "Diligentia College", "思廷书院": "Muse College", "祥波书院": "Harmonia College", "道扬书院": "Ling College", "厚含书院": "Minerva College", "永平书院": "Duan Family College", "第八书院": "Eighth College", "学生事务处（OSA）": "Student Affairs Office (OSA)", "学术交流处（OAL）": "Office of Academic Links (OAL)", "学生健康辅导中心（SHCC）": "Student Health and Counselling Centre (SHCC)", "大学艺术中心（UAC）": "University Arts Centre (UAC)", "图书馆": "Library", "教务处": "Registry Office", "职业规划与发展处": "Career Planning and Development Office", "学生社团": "Student club", "学生学会": "Academic & Discipline-Based Student Organizations"});
@@ -1182,14 +1229,21 @@ function load(id){
 let role=null;
 let participantView='lookup';
 let libraryOpen=false;
+let addingAttendedEvent=false;
+let libraryLoginPending=false;
 let libraryReturnFocus=null;
 let librarySection=null;
 let resourceSearchSubmitted=false;
-function openPublicLibrary(section=null){
+let resourceSuggestionsOpen=false;
+let activeResourceSuggestion=-1;
+function openPublicLibrary(section=null,addAttended=false){
+  if(!role)return;
+  addingAttendedEvent=addAttended;
   libraryReturnFocus=document.activeElement;
   libraryOpen=true;
   librarySection=section;
   resourceSearchSubmitted=false;
+  resourceSuggestionsOpen=false;
   renderRole(false);
   byId(section==='report'?'report-title':section?'library-section-title':'public-library-title').focus();
 }
@@ -1197,6 +1251,7 @@ function showLibrarySection(section){
   const previous=librarySection;
   librarySection=section;
   resourceSearchSubmitted=false;
+  resourceSuggestionsOpen=false;
   renderLibraryView();
   if(section==='report')byId('report-title').focus();
   else if(section==='query')byId(['events','resources'].includes(previous)?'library-'+previous:'library-events').focus();
@@ -1205,7 +1260,8 @@ function showLibrarySection(section){
 }
 function renderLibraryView(){
   byId('public-library').dataset.section=librarySection||'';
-  byId('leave-library').hidden=Boolean(librarySection);
+  byId('leave-library').hidden=role!=='participant'&&Boolean(librarySection);
+  setText('leave-library',role==='participant'?'返回参与者页面':'返回');
   byId('library-back').hidden=!librarySection;
   byId('library-entrance').hidden=Boolean(librarySection);
   byId('library-details').hidden=!librarySection;
@@ -1216,18 +1272,22 @@ function renderLibraryView(){
   byId('report-form').hidden=librarySection!=='report';
   renderCampusNotices();
   if(!librarySection)return;
-  const headings={query:'查询',events:'校园活动',resources:'校园资源',report:'上报资源问题'};
+  const headings={query:'查询',events:addingAttendedEvent?'添加已参加的活动':'校园活动',resources:'校园资源',report:'上报资源问题'};
   setText('library-section-title',headings[librarySection]);
-  setText('library-back',searching?'返回查询选项':'返回云库入口');
+  setText('library-back',searching?'返回云库查询页面':'返回云库首页');
   setText('report-reply-guide',role==='participant'
     ?'管理员的答复会发到你的消息收件箱。'
-    :'访客可以直接上报。如需接收管理员答复，请先进入参与者端口再上报。');
+    :'如需接收管理员答复，请使用参与者演示账号上报。');
   if(librarySection==='report'&&sharedLibraryMode==='enabled'){
     void refreshSharedResources().catch(()=>{
       if(libraryOpen&&librarySection==='report')setText('report-status','云库暂无法连接，请稍后重试。');
     });
   }
   if(searching)renderLibrary();
+  renderResourceSuggestions();
+  if(librarySection==='resources'&&sharedLibraryMode==='enabled'){
+    void refreshSharedResources().then(()=>renderResourceSuggestions()).catch(()=>{});
+  }
   if(librarySection==='events'&&sharedLibraryMode==='enabled'){
     void refreshSharedLibrary().then(()=>{
       if(libraryOpen&&librarySection==='events')renderLibrary();
@@ -1236,21 +1296,35 @@ function renderLibraryView(){
     });
   }
 }
-Object.assign(en,{'查询校园活动与资源':'Search campus events and resources','查询校园活动':'Search campus events','查询校园资源':'Search campus resources','返回查询选项':'Back to search options','上报资源问题':'Report a resource issue'});
+Object.assign(en,{'查询校园活动与资源':'Search campus events and resources','查询校园活动':'Search campus events','查询校园资源':'Search campus resources','返回云库查询页面':'Back to library search','上报资源问题':'Report a resource issue'});
 byId('library-query-entry').onclick=()=>showLibrarySection('query');
 byId('library-report-entry').onclick=()=>showLibrarySection('report');
 byId('library-events').onclick=()=>showLibrarySection('events');
 byId('library-resources').onclick=()=>showLibrarySection('resources');
 byId('library-back').onclick=()=>showLibrarySection(['events','resources'].includes(librarySection)?'query':null);
-byId('home-library').onclick=()=>openPublicLibrary();
+byId('home-library').onclick=()=>{
+  libraryLoginPending=true;
+  showRoleAccess(document.querySelector('[data-role="participant"]'));
+  byId('role-access-title').focus();
+};
 byId('organizer-library-link').onclick=()=>openPublicLibrary();
-byId('participant-library-link').onclick=()=>openPublicLibrary();
+byId('participant-library-link').onclick=()=>openPublicLibrary('events');
+byId('add-attended-event').onclick=()=>openPublicLibrary('events',true);
+byId('attended-report-link').onclick=()=>openPublicLibrary('report');
 byId('organizer-report-link').onclick=()=>openPublicLibrary('report');
 byId('leave-library').onclick=()=>{
   libraryOpen=false;
+  const openedFromReport=libraryReturnFocus===byId('attended-report-link');
+  const returnToAttendance=addingAttendedEvent||openedFromReport;
+  addingAttendedEvent=false;
+  if(role==='participant')participantView=returnToAttendance?'feedback':'lookup';
   renderRole(false);
-  if(libraryReturnFocus instanceof HTMLElement&&libraryReturnFocus.isConnected)libraryReturnFocus.focus();
+  if(role==='participant')byId(openedFromReport?'attended-report-link':returnToAttendance?'add-attended-event':'participant-library-link').focus();
+  else if(libraryReturnFocus instanceof HTMLElement&&libraryReturnFocus.isConnected)libraryReturnFocus.focus();
 };
+en['返回参与者页面']='Back to participant page';
+en['发现校园无障碍资源有故障、库存不足，或云库未收录所需资源时，可以在这里上报。']='Report broken accessibility equipment, low stock, or resources missing from the library.';
+Object.assign(en,{'添加已参加的活动':'Add an attended event','暂无已参加的活动。':'No attended events yet.'});
 
 let organizerWorkspace='check';
 const accounts={
@@ -1336,7 +1410,7 @@ function applyResourceChanges(){
   resources=resourceCatalog.filter(resource=>!resourceChanges.removed.includes(resource.id));
 }
 applyResourceChanges();
-let adminView='resources';
+let adminView=null;
 const tickets=readDemo('cac-tickets',[]);
 const ownEventIds=readDemo('cac-organizer-event-ids',[]);
 try{
@@ -1500,7 +1574,10 @@ Object.assign(en,{
   '我的原始反馈':'My original feedback',
   '回复仅发送给提交这条反馈的演示账号。':'The reply goes to the demo account that submitted this feedback.',
   '管理员的答复会发到你的消息收件箱。':'The administrator’s reply will appear in your message inbox.',
-  '访客可以直接上报。如需接收管理员答复，请先进入参与者端口再上报。':'Guests can report issues. To receive a reply, enter the participant portal before reporting.'
+  '如需接收管理员答复，请使用参与者演示账号上报。':'To receive a reply, report using the participant demo account.',
+  '登录演示账号后可查询校园活动和资源、上报资源问题。':'Sign in with a demo account to find campus events and resources or report an issue.',
+  '登录并打开云库':'Sign in to open the resource hub',
+  '查询校园活动和资源、上报资源问题。':'Find campus events and resources or report a resource issue.'
 });
 function appendReplyForm(body,message){
   const {entry,key}=message;
@@ -1552,8 +1629,10 @@ function participantReplies(){
     .filter(entry=>entry.participant===participant)
     .map(entry=>({entry,reply:accessReplies[entry.messageId]}))
     .filter(({reply})=>reply?.participant===participant);
-  const reports=tickets.flatMap((ticket,index)=>ticket.participant===participant&&ticket.reply
-    ?[{entry:{id:ticketNumber(index),note:ticket.note},reply:ticket.reply,report:true}]:[]);
+  const reports=tickets.flatMap((ticket,index)=>ticket.participant===participant
+    ?[...(ticket.replies||(ticket.reply?[ticket.reply]:[]))].reverse().map(reply=>({
+      entry:{id:ticketNumber(index),note:ticket.note},reply,report:true
+    })):[]);
   return [...activity,...reports]
     .sort((first,second)=>second.reply.createdAt-first.reply.createdAt);
 }
@@ -1759,7 +1838,7 @@ function renderAttendedEvents(){
   byId('attended-table-wrap').hidden=!rows.length;
   const list=byId('attended-rows');
   list.replaceChildren();
-  if(!attendedEvents.length)setText('attended-status','你可以查询已结束的活动，再标记为已参加。');
+  if(!attendedEvents.length)setText('attended-status','暂无已参加的活动。');
   else if(!rows.length)setText('attended-status','未找到匹配结果。');
   else byId('attended-status').textContent=language==='en'
     ?rows.length+(rows.length===1?' event':' events'):rows.length+' 场活动';
@@ -1777,9 +1856,8 @@ function renderAttendedEvents(){
     button.type='button';
     button.setAttribute('aria-label',t('填写评价')+' · '+event.name);
     button.onclick=()=>{
-      byId('code').value=event.id;
       display(event);
-      byId('participant-feedback-title').focus();
+      setParticipantView('event-feedback');
     };
   }
 }
@@ -1787,12 +1865,13 @@ for(const id of ['attended-name','attended-date','attended-host','attended-sort'
   byId(id).addEventListener('input',renderAttendedEvents);
 }
 function recordAttendance(event){
-  if(attendedEvents.some(item=>item.id===event.id))return;
+  if(attendedEvents.some(item=>item.id===event.id))return false;
   try{localStorage.setItem('cac-attended-events',JSON.stringify([...attendedEvents,event]));}
-  catch{setText('attendance-status','本浏览器存储空间不足，未保存。');return;}
+  catch{setText(libraryOpen?'library-status':'attendance-status','本浏览器存储空间不足，未保存。');return false;}
   attendedEvents.push(event);
   setText('attendance-status','已加入已参加的活动。');
   renderParticipantFeedback(event);
+  return true;
 }
 byId('mark-attended').onclick=()=>{
   if(role!=='participant'||!profileEvent||!feedbackAvailability(profileEvent).after)return;
@@ -1800,11 +1879,10 @@ byId('mark-attended').onclick=()=>{
   if(byId('mark-attended').hidden)byId('profile-title').focus();
 };
 function renderParticipantFeedback(event){
-  byId('participant-feedback').hidden=!event||participantView!=='feedback';
-  byId('participant-feedback-guide').hidden=Boolean(event)||participantView!=='feedback';
+  byId('participant-feedback').hidden=!event||participantView!=='event-feedback';
   byId('participant-feedback-actions').hidden=!event||participantView!=='lookup';
   const canMark=Boolean(event&&role==='participant'&&feedbackAvailability(event).after);
-  byId('participant-attendance').hidden=!canMark;
+  byId('participant-attendance').hidden=!canMark||participantView==='feedback';
   byId('mark-attended').hidden=!canMark||attendedEvents.some(item=>item.id===event.id);
   renderAttendedEvents();
   if(!event)return;
@@ -1926,10 +2004,11 @@ function renderLibrary(){
     return;
   }
   const resourceCategory=byId('library-resource-category').value;
-  const sampleEvent=language==='en'?sampleEnglish:sample;
-  const eventPool=[sampleEvent,...libraryEvents];
+  const eventPool=libraryEvents.filter(event=>event.id!=='CAC-DEMO');
   updateLibraryOptions(eventPool);
   const id=events?byId('library-event-id').value.trim().toUpperCase():'';
+  const localEvent=role==='participant'&&id&&id!=='CAC-DEMO'&&!eventPool.some(event=>event.id===id)?load(id):null;
+  if(localEvent)eventPool.push(localEvent);
   const format=events?byId('library-format').value:'';
   const support=events?byId('library-support').value:'';
   const host=events?byId('library-host').value:'';
@@ -1939,6 +2018,7 @@ function renderLibrary(){
     if(!events&&resourceCategory!==''&&Number(resourceCategory)!==item.dimension)continue;
     const eventHost=events&&item.host?(identifyHost(item.host)||item.host):'';
     if(events){
+      if(addingAttendedEvent&&(!feedbackAvailability(item).after||attendedEvents.some(event=>event.id===item.id)))continue;
       if(host&&host!==eventHost&&host!==libraryHostCategory(item))continue;
       if(id&&item.id!==id)continue;
       const itemFormat=item.format;
@@ -1952,7 +2032,7 @@ function renderLibrary(){
       }
     }
     const details=events
-      ? [item.id,item.place,t(item.format),displaySchedule(item),item.route]
+      ? [item.id,item.place,t(item.format),item.formatDetail,displaySchedule(item),item.route]
       : [item.code,t(dimensions[item.dimension][0])];
     const title=events?item.name:t(item.name);
     const supportText=events?(item.checks||[]).map(check=>check.detail):[];
@@ -1971,6 +2051,28 @@ function renderLibrary(){
       appendSupportDetails(card,item,support);
       appendImpactNotice(card,item);
       appendPublicArchive(card,item.id);
+      if(addingAttendedEvent){
+        const mark=element('button','标记为已参加',card);
+        mark.type='button';
+        mark.setAttribute('aria-label',t('标记为已参加')+' · '+title);
+        mark.onclick=()=>{
+          if(!recordAttendance(item))return;
+          byId('leave-library').click();
+          setText('attended-status','已加入已参加的活动。');
+        };
+      }else if(role==='participant'){
+        const open=element('button','查看活动档案',card);
+        open.type='button';
+        open.setAttribute('aria-label',t('查看活动档案')+' · '+title);
+        open.onclick=()=>{
+          libraryOpen=false;
+          participantView='lookup';
+          renderRole(false);
+          setText('lookup-status','已找到活动。');
+          display(item);
+          byId('profile-title').focus();
+        };
+      }
     }else{
       for(const entry of storage.length?storage:[availability]){
         element('p',t('存放地点')+' · '+(entry.name||t('未登记')),card).className='detail';
@@ -1993,12 +2095,91 @@ function renderLibrary(){
     count++;
   }
   if(count) byId('library-status').textContent=language==='en'?count+' results':count+' 条结果';
-  else setText('library-status','未找到匹配结果。');
+  else {
+    setText('library-status','未找到匹配结果。');
+    if(!events){
+      const report=element('button','上报资源问题',results);
+      report.type='button';
+      report.onclick=()=>showLibrarySection('report');
+    }
+  }
 }
+Object.assign(en,{'可选资源':'Suggested resources'});
+function renderResourceSuggestions(){
+  const panel=byId('library-resource-suggestions');
+  const input=byId('library-query');
+  const category=byId('library-resource-category').value;
+  const enabled=librarySection==='resources'&&category!=='';
+  for(const [attribute,value] of Object.entries({role:'combobox','aria-autocomplete':'list','aria-controls':panel.id,'aria-expanded':'false'})){
+    if(enabled)input.setAttribute(attribute,value);
+    else input.removeAttribute(attribute);
+  }
+  input.removeAttribute('aria-activedescendant');
+  activeResourceSuggestion=-1;
+  panel.replaceChildren();
+  panel.hidden=true;
+  if(!enabled||!resourceSuggestionsOpen)return;
+  const query=input.value.trim().toLocaleLowerCase();
+  for(const resource of resources){
+    if(resource.dimension!==Number(category))continue;
+    const name=t(resource.name);
+    if(![name,resource.name,resource.code].some(value=>value.toLocaleLowerCase().includes(query)))continue;
+    const option=element('div',resource.name,panel);
+    option.id='library-resource-option-'+panel.children.length;
+    option.setAttribute('role','option');
+    option.setAttribute('aria-selected','false');
+    option.onmousedown=event=>event.preventDefault();
+    option.onclick=()=>{
+      input.value=name;
+      input.focus();
+      byId('library-search').requestSubmit();
+    };
+  }
+  panel.hidden=!panel.childElementCount;
+  input.setAttribute('aria-expanded',String(!panel.hidden));
+}
+const libraryKeyword=byId('library-query');
+const openResourceSuggestions=()=>{
+  if(resourceSuggestionsOpen)return;
+  resourceSuggestionsOpen=true;
+  renderResourceSuggestions();
+};
+libraryKeyword.addEventListener('focus',openResourceSuggestions);
+libraryKeyword.addEventListener('click',openResourceSuggestions);
+libraryKeyword.addEventListener('blur',()=>{
+  resourceSuggestionsOpen=false;
+  renderResourceSuggestions();
+});
+libraryKeyword.addEventListener('keydown',event=>{
+  if(event.isComposing||librarySection!=='resources')return;
+  const panel=byId('library-resource-suggestions');
+  if(event.key==='Escape'&&!panel.hidden){
+    event.preventDefault();
+    resourceSuggestionsOpen=false;
+    renderResourceSuggestions();
+  }else if(event.key==='ArrowDown'||event.key==='ArrowUp'){
+    openResourceSuggestions();
+    if(panel.hidden)return;
+    event.preventDefault();
+    const options=[...panel.children];
+    activeResourceSuggestion=activeResourceSuggestion<0
+      ?(event.key==='ArrowDown'?0:options.length-1)
+      :Math.max(0,Math.min(options.length-1,activeResourceSuggestion+(event.key==='ArrowDown'?1:-1)));
+    options.forEach((option,index)=>option.setAttribute('aria-selected',String(index===activeResourceSuggestion)));
+    const active=options[activeResourceSuggestion];
+    libraryKeyword.setAttribute('aria-activedescendant',active.id);
+    active.scrollIntoView({block:'nearest'});
+  }else if(event.key==='Enter'&&!panel.hidden&&activeResourceSuggestion>=0){
+    event.preventDefault();
+    panel.children[activeResourceSuggestion].click();
+  }
+});
 byId('library-search').onsubmit=async event=>{
   event.preventDefault();
   if(librarySection==='resources'){
     resourceSearchSubmitted=true;
+    resourceSuggestionsOpen=false;
+    renderResourceSuggestions();
     try{await refreshSharedResources();}
     catch{
       if(libraryOpen&&librarySection==='resources')setText('library-status','云库暂无法连接，请稍后重试。');
@@ -2019,9 +2200,12 @@ byId('library-search').onsubmit=async event=>{
 for(const id of ['library-format','library-host','library-support'])byId(id).addEventListener('change',renderLibrary);
 for(const [id,event] of [['library-resource-category','change'],['library-query','input']]){
   byId(id).addEventListener(event,()=>{
-    if(librarySection!=='resources'||!resourceSearchSubmitted)return;
+    if(librarySection!=='resources')return;
+    const hadResults=resourceSearchSubmitted;
     resourceSearchSubmitted=false;
-    renderLibrary();
+    resourceSuggestionsOpen=id==='library-query';
+    if(hadResults)renderLibrary();
+    renderResourceSuggestions();
   });
 }
 for(const id of ['library-resource-category','admin-resource-category','new-resource-category']){
@@ -2383,7 +2567,7 @@ function renderRole(moveFocus){
   byId('signed-in-role').textContent=role?t(accounts[role].name):'';
   if(libraryOpen){
     setText('title','开放云库');
-    setText('subtitle','无需登录即可查校园活动和资源、上报资源问题。');
+    setText('subtitle','查询校园活动和资源、上报资源问题。');
     renderLibraryView();
   }else if(role==='organizer'||role==='participant'){
     lookupMode(role==='participant');
@@ -2415,7 +2599,8 @@ for(const trigger of document.querySelectorAll('[data-role]')){
   });
 }
 byId('back-roles').onclick=()=>{
-  const trigger=selectedRoleButton;
+  const trigger=libraryLoginPending?byId('home-library'):selectedRoleButton;
+  libraryLoginPending=false;
   showRoleAccess(null);
   trigger?.focus();
 };
@@ -2424,11 +2609,17 @@ byId('enter-demo').onclick=()=>{
   role=selectedRoleButton.dataset.role;
   showRoleAccess(null);
   if(role==='participant'){participantView='lookup';openedReply=null;}
+  if(role==='admin')adminView=null;
   if(role==='organizer'){
     organizerWorkspace='check';
     byId('organizer-check').dataset.step='details';
   }
   renderRole(true);
+  if(libraryLoginPending){
+    libraryLoginPending=false;
+    byId('participant-library-link').focus();
+    openPublicLibrary();
+  }
   openLink();
 };
 byId('logout').onclick=()=>{
@@ -2439,22 +2630,37 @@ byId('logout').onclick=()=>{
   closePhotoEditor();
   archiveEditorId=null;
   byId('report-form').reset();
+  refreshReportResources();
   display(null);
   byId('report-status').textContent='';
   renderRole(true);
 };
 function refreshReportResources(){
   const select=byId('report-resource');
+  const category=byId('report-resource-category').value;
+  const matches=category===''?[]:resources.filter(resource=>resource.dimension===Number(category));
   const previous=select.value;
   select.replaceChildren();
-  for(const resource of resources)element('option',resource.name,select).value=resource.id;
+  select.disabled=category==='';
+  byId('report-resource-field').hidden=select.disabled;
+  if(select.disabled)return;
+  element('option','请选择',select).value='';
+  for(const resource of matches)element('option',resource.name,select).value=resource.id;
   element('option','云库未收录的资源',select).value='unlisted';
-  if(previous)select.value=resources.some(resource=>resource.id===previous)?previous:'unlisted';
+  if(previous==='unlisted'||matches.some(resource=>resource.id===previous))select.value=previous;
 }
+Object.assign(en,{'具体资源':'Specific resource'});
+const reportCategory=byId('report-resource-category');
+element('option','请选择',reportCategory).value='';
+dimensions.forEach(([name],index)=>{element('option',name,reportCategory).value=String(index);});
+reportCategory.onchange=()=>{
+  byId('report-resource').value='';
+  refreshReportResources();
+};
 refreshReportResources();
 byId('report-form').onsubmit=event=>{
   event.preventDefault();
-  if(!libraryOpen||librarySection!=='report'||!byId('report-form').reportValidity())return;
+  if(!role||!libraryOpen||librarySection!=='report'||!byId('report-form').reportValidity())return;
   const note=byId('issue-text').value.trim();
   if(!note){
     setText('report-status','请填写问题说明。');
@@ -2462,11 +2668,13 @@ byId('report-form').onsubmit=event=>{
     return;
   }
   const resource=byId('report-resource').value;
-  const ticket={resource,resourceName:resources.find(item=>item.id===resource)?.name,note,reportedBy:byId('report-identity').value,done:false};
+  const ticket={resource,resourceName:resources.find(item=>item.id===resource)?.name,dimension:Number(reportCategory.value),note,reportedBy:byId('report-identity').value,done:false};
   if(role==='participant')ticket.participant=accounts.participant.user;
+  try{localStorage.setItem('cac-tickets',JSON.stringify([...tickets,ticket]));}
+  catch{setText('report-status','本浏览器存储空间不足，未保存。');return;}
   tickets.push(ticket);
-  remember('cac-tickets',JSON.stringify(tickets));
-  byId('issue-text').value='';
+  event.currentTarget.reset();
+  refreshReportResources();
   setText('report-status','报障已提交。');
 };
 function ticketNumber(index){return 'CAC-TICKET-'+String(index+1).padStart(3,'0');}
@@ -2474,16 +2682,61 @@ function participantFeedbackText(entry){
   const fields=entry.phase==='after'?['experience','improvement']:['needs','suggestion'];
   return fields.map(field=>entry[field]).filter(Boolean).join('\n');
 }
-function appendTicketReply(row,ticket,index){
+Object.assign(en,{'待回复':'Awaiting reply','处理答复':'Resolution response','发送处理答复':'Send resolution response','已记录处理答复。该上报没有关联的参与者收件箱。':'Response recorded. This report has no linked participant inbox.'});
+function updateTicketCount(){
+  const count=tickets.filter(ticket=>!ticket.reply?.text?.trim()).length;
+  const badge=byId('admin-ticket-count');
+  badge.hidden=count===0;
+  const message=language==='en'?count+' awaiting reply':count+' 条待回复';
+  badge.textContent=message;
+  const announcement=byId('admin-ticket-count-label');
+  if(announcement.textContent!==message)announcement.textContent=message;
+}
+const ticketReplyTemplates=[
+  ['已收到，待核实','Received, checking','谢谢你的反馈。我们已收到，会先核实情况，有进展后再更新。','Thanks for reporting this. We’ll check what happened and share an update when we have one.'],
+  ['正在处理','Working on it','我们正在协调处理这个问题，有进展后会更新。','We’re working on this and will share an update when we have one.'],
+  ['暂时无法提供','Currently unavailable','谢谢你提出这个需求。我们暂时无法提供这项支持。','Thanks for raising this need. We’re currently unable to provide this support.'],
+  ['已处理','Resolved','谢谢你的反馈。你上报的资源问题已处理。','Thanks for reporting this. The resource issue you reported has been resolved.']
+];
+Object.assign(en,{'快捷答复':'Quick replies','选择答复模板':'Choose a reply template','发送后工单状态':'Ticket status after sending','处理中':'In progress'});
+function appendTicketReply(row,ticket,index,updateSummary){
+  const hasInbox=ticket.participant===accounts.participant.user;
+  const previousReply=element('div','',row);
+  previousReply.className='ticket-detail ticket-previous-reply';
+  element('h4','最近一次处理答复',previousReply);
+  const replyText=element('p','',previousReply);
+  const showPreviousReply=()=>{
+    previousReply.hidden=!ticket.reply?.text;
+    replyText.textContent=ticket.reply?.text||'';
+  };
+  showPreviousReply();
   const form=element('form','',row);
   form.className='reply-form';
-  const label=element('label','给参与者的答复',form);
+  const templateLabel=element('label','快捷答复',form);
+  templateLabel.className='field';
+  const template=element('select','',templateLabel);
+  element('option','选择答复模板',template).value='';
+  ticketReplyTemplates.forEach(([zh,english],i)=>{
+    element('option',language==='en'?english:zh,template).value=String(i);
+  });
+  const stateLabel=element('label','发送后工单状态',form);
+  stateLabel.className='field';
+  const state=element('select','',stateLabel);
+  for(const value of ['处理中','已处理'])element('option',value,state).value=value;
+  state.value=ticket.reply?.state==='已处理'?'已处理':'处理中';
+  const label=element('label',hasInbox?'给参与者的答复':'处理答复',form);
   label.className='field';
   const text=element('textarea','',label);
   text.maxLength=500;
   text.required=true;
-  text.value=ticket.reply?.text||'';
-  const submit=element('button','发送答复',form);
+  template.onchange=()=>{
+    if(template.value==='')return;
+    const index=Number(template.value);
+    text.value=ticketReplyTemplates[index][language==='en'?3:2];
+    state.value=index===ticketReplyTemplates.length-1?'已处理':'处理中';
+    text.focus();
+  };
+  const submit=element('button','发送处理答复',form);
   submit.type='submit';
   const status=element('p','',form);
   status.id='ticket-reply-status-'+index;
@@ -2498,11 +2751,17 @@ function appendTicketReply(row,ticket,index){
       text.focus();
       return;
     }
-    const reply={id:crypto.randomUUID(),text:content,state:ticket.done?'已处理':'待处理',createdAt:Date.now()};
-    try{localStorage.setItem('cac-tickets',JSON.stringify(tickets.map(item=>item===ticket?{...item,reply}:item)));}
+    const reply={id:crypto.randomUUID(),text:content,state:state.value,createdAt:Date.now()};
+    const updated={...ticket,reply,replies:[...(ticket.replies||(ticket.reply?[ticket.reply]:[])),reply],done:reply.state==='已处理'};
+    try{localStorage.setItem('cac-tickets',JSON.stringify(tickets.map(item=>item===ticket?updated:item)));}
     catch{setText(status.id,'本浏览器存储空间不足，未保存。');return;}
-    ticket.reply=reply;
-    setText(status.id,'答复已发送至参与者的收件箱。');
+    Object.assign(ticket,updated);
+    showPreviousReply();
+    template.value='';
+    text.value='';
+    updateTicketCount();
+    setText(status.id,hasInbox?'答复已发送至参与者的收件箱。':'已记录处理答复。该上报没有关联的参与者收件箱。');
+    updateSummary(true);
   };
 }
 function filterAdminResources(){
@@ -2517,12 +2776,20 @@ function filterAdminResources(){
 byId('admin-resource-category').addEventListener('change',filterAdminResources);
 function renderAdminView(moveFocus=false){
   const manage=adminView==='resources';
+  byId('admin-entry').hidden=Boolean(adminView);
+  byId('admin-back-actions').hidden=!adminView;
   byId('admin-resource-panel').hidden=!manage;
-  byId('admin-ticket-panel').hidden=manage;
-  byId('admin-resources-tab').setAttribute('aria-pressed',String(manage));
-  byId('admin-tickets-tab').setAttribute('aria-pressed',String(!manage));
-  if(moveFocus)byId(manage?'admin-resource-title':'admin-ticket-title').focus();
+  byId('admin-ticket-panel').hidden=adminView!=='tickets';
+  if(adminView!=='tickets')byId('admin-ticket-status').textContent='';
+  if(moveFocus&&adminView)byId(manage?'admin-resource-title':'admin-ticket-title').focus();
 }
+Object.assign(en,{'返回管理员入口':'Back to admin menu'});
+byId('admin-back').onclick=()=>{
+  const previous=adminView;
+  adminView=null;
+  renderAdminView();
+  if(previous)byId('admin-'+previous+'-tab').focus();
+};
 for(const view of ['resources','tickets']){
   byId('admin-'+view+'-tab').onclick=()=>{
     adminView=view;
@@ -2764,6 +3031,7 @@ function renderAdminResources(){
     summaryActions.className='admin-resource-actions';
     const edit=element('button','编辑资源',summaryActions);
     edit.type='button';
+    edit.className='admin-resource-edit';
     edit.setAttribute('aria-label',t('编辑资源')+' · '+t(resource.name));
     function showSavedSummary(entry){
       summaryContent.replaceChildren();
@@ -2886,34 +3154,59 @@ function renderAdminResources(){
   }
   filterAdminResources();
 }
+Object.assign(en,{'已处理工单':'Resolved tickets','暂无待处理工单。':'No active tickets.','最近一次处理答复':'Latest response'});
+function updateResolvedTickets(){
+  const count=byId('resolved-tickets-list').childElementCount;
+  byId('resolved-tickets').hidden=count===0;
+  byId('resolved-tickets-title').textContent=t('已处理工单')+(language==='en'?' ('+count+')':'（'+count+' 条）');
+  const active=byId('active-tickets');
+  const notice=byId('active-tickets-empty');
+  notice.hidden=Boolean(active.querySelector('article'));
+  notice.textContent=t(tickets.length?'暂无待处理工单。':'暂无报障。');
+}
 function renderAdminTickets(){
-  const listTickets=byId('tickets');
+  updateTicketCount();
+  const listTickets=byId('active-tickets');
   listTickets.replaceChildren();
-  if(!tickets.length)element('p','暂无报障。',listTickets);
+  element('p','',listTickets).id='active-tickets-empty';
+  const resolved=byId('resolved-tickets-list');
+  resolved.replaceChildren();
+  byId('resolved-tickets').open=false;
   tickets.forEach((ticket,index)=>{
     const row=element('article','',listTickets);
-    row.className='item issue-note';
-    const title=element('h4',ticketNumber(index),row);
-    title.tabIndex=-1;
+    row.className='ticket-card';
+    const details=element('details','',row);
+    details.className='ticket-disclosure';
+    const trigger=element('summary','',details);
+    element('strong',ticketNumber(index),trigger);
     const identities={participant:'活动参与者',organizer:'活动组织者',admin:'资源管理员',staff:'校园工作人员',other:'其他'};
     const resourceName=ticket.resourceName||resourceCatalog.find(resource=>resource.id===ticket.resource)?.name||
       (ticket.resource==='captions'?'会场字幕设备':'云库未收录的资源');
-    const summary=[resourceName,identities[ticket.reportedBy],ticket.done?'已处理':'待处理'];
-    element('p',summary.filter(Boolean).map(t).join(' · '),row);
-    element('p',ticket.note,row);
-    if(ticket.participant===accounts.participant.user)appendTicketReply(row,ticket,index);
-    if(ticket.done)return;
-    const resolve=element('button','标记已处理',row);
-    resolve.type='button';
-    resolve.setAttribute('aria-label',t('标记已处理')+' · '+title.textContent);
-    resolve.onclick=()=>{
-      ticket.done=true;
-      remember('cac-tickets',JSON.stringify(tickets));
-      renderAdminTickets();
-      byId('tickets').children[index].firstElementChild.focus();
-      setText('admin-ticket-status','工单已处理。');
+    const summary=element('span','',trigger);
+    summary.className='ticket-summary-text';
+    const updateSummary=(submitted=false)=>{
+      const state=ticket.reply?.text?.trim()?(ticket.reply.state||'已处理'):'待回复';
+      summary.textContent=[resourceName,identities[ticket.reportedBy],state].filter(Boolean).map(t).join(' · ');
+      const target=state==='已处理'?resolved:listTickets;
+      if(row.parentElement===target)return;
+      target.append(row);
+      if(submitted){
+        updateResolvedTickets();
+        if(target===resolved){
+          details.open=false;
+          byId('resolved-tickets-title').focus();
+          setText('admin-ticket-status','工单已处理并移入已处理工单。');
+        }
+      }
     };
+    updateSummary();
+    const report=element('div','',details);
+    report.className='ticket-detail';
+    element('h4','问题说明',report);
+    element('p',ticket.note,report);
+    appendTicketReply(details,ticket,index,updateSummary);
   });
+  updateResolvedTickets();
 }
 function renderAdmin(){
   renderAdminTickets();
@@ -2934,12 +3227,17 @@ function setParticipantView(view){
   participantView=view;
   lookupMode(true);
   renderParticipantFeedback(profileEvent);
-  byId(view==='replies'?'participant-replies-title':view==='feedback'&&profileEvent?'participant-feedback-title':'lookup-title').focus();
+  const headings={lookup:'lookup-title',feedback:'attended-title','event-feedback':'participant-feedback-title',replies:'participant-replies-title'};
+  byId(headings[view]).focus();
 }
 byId('participant-lookup-tab').onclick=()=>setParticipantView('lookup');
 byId('participant-feedback-tab').onclick=()=>setParticipantView('feedback');
 byId('participant-replies-tab').onclick=()=>{openedReply=null;setParticipantView('replies');};
-byId('open-profile-feedback').onclick=()=>setParticipantView('feedback');
+byId('open-profile-feedback').onclick=()=>setParticipantView('event-feedback');
+en['我的活动反馈']='My event feedback';
+ en['在云库的校园活动页面按编号或关键词查询。']='Search by event ID or keyword in the campus events section.';
+ en['查看活动档案']='View event profile';
+en['工单已处理并移入已处理工单。']='Ticket resolved and moved to resolved tickets.';
 en['可查找云库收录的过往校园活动。']='Find past campus events listed in the library.';
 en['管理校园无障碍资源、处理报障工单。']='Manage campus accessibility resources and handle issue tickets.';
 en['查找活动档案、活动反馈与评价、反馈与报障消息收件箱。']='Find event profiles, submit feedback and reviews, and read replies to feedback and resource reports.';
@@ -2948,18 +3246,17 @@ function lookupMode(isParticipant){
   if(isParticipant){
     const feedback=participantView==='feedback';
     const replies=participantView==='replies';
-    byId('participant-activity').classList.toggle('feedback-layout',feedback);
+    byId('participant-activity').classList.toggle('feedback-list-view',feedback);
     byId('participant-activity').hidden=replies;
     byId('participant-replies').hidden=!replies;
-    byId('participant').setAttribute('aria-labelledby',replies?'participant-replies-title':'lookup-title');
+    byId('participant').setAttribute('aria-labelledby',replies?'participant-replies-title':feedback?'attended-title':'lookup-title');
     byId('participant-replies-tab').setAttribute('aria-pressed',String(replies));
     byId('participant-lookup-tab').setAttribute('aria-pressed',String(!feedback&&!replies));
     renderParticipantReplies();
     byId('participant-feedback-tab').setAttribute('aria-pressed',String(feedback));
-    setText('lookup-title',feedback?'未参加的活动':'查找活动档案');
-    setText('participant-library-help',feedback
+    setText('participant-library-help',feedback||participantView==='event-feedback'
       ?'可查找云库收录的所有校园无障碍资源，也可上报校园资源故障或不足。'
-      :'可查找云库收录的过往校园活动。');
+      :'在云库的校园活动页面按编号或关键词查询。');
     renderParticipantFeedback(profileEvent);
   }
   byId('organizer').hidden = isParticipant;
@@ -2969,14 +3266,25 @@ function lookupMode(isParticipant){
   setText('subtitle',isParticipant ? '查看到达路线、现场支持和仍待核验的事项。' : '录入活动，核对参与条件，再发布便于查阅的活动档案。');
 }
 const clockFields=['startHour','startMinute','endHour','endMinute'];
+function setMinuteValue(select,value){
+  select.querySelector('option[hidden]')?.remove();
+  if(/^[0-5][0-9]$/.test(value)&&Number(value)%5!==0){
+    const exact=element('option',value,select);
+    exact.value=value;
+    exact.hidden=true;
+  }
+  select.value=value;
+}
 for(const name of clockFields){
   const select=form.elements.namedItem(name);
   element('option','请选择',select).value='';
-  const limit=name.endsWith('Hour')?24:60;
-  for(let index=0;index<limit;index++){
+  const isMinute=name.endsWith('Minute');
+  const limit=isMinute?60:24;
+  for(let index=0;index<limit;index+=isMinute?5:1){
     const value=String(index).padStart(2,'0');
     element('option',value,select).value=value;
   }
+  if(isMinute)select.addEventListener('change',()=>setMinuteValue(select,select.value));
 }
 
 const planFile=byId('document-file');
@@ -3189,6 +3497,7 @@ function fillImportedForm(importedPlan,planText){
     const next=field.maxLength>0?value.slice(0,field.maxLength):value;
     if(field.value===next)return false;
     if(key==='eventDate')setEventDate(next);
+    else if(key==='startMinute'||key==='endMinute')setMinuteValue(field,next);
     else field.value=next;
     return true;
   };
@@ -3474,7 +3783,9 @@ function data(){
   result.time=date+' '+start+'–'+end+' UTC+8';
   const dates=activityDates();
   if(dates.length>1)result.dates=dates;
-  if(result.format==='其他') result.format=byId('custom-format').value.trim();
+  const formatDetail=byId('custom-format').value.trim();
+  if(result.format==='其他')result.format=formatDetail;
+  else if(formatDetail)result.formatDetail=formatDetail;
   return result;
 }
 function element(tag, text, parent){
@@ -3633,7 +3944,7 @@ let analysisResult=null;
 let analysisRevision=0;
 let analysisPending=false;
 function assessmentSource(event){
-  return [event.route,event.agenda,currentPlanText].filter(Boolean).join('\n').slice(0,19000);
+  return [event.route,event.agenda,event.formatDetail,currentPlanText].filter(Boolean).join('\n').slice(0,19000);
 }
 function scanEvidence(source){
   const lines=source.split(/[\r\n。；;!?！？]+/).map(line=>line.trim()).filter(Boolean);
@@ -3973,6 +4284,7 @@ function display(event){
   for(const [label,value] of [['编号',event.id],['时间',displaySchedule(event)],['地点',event.place],['形式',event.format],['主办方',event.host],['路线',event.route],['参与方式',event.agenda]]){
     element('p',t(label)+' · '+((['形式','主办方'].includes(label))?(value?t(label==='主办方'?(identifyHost(value)||value):value):t('待核验')):value||t('待核验')),article).className='detail';
   }
+  if(event.formatDetail)element('p',t('具体活动形式')+' · '+event.formatDetail,article).className='detail';
   if(event.checks) event.checks.forEach((check,index)=>{
     element('p',t(dimensions[index][0])+' · '+t(check.status)+(check.detail?'\n'+check.detail:''),article).className='detail';
     appendSupportAccess(article,check);
@@ -4192,12 +4504,9 @@ function invalidateReview(){
   byId('draft-status').textContent='';
 }
 function updateCustomFormat(){
-  const isCustom=byId('format').value==='其他';
-  const custom=byId('custom-format');
-  byId('other-format-field').hidden=!isCustom;
-  custom.disabled=!isCustom;
-  custom.required=isCustom;
+  byId('custom-format').required=byId('format').value==='其他';
 }
+Object.assign(en,{'写明具体活动形式（如活动各环节）':'Describe the event format, such as the activities planned','例如：主题讲座、分组讨论、现场问答':'For example, a talk, group discussion, and live Q&A','具体活动形式':'Event format details'});
 byId('format').addEventListener('change',updateCustomFormat);
 form.addEventListener('input',invalidateReview);
 form.addEventListener('submit',e=>{
@@ -4380,24 +4689,6 @@ byId('publish').onclick=()=>{
   link.rel='noopener';
 
 };
-byId('lookup').onsubmit=async e=>{
-  e.preventDefault();
-  const id=byId('code').value.trim().toUpperCase();
-  let event=id===sample.id?sample:load(id)||libraryEvents.find(item=>item.id===id);
-  if(!event&&sharedLibraryMode==='enabled'){
-    try{await refreshSharedLibrary();}
-    catch{
-      if(byId('code').value.trim().toUpperCase()===id)setText('lookup-status','云库暂无法连接，请稍后重试。');
-      return;
-    }
-    if(role!=='participant'||byId('code').value.trim().toUpperCase()!==id)return;
-    event=libraryEvents.find(item=>item.id===id);
-  }
-  setText('lookup-status',event?'已找到活动。':'未找到该活动。请核对编号或打开分享链接。');
-  display(event);
-  if(event)byId('profile-title').focus();
-};
-
 function openLink(){
   if(role!=='participant'||participantView==='replies'||!location.hash.startsWith('#event=')) return;
   try{
@@ -4406,13 +4697,13 @@ function openLink(){
       (check.access===undefined||(typeof check.access==='string'&&check.access.length<=200));
     if(!event||typeof event.id!=='string'||!/^CAC-[A-F0-9]{10}$/.test(event.id)||
       !fields.every(key=>typeof event[key]==='string'&&event[key].length<=350)||
+      (event.formatDetail!==undefined&&(typeof event.formatDetail!=='string'||event.formatDetail.length>80))||
       (event.dates!==undefined&&(!Array.isArray(event.dates)||event.dates.length<2||event.dates.length>31||
         !event.dates.every(date=>typeof date==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(date)&&Number.isFinite(Date.parse(date)))||
         event.dates[0]!==event.time.slice(0,10)))||
       (event.host!==undefined&&(typeof event.host!=='string'||event.host.length>120))||
       (event.impact!==undefined&&!validImpact(event.impact))||
       !Array.isArray(event.checks)||event.checks.length!==dimensions.length||!event.checks.every(validCheck)) throw Error();
-    byId('code').value=event.id;
     setText('lookup-status','活动档案快照');
     display(event);
     byId('profile-title').focus();
@@ -4441,7 +4732,11 @@ const draftMessages={
   '清空当前录入的全部信息？草稿箱中的副本会保留。':'Clear all current event details? Saved copies will remain in the draft box.',
   '打开草稿会替换当前录入的信息。继续吗？':'Opening this draft will replace the current event details. Continue?',
   '当前活动信息已清空。':'Current event details cleared.',
-  '草稿已打开，可以继续编辑。':'Draft opened. You can continue editing.'
+  '草稿已打开，可以继续编辑。':'Draft opened. You can continue editing.',
+  '删除草稿':'Delete draft',
+  '确认删除草稿「{title}」？':'Delete the draft “{title}”?',
+  '草稿已删除。':'Draft deleted.',
+  '此浏览器暂无法删除草稿。':'This browser could not delete the draft.'
 };
 Object.assign(en,draftMessages);
 function draftControls(root){
@@ -4471,6 +4766,7 @@ function restoreDraftControls(root,values){
   for(const control of draftControls(root)){
     const value=values[control.id||control.name];
     if(control.type==='checkbox'&&typeof value==='boolean')control.checked=value;
+    else if(typeof value==='string'&&(control.name==='startMinute'||control.name==='endMinute'))setMinuteValue(control,value);
     else if(control.type!=='checkbox'&&typeof value==='string')control.value=value;
   }
 }
@@ -4528,12 +4824,36 @@ function renderSavedEventDrafts(){
     const title=entry.draft.values.name?.trim()||t('未命名活动');
     const timestamp=new Date(entry.savedAt).toLocaleString(language,{dateStyle:'medium',timeStyle:'short'});
     element('p',title+' · '+timestamp,row);
-    const open=element('button',t('打开草稿'),row);
+    const actions=element('div','',row);
+    actions.className='actions';
+    const open=element('button','打开草稿',actions);
     open.type='button';
     open.setAttribute('aria-label',t('打开草稿')+' '+title+' · '+timestamp);
     open.onclick=()=>{
       if(hasEventEntry(true)&&!confirm(t('打开草稿会替换当前录入的信息。继续吗？')))return;
       replaceEventEntry(entry.draft,'草稿已打开，可以继续编辑。');
+    };
+    const remove=element('button','删除草稿',actions);
+    remove.type='button';
+    remove.setAttribute('aria-label',t('删除草稿')+' '+title+' · '+timestamp);
+    remove.onclick=()=>{
+      if(!confirm(t('确认删除草稿「{title}」？').replace('{title}',()=>title)))return;
+      let index;
+      try{
+        const current=readSavedEventDrafts();
+        const snapshot=JSON.stringify(entry);
+        index=current.findIndex(item=>JSON.stringify(item)===snapshot);
+        if(index!==-1){
+          current.splice(index,1);
+          localStorage.setItem(savedEventDraftsKey,JSON.stringify(current));
+        }
+      }catch{
+        setText('draft-save-status','此浏览器暂无法删除草稿。');
+        return;
+      }
+      renderSavedEventDrafts();
+      setText('draft-save-status','草稿已删除。');
+      (list.children[index]?.querySelector('button')||list.lastElementChild?.querySelector('button')||draftBoxButton).focus();
     };
   }
 }
@@ -4571,7 +4891,7 @@ function saveNavigation(){
       role,selectedRole:selectedRoleButton?.dataset.role,organizerWorkspace,participantView,
       libraryOpen,librarySection,step:byId('organizer-check').dataset.step,
       adminView,adminCategory:byId('admin-resource-category').value,
-      eventId:profileEvent?.id,code:byId('code').value
+      eventId:profileEvent?.id
     }));
   }catch{}
 }
@@ -4580,11 +4900,12 @@ function restoreNavigation(draft){
   try{state=JSON.parse(sessionStorage.getItem(navigationKey));}catch{return;}
   if(!state)return;
   role=Object.hasOwn(accounts,state.role)?state.role:null;
-  libraryOpen=state.libraryOpen===true;
+  libraryOpen=Boolean(role)&&state.libraryOpen===true;
   librarySection=['query','events','resources','report'].includes(state.librarySection)?state.librarySection:null;
   if(Object.hasOwn(workspaceHeadings,state.organizerWorkspace))organizerWorkspace=state.organizerWorkspace;
   if(['lookup','feedback','replies'].includes(state.participantView))participantView=state.participantView;
-  if(state.adminView==='tickets')adminView='tickets';
+  if(state.participantView==='event-feedback'&&typeof state.eventId==='string')participantView='event-feedback';
+  if(['resources','tickets'].includes(state.adminView))adminView=state.adminView;
   if(typeof state.adminCategory==='string'&&dimensions[state.adminCategory])byId('admin-resource-category').value=state.adminCategory;
   if(!role&&Object.hasOwn(accounts,state.selectedRole))showRoleAccess(document.querySelector('[data-role="'+state.selectedRole+'"]'));
   if(role==='organizer'&&state.step==='review'&&data().name){
@@ -4598,7 +4919,6 @@ function restoreNavigation(draft){
   }
   renderRole(false);
   if(role==='participant'){
-    byId('code').value=typeof state.code==='string'?state.code:'';
     if(typeof state.eventId==='string')display(state.eventId===sample.id?sample:
       load(state.eventId)||attendedEvents.find(event=>event.id===state.eventId));
   }
