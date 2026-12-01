@@ -758,7 +758,7 @@ header .nav{align-items:center}
 </section>
 <section id="admin" class="card" hidden aria-labelledby="admin-title">
 <h2 id="admin-title" tabindex="-1">资源管理员工作区</h2>
-<p class="help">资源更新和报障工单仅保存在当前浏览器。</p>
+<p id="admin-storage-note" class="help">资源更新和报障工单仅保存在当前浏览器。</p>
 <nav class="organizer-nav" aria-label="管理员功能">
 <button id="admin-resources-tab" type="button" aria-pressed="true" aria-controls="admin-resource-panel">资源管理</button>
 <button id="admin-tickets-tab" type="button" aria-pressed="false" aria-controls="admin-ticket-panel">报障工单</button>
@@ -1222,6 +1222,11 @@ function renderLibraryView(){
   setText('report-reply-guide',role==='participant'
     ?'管理员的答复会发到你的消息收件箱。'
     :'访客可以直接上报。如需接收管理员答复，请先进入参与者端口再上报。');
+  if(librarySection==='report'&&sharedLibraryMode==='enabled'){
+    void refreshSharedResources().catch(()=>{
+      if(libraryOpen&&librarySection==='report')setText('report-status','云库暂无法连接，请稍后重试。');
+    });
+  }
   if(searching)renderLibrary();
   if(librarySection==='events'&&sharedLibraryMode==='enabled'){
     void refreshSharedLibrary().then(()=>{
@@ -1321,8 +1326,9 @@ function resourceLocationRecords(availability){
 function readDemo(key,fallback){
   try{return JSON.parse(preference(key))??fallback;}catch{return fallback;}
 }
-const inventory=readDemo('cac-resource-status',{});
-let resourceChanges=readDemo('cac-resource-catalog',{added:[],removed:[]});
+const sharedLibraryMode=document.querySelector('meta[name="campus-shared-library"]')?.content||'local';
+const inventory=sharedLibraryMode==='local'?readDemo('cac-resource-status',{}):{};
+let resourceChanges=sharedLibraryMode==='local'?readDemo('cac-resource-catalog',{added:[],removed:[]}):{added:[],removed:[]};
 let resourceCatalog;
 let resources;
 function applyResourceChanges(){
@@ -1339,7 +1345,47 @@ try{
     if(id&&!ownEventIds.includes(id)) ownEventIds.push(id);
   }
 }catch{}
-const sharedLibraryMode=document.querySelector('meta[name="campus-shared-library"]')?.content||'local';
+let resourceRefresh;
+function refreshSharedResources(){
+  if(sharedLibraryMode!=='enabled')return Promise.resolve();
+  if(!resourceRefresh){
+    resourceRefresh=(async()=>{
+      const response=await fetch('/api/library/resources',{signal:AbortSignal.timeout(12000)});
+      if(!response.ok)throw Error('Shared resources unavailable');
+      const data=await response.json();
+      if(!Array.isArray(data.resources))throw Error('Invalid shared resource response');
+      const next={added:[],removed:[]};
+      for(const key of Object.keys(inventory))delete inventory[key];
+      for(const {id,record} of data.resources){
+        if(record.resource)next.added.push(record.resource);
+        if(record.removed)next.removed.push(id);
+        if(record.inventory)inventory[id]=record.inventory;
+      }
+      resourceChanges=next;
+      applyResourceChanges();
+      refreshReportResources();
+    })().finally(()=>{resourceRefresh=null;});
+  }
+  return resourceRefresh;
+}
+async function saveSharedResource(action,id,value,status){
+  if(sharedLibraryMode==='unconfigured'){
+    setText(status,'此服务尚未配置共享云库。');
+    return false;
+  }
+  try{
+    if(resourceRefresh)await resourceRefresh.catch(()=>{});
+    const response=await fetch('/api/library/resources',{
+      method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({action,id,value}),signal:AbortSignal.timeout(12000)
+    });
+    if(!response.ok)throw Error('Shared resource save failed');
+    return true;
+  }catch{
+    setText(status,'云库暂无法连接，请稍后重试。');
+    return false;
+  }
+}
 const libraryEvents=sharedLibraryMode==='local'?readDemo('cac-library-events',[]):[];
 let libraryRefresh;
 function refreshSharedLibrary(){
@@ -1358,6 +1404,7 @@ function refreshSharedLibrary(){
 Object.assign(en,{
   '正在上传活动档案。':'Uploading the event profile.',
   '云库暂无法连接，请稍后重试。':'The shared library is unavailable. Try again later.',
+  '资源保存在共享云库。报障工单保存在当前浏览器。':'Resources are stored in the shared hub. Reports are stored in this browser.',
   '此服务尚未配置共享云库。':'This service has no shared library configured.'
 });
 const feedbackEntries=readDemo('cac-event-feedback',[]);
@@ -1950,7 +1997,15 @@ function renderLibrary(){
 }
 byId('library-search').onsubmit=async event=>{
   event.preventDefault();
-  if(librarySection==='resources')resourceSearchSubmitted=true;
+  if(librarySection==='resources'){
+    resourceSearchSubmitted=true;
+    try{await refreshSharedResources();}
+    catch{
+      if(libraryOpen&&librarySection==='resources')setText('library-status','云库暂无法连接，请稍后重试。');
+      return;
+    }
+    if(!libraryOpen||librarySection!=='resources'||!resourceSearchSubmitted)return;
+  }
   renderLibrary();
   if(librarySection==='events'&&sharedLibraryMode==='enabled'){
     try{
@@ -2482,8 +2537,9 @@ function saveResourceChanges(next,status){
   refreshReportResources();
   return true;
 }
-byId('add-resource-form').onsubmit=event=>{
+byId('add-resource-form').onsubmit=async event=>{
   event.preventDefault();
+  const resourceForm=event.currentTarget;
   if(role!=='admin')return;
   const name=byId('new-resource-name').value.trim();
   const category=byId('new-resource-category').value;
@@ -2499,10 +2555,23 @@ byId('add-resource-form').onsubmit=event=>{
     return;
   }
   const id=crypto.randomUUID();
-  const code='RS-'+String(Math.max(...resourceCatalog.map(item=>Number(item.code.slice(3))))+1).padStart(3,'0');
+  const code=sharedLibraryMode==='local'
+    ?'RS-'+String(Math.max(...resourceCatalog.map(item=>Number(item.code.slice(3))))+1).padStart(3,'0')
+    :'RS-'+id.replaceAll('-','').slice(0,12).toUpperCase();
   const resource={id,code,name,dimension,added:true,guide:byId('new-resource-guide').value.trim()};
-  if(!saveResourceChanges({...resourceChanges,added:[...resourceChanges.added,resource]},'add-resource-status'))return;
-  event.currentTarget.reset();
+  if(sharedLibraryMode==='local'){
+    if(!saveResourceChanges({...resourceChanges,added:[...resourceChanges.added,resource]},'add-resource-status'))return;
+  }else{
+    const submit=resourceForm.querySelector('[type="submit"]');
+    if(submit)submit.disabled=true;
+    const saved=await saveSharedResource('add',id,resource,'add-resource-status');
+    if(submit)submit.disabled=false;
+    if(!saved)return;
+    resourceChanges.added.push(resource);
+    applyResourceChanges();
+    refreshReportResources();
+  }
+  resourceForm.reset();
   byId('admin-resource-category').value=category;
   renderAdminResources();
   byId('add-resource').open=false;
@@ -2731,7 +2800,7 @@ function renderAdminResources(){
       delete row.dataset.compact;
       locationRows[0].location.focus();
     };
-    row.onsubmit=event=>{
+    row.onsubmit=async event=>{
       event.preventDefault();
       if(role!=='admin')return;
       const next={storage:[]};
@@ -2773,8 +2842,15 @@ function renderAdminResources(){
       if(next.storage.length){
         next.status=['可用','库存待确认','停用'].find(status=>next.storage.some(entry=>entry.status===status));
       }
-      try{localStorage.setItem('cac-resource-status',JSON.stringify({...inventory,[resource.id]:next}));}
-      catch{setText('admin-status','本浏览器存储空间不足，未保存。');return;}
+      if(sharedLibraryMode==='local'){
+        try{localStorage.setItem('cac-resource-status',JSON.stringify({...inventory,[resource.id]:next}));}
+        catch{setText('admin-status','本浏览器存储空间不足，未保存。');return;}
+      }else{
+        save.disabled=true;
+        const saved=await saveSharedResource('inventory',resource.id,next,'admin-status');
+        save.disabled=false;
+        if(!saved)return;
+      }
       inventory[resource.id]=next;
       for(const {name:location} of next.storage){
         if(![...locations.options].some(option=>option.value===location)){
@@ -2789,9 +2865,16 @@ function renderAdminResources(){
     remove.type='button';
     remove.className='admin-resource-remove';
     remove.setAttribute('aria-label',t('删除资源')+' · '+t(resource.name));
-    remove.onclick=()=>{
+    remove.onclick=async ()=>{
       if(role!=='admin'||!window.confirm(t('将从云库移除此资源。已有工单会保留。确定删除吗？')))return;
-      if(!saveResourceChanges({...resourceChanges,removed:[...resourceChanges.removed,resource.id]},'admin-status'))return;
+      if(sharedLibraryMode==='local'){
+        if(!saveResourceChanges({...resourceChanges,removed:[...resourceChanges.removed,resource.id]},'admin-status'))return;
+      }else{
+        if(!await saveSharedResource('remove',resource.id,undefined,'admin-status'))return;
+        resourceChanges.removed.push(resource.id);
+        applyResourceChanges();
+        refreshReportResources();
+      }
       renderAdminResources();
       byId('admin-resource-category').focus();
       setText('admin-status','已删除资源，原有工单仍可查看。');
@@ -2833,9 +2916,18 @@ function renderAdminTickets(){
   });
 }
 function renderAdmin(){
-  renderAdminResources();
   renderAdminTickets();
   renderAdminView();
+  if(sharedLibraryMode!=='enabled'){
+    renderAdminResources();
+    return;
+  }
+  setText('admin-storage-note','资源保存在共享云库。报障工单保存在当前浏览器。');
+  void refreshSharedResources().then(()=>{
+    if(role==='admin')renderAdminResources();
+  }).catch(()=>{
+    if(role==='admin')setText('admin-status','云库暂无法连接，请稍后重试。');
+  });
 }
 function setParticipantView(view){
   if(role!=='participant')return;
