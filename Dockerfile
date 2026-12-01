@@ -1,5 +1,6 @@
 FROM node:24-bookworm-slim
 WORKDIR /app
+RUN npm install --no-save --omit=dev pg@8
 COPY doubao-server.cjs ./
 COPY ["outputs/校园同行 Campus Together 竞赛原型.html", "./outputs/"]
 USER node

@@ -5,7 +5,64 @@ const path = require('node:path');
 const arkURL = 'https://ark.cn-beijing.volces.com/api/v3/chat/completions';
 const pagePath = path.join(__dirname, 'outputs', '校园同行 Campus Together 竞赛原型.html');
 
-function createServer({ apiKey, model, publicOrigin, dailyLimit = 30, requestArk = fetch }) {
+function publicLibraryRecord(input) {
+  if (!/^CAC-[A-F0-9]{10}$/.test(input?.id || '')) return null;
+  const record = { id: input.id };
+  for (const key of ['name', 'time', 'place', 'format', 'route', 'agenda', 'host', 'hostCategory']) {
+    if (input[key] === undefined && ['host', 'hostCategory'].includes(key)) continue;
+    if (typeof input[key] !== 'string' || input[key].length > 350) return null;
+    record[key] = input[key];
+  }
+  if (!record.name.trim() || !record.place.trim() || !record.time.trim()) return null;
+  if (!Array.isArray(input.checks) || input.checks.length !== 7) return null;
+  record.checks = [];
+  for (const check of input.checks) {
+    if (!['待核验', '已确认措施', '已知限制'].includes(check?.status) ||
+        typeof check.detail !== 'string' || check.detail.length > 200 ||
+        (check.access !== undefined && (typeof check.access !== 'string' || check.access.length > 200))) return null;
+    record.checks.push({ status: check.status, detail: check.detail, access: check.access });
+  }
+  if (input.dates !== undefined) {
+    if (!Array.isArray(input.dates) || input.dates.length > 31 ||
+        !input.dates.every(date => typeof date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(date))) return null;
+    record.dates = input.dates;
+  }
+  if (input.impact && ['notice','none','pending'].includes(input.impact.level)) {
+    const { level, road, space } = input.impact;
+    record.impact = { level, road: road === true, space: space === true };
+    for (const key of ['mitigation', 'area', 'window', 'notice', 'alternative']) {
+      record.impact[key] = typeof input.impact[key] === 'string' ? input.impact[key].slice(0,['area','window'].includes(key)?120:350) : '';
+    }
+  }
+  return record;
+}
+
+function postgresLibrary(connectionString) {
+  const { Pool } = require('pg');
+  const pool = new Pool({ connectionString, max: 3, connectionTimeoutMillis: 5000, statement_timeout: 5000 });
+  pool.on('error', () => {});
+  let ready;
+  const initialize = () => ready ||= pool.query(
+    'CREATE TABLE IF NOT EXISTS campus_public_events (id text PRIMARY KEY, record jsonb NOT NULL, created_at timestamptz DEFAULT now())'
+  ).catch(error => { ready = undefined; throw error; });
+  return {
+    async list() {
+      await initialize();
+      const result = await pool.query('SELECT record FROM campus_public_events ORDER BY created_at DESC, id');
+      return result.rows.map(row => row.record);
+    },
+    async add(record) {
+      await initialize();
+      const result = await pool.query(
+        'INSERT INTO campus_public_events (id, record) VALUES ($1, $2) ON CONFLICT DO NOTHING',
+        [record.id, JSON.stringify(record)]
+      );
+      return result.rowCount === 1;
+    }
+  };
+}
+
+function createServer({ apiKey, model, publicOrigin, dailyLimit = 30, requestArk = fetch, library }) {
   const publicURL = publicOrigin ? new URL(publicOrigin) : null;
   if (publicURL && (publicURL.protocol !== 'https:' || publicURL.origin !== publicOrigin)) {
     throw new Error('CAMPUS_PUBLIC_ORIGIN must be an HTTPS origin without a trailing slash or path');
@@ -29,9 +86,35 @@ function createServer({ apiKey, model, publicOrigin, dailyLimit = 30, requestArk
         const page = await fs.readFile(pagePath, 'utf8');
         res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' });
         const status = configured ? 'enabled' : 'unconfigured';
-        return res.end(page.replace('</head>', '<meta name="campus-doubao-review" content="' + status + '"></head>'));
+        const libraryMode = library ? 'enabled' : publicURL ? 'unconfigured' : 'local';
+        return res.end(page.replace('</head>', '<meta name="campus-doubao-review" content="' + status +
+          '"><meta name="campus-shared-library" content="' + libraryMode + '"></head>'));
       } catch {
         return reply(500, { error: 'Prototype file unavailable' });
+      }
+    }
+    if (req.url === '/api/library/events' && ['GET','POST'].includes(req.method)) {
+      if (!library) return reply(503, { error: 'Shared library not configured' });
+      try {
+        if (req.method === 'GET') return reply(200, { events: await library.list() });
+        if (req.headers.origin !== origin || !/^application\/json(?:;|$)/i.test(req.headers['content-type'] || '')) {
+          return reply(403, { error: 'Same-origin JSON required' });
+        }
+        let size = 0;
+        const chunks = [];
+        for await (const chunk of req) {
+          size += chunk.length;
+          if (size > 24_000) return reply(413, { error: 'Record is too large' });
+          chunks.push(chunk);
+        }
+        let record;
+        try { record = publicLibraryRecord(JSON.parse(Buffer.concat(chunks).toString('utf8'))); }
+        catch { return reply(400, { error: 'Invalid JSON' }); }
+        if (!record) return reply(400, { error: 'Invalid public event record' });
+        const created = await library.add(record);
+        return reply(created ? 201 : 409, { id: record.id });
+      } catch {
+        return reply(503, { error: 'Shared library unavailable' });
       }
     }
     if (req.method !== 'POST' || req.url !== '/api/accessibility-review') return reply(404, { error: 'Not found' });
@@ -123,7 +206,8 @@ if (require.main === module) {
     process.env.RENDER_EXTERNAL_URL?.trim().replace(/\/$/, '');
   const dailyLimit = Number(process.env.CAMPUS_DAILY_LIMIT || 30);
   const port = Number(publicOrigin ? process.env.PORT || 8080 : process.env.CAMPUS_PORT || 8787);
-  createServer({ apiKey, model, publicOrigin, dailyLimit }).listen(port, publicOrigin ? '0.0.0.0' : '127.0.0.1', () => {
+  const library = process.env.CAMPUS_DATABASE_URL ? postgresLibrary(process.env.CAMPUS_DATABASE_URL) : null;
+  createServer({ apiKey, model, publicOrigin, dailyLimit, library }).listen(port, publicOrigin ? '0.0.0.0' : '127.0.0.1', () => {
     const url = (publicOrigin || 'http://127.0.0.1:' + port) + '/';
     console.log(url + ' — ' + (apiKey && model ? 'Doubao configured' : 'Local review only'));
     if (!publicOrigin && process.platform === 'win32' && process.argv.includes('--open')) {
