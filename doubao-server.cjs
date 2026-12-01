@@ -45,7 +45,23 @@ function postgresLibrary(connectionString) {
   const initialize = () => ready ||= pool.query(
     'CREATE TABLE IF NOT EXISTS campus_public_events (id text PRIMARY KEY, record jsonb NOT NULL, created_at timestamptz DEFAULT now())'
   ).catch(error => { ready = undefined; throw error; });
+  let resourceReady;
+  const initializeResources = () => resourceReady ||= pool.query(
+    'CREATE TABLE IF NOT EXISTS campus_public_resources (id text PRIMARY KEY, record jsonb NOT NULL)'
+  ).catch(error => { resourceReady = undefined; throw error; });
   return {
+    async listResources() {
+      await initializeResources();
+      const result = await pool.query('SELECT id, record FROM campus_public_resources ORDER BY id');
+      return result.rows;
+    },
+    async saveResource(id, patch) {
+      await initializeResources();
+      await pool.query(
+        'INSERT INTO campus_public_resources (id, record) VALUES ($1, $2) ON CONFLICT (id) DO UPDATE SET record = campus_public_resources.record || EXCLUDED.record',
+        [id, JSON.stringify(patch)]
+      );
+    },
     async list() {
       await initialize();
       const result = await pool.query('SELECT record FROM campus_public_events ORDER BY created_at DESC, id');
@@ -60,6 +76,41 @@ function postgresLibrary(connectionString) {
       return result.rowCount === 1;
     }
   };
+}
+
+function publicResourcePatch(body) {
+  const { id, action, value } = body || {};
+  if (typeof id !== 'string' || !/^[a-z0-9-]{1,64}$/.test(id)) return null;
+  if (action === 'remove') return { id, patch: { removed: true } };
+  if (!value || typeof value !== 'object') return null;
+  if (action === 'add') {
+    const { name, dimension, code, guide } = value;
+    if (typeof name !== 'string' || !name.trim() || name.length > 120 ||
+        !Number.isInteger(dimension) || dimension < 0 || dimension > 6 ||
+        typeof code !== 'string' || !/^RS-[A-Z0-9]{1,12}$/.test(code) ||
+        typeof guide !== 'string' || guide.length > 500) return null;
+    return { id, patch: { resource: { id, name, dimension, code, guide, added: true } } };
+  }
+  if (action !== 'inventory' || !Array.isArray(value.storage) || value.storage.length > 50) return null;
+  function sanitize(entry, named) {
+    if (!['可用', '停用', '库存待确认'].includes(entry?.status)) return null;
+    const clean = { status: entry.status };
+    for (const [key, max] of Object.entries({ ...(named?{name:100,phone:40}:{}),reason:40,explanation:160 })) {
+      if (entry[key] === undefined) continue;
+      if (typeof entry[key] !== 'string' || entry[key].length > max) return null;
+      clean[key] = entry[key];
+    }
+    if (named && !clean.name?.trim()) return null;
+    if (entry.quantity !== undefined) {
+      if (!Number.isSafeInteger(entry.quantity) || entry.quantity < 0) return null;
+      clean.quantity = entry.quantity;
+    }
+    return clean;
+  }
+  const inventory = sanitize(value, false);
+  const storage = value.storage.map(entry => sanitize(entry, true));
+  if (!inventory || storage.includes(null)) return null;
+  return { id, patch: { inventory: { ...inventory, storage } } };
 }
 
 function createServer({ apiKey, model, publicOrigin, dailyLimit = 30, requestArk = fetch, library }) {
@@ -93,10 +144,11 @@ function createServer({ apiKey, model, publicOrigin, dailyLimit = 30, requestArk
         return reply(500, { error: 'Prototype file unavailable' });
       }
     }
-    if (req.url === '/api/library/events' && ['GET','POST'].includes(req.method)) {
+    if (['/api/library/events','/api/library/resources'].includes(req.url) && ['GET','POST'].includes(req.method)) {
+      const resources = req.url.endsWith('/resources');
       if (!library) return reply(503, { error: 'Shared library not configured' });
       try {
-        if (req.method === 'GET') return reply(200, { events: await library.list() });
+        if (req.method === 'GET') return reply(200, resources?{ resources: await library.listResources() }:{ events: await library.list() });
         if (req.headers.origin !== origin || !/^application\/json(?:;|$)/i.test(req.headers['content-type'] || '')) {
           return reply(403, { error: 'Same-origin JSON required' });
         }
@@ -107,9 +159,16 @@ function createServer({ apiKey, model, publicOrigin, dailyLimit = 30, requestArk
           if (size > 24_000) return reply(413, { error: 'Record is too large' });
           chunks.push(chunk);
         }
-        let record;
-        try { record = publicLibraryRecord(JSON.parse(Buffer.concat(chunks).toString('utf8'))); }
+        let input;
+        try { input = JSON.parse(Buffer.concat(chunks).toString('utf8')); }
         catch { return reply(400, { error: 'Invalid JSON' }); }
+        if (resources) {
+          const update = publicResourcePatch(input);
+          if (!update) return reply(400, { error: 'Invalid public resource record' });
+          await library.saveResource(update.id, update.patch);
+          return reply(200, { id: update.id });
+        }
+        const record = publicLibraryRecord(input);
         if (!record) return reply(400, { error: 'Invalid public event record' });
         const created = await library.add(record);
         return reply(created ? 201 : 409, { id: record.id });
