@@ -140,6 +140,13 @@ label.check-label input[type=checkbox]{inline-size:1em;block-size:1em;min-inline
 #review-priorities-list li+li{border-block-start:1px solid var(--line)}
 #review-priorities-list .priority-action{border:0;border-radius:4px;background:transparent;color:var(--accent);text-align:start;padding:4px 0;text-decoration:underline;text-underline-offset:.18em;max-inline-size:100%;overflow-wrap:anywhere}
 #review-priorities-list .help{margin:4px 0 0}
+#checklist .review-item :is(p,label,input,select,textarea,summary,button),
+#impact-check :is(p,label,input,select,textarea,legend,summary){font-size:1em}
+#checklist .review-item .field{margin-block:12px}
+.review-evidence{margin-block:10px 16px}
+.review-evidence > summary{cursor:pointer;min-block-size:44px;padding-block:8px}
+.review-evidence p{margin-block:8px}
+.review-initial,.impact-initial{background:var(--pale);border-radius:8px;padding:10px 12px}
 .review-wording label{display:grid;gap:7px;margin:0;font-weight:700}
 .review-wording button{justify-self:start;max-inline-size:100%}
 .review-wording .status:empty{display:none}
@@ -585,8 +592,8 @@ header .nav{align-items:center}
 <section id="review-progress" class="review-progress" aria-labelledby="review-progress-title" hidden>
 <div class="review-progress-header"><h3 id="review-progress-title">检查进度</h3><span id="ai-review-ring" class="ai-review-ring" aria-hidden="true" hidden></span></div>
 <p id="review-progress-count" class="status" role="status"></p>
-<progress id="review-progress-bar" aria-labelledby="review-progress-title" value="0" max="8"></progress>
-<p class="help">活动信息检查占 1 步，七类问题各占 1 步。</p>
+<progress id="review-progress-bar" aria-labelledby="review-progress-title" value="0" max="9"></progress>
+<p class="help">活动信息、七类无障碍检查和周边影响共 9 步。</p>
 <ul id="review-progress-list" class="review-progress-list"></ul>
 </section>
 <p id="analysis-status" role="status" class="status"></p>
@@ -594,17 +601,17 @@ header .nav{align-items:center}
 <div id="publish-controls" hidden>
 <details class="disclosure" id="impact-check">
 <summary>周边影响与提前提醒</summary>
-<p id="impact-ai-assessment" class="help" role="status" hidden></p>
-<p class="help" id="impact-help">考虑未参加活动的同学。扩声、低频振动、强光、闪烁或投影外溢，会不会影响附近的学习、休息或通行？</p>
+<p id="impact-ai-assessment" class="help impact-initial" role="status" hidden></p>
+<p class="help" id="impact-help">检查声音、灯光或排队是否影响周边。</p>
 <fieldset class="item">
 <legend>道路和公共空间</legend>
-<label class="check-label"><input type="checkbox" id="impact-road"><span>临时封闭或限行部分道路、出入口或无障碍通道</span></label>
-<label class="check-label"><input type="checkbox" id="impact-space"><span>占用公共空间（如广场、走廊、公共休息区）</span></label>
-<p class="help">评估教室以外的布置、排队、人流围挡及撤场，尽量保留连续可通行的路线和公众可用空间。</p>
+<label class="check-label"><input type="checkbox" id="impact-road"><span>道路、出入口或无障碍通道受限</span></label>
+<label class="check-label"><input type="checkbox" id="impact-space"><span>占用走廊、广场等公共空间</span></label>
 </fieldset>
 <label class="field">减缓后是否仍有周边影响<select id="impact-level" aria-describedby="impact-help"><option value="pending">待评估</option><option value="none">预计无明显影响</option><option value="notice">仍有影响，需提前提醒</option></select></label>
-<label class="field">计划采取的减缓措施<textarea id="impact-mitigation" maxlength="350" aria-describedby="mitigation-help"></textarea></label>
-<p class="help" id="mitigation-help">例如降低音量、调整扬声器或灯光朝向、关闭频闪，或避开自习及休息时段。</p>
+<label class="field">减缓措施<textarea id="impact-mitigation" rows="2" maxlength="350" placeholder="例如降低音量或调整灯光朝向" aria-describedby="impact-mitigation-draft"></textarea></label>
+<p id="impact-mitigation-draft" class="help" hidden>AI 建议草稿，请确认本场会采用的措施。</p>
+<input id="impact-mitigation-origin" type="hidden">
 <div id="impact-notice-fields" hidden>
 <label class="field">受影响区域<input id="impact-area" maxlength="120"></label>
 <label class="field">预计影响时段<input id="impact-window" maxlength="120" aria-describedby="impact-window-help"></label>
@@ -1274,10 +1281,10 @@ let librarySection=null;
 let resourceSearchSubmitted=false;
 let resourceSuggestionsOpen=false;
 let activeResourceSuggestion=-1;
-function openPublicLibrary(section=null,addAttended=false){
+function openPublicLibrary(section=null,addAttended=false,returnFocus=document.activeElement){
   if(!role)return;
   addingAttendedEvent=addAttended;
-  libraryReturnFocus=document.activeElement;
+  libraryReturnFocus=returnFocus;
   libraryOpen=true;
   librarySection=section;
   resourceSearchSubmitted=false;
@@ -1298,9 +1305,10 @@ function showLibrarySection(section){
 }
 function renderLibraryView(){
   byId('public-library').dataset.section=librarySection||'';
-  byId('leave-library').hidden=role!=='participant'&&Boolean(librarySection);
-  setText('leave-library',role==='participant'?'返回参与者页面':'返回');
-  byId('library-back').hidden=!librarySection;
+  const fromReview=role==='organizer'&&['report','resources'].includes(librarySection)&&libraryReturnFocus?.closest('#checklist');
+  byId('leave-library').hidden=!fromReview&&role!=='participant'&&Boolean(librarySection);
+  setText('leave-library',fromReview?'返回检查页':role==='participant'?'返回参与者页面':'返回');
+  byId('library-back').hidden=!librarySection||Boolean(fromReview);
   byId('library-entrance').hidden=Boolean(librarySection);
   byId('library-details').hidden=!librarySection;
   byId('library-query-options').hidden=librarySection!=='query';
@@ -1361,6 +1369,7 @@ byId('leave-library').onclick=()=>{
   else if(libraryReturnFocus instanceof HTMLElement&&libraryReturnFocus.isConnected)libraryReturnFocus.focus();
 };
 en['返回参与者页面']='Back to participant page';
+en['返回检查页']='Back to the review';
 en['发现校园无障碍资源有故障、库存不足，或云库未收录所需资源时，可以在这里上报。']='Report broken accessibility equipment, low stock, or resources missing from the library.';
 Object.assign(en,{'添加已参加的活动':'Add an attended event','暂无已参加的活动。':'No attended events yet.'});
 
@@ -4007,7 +4016,7 @@ function renderReviewProgress(){
   sourceDot.setAttribute('aria-hidden','true');
   element('span',analysisPending?'活动信息检查进行中':'活动信息检查已完成',sourceStep);
   let completed=analysisPending?0:1;
-  const total=dimensions.length+1;
+  const total=dimensions.length+2;
   dimensions.forEach(([name],index)=>{
     const state=byId('state-'+index).value;
     const finding=analysisResult?.[index];
@@ -4020,13 +4029,25 @@ function renderReviewProgress(){
     const row=element('li','',list);
     const dot=element('span','',row);
     dot.className='review-dot';
-    dot.dataset.tone=attention?'red':supported&&!alternative?'green':'yellow';
+    dot.dataset.tone=attention?'red':supported?'green':'yellow';
     dot.setAttribute('aria-hidden','true');
     const caption=confirmed?'已解决':blocked?'暂时无法解决':alternative?'已选替代方案':attention?'需重点注意':supported?'材料提及支持，待确认':'待确认';
     const label=element('span',t(name)+' · ',row);
     const status=element('span',caption,label);
     if(confirmed||alternative)status.className='review-checked-text';
   });
+  const impact=readImpact();
+  const needsNotice=impact.level==='notice'||impact.road||impact.space;
+  const noticeReady=impact.level==='notice'&&impactNoticeRequirements(impact).every(([key])=>impact[key]);
+  const noImpact=impact.level==='none'&&!needsNotice;
+  if(noImpact||noticeReady)completed++;
+  const impactRow=element('li','',list);
+  const impactDot=element('span','',impactRow);
+  impactDot.className='review-dot';
+  impactDot.dataset.tone=needsNotice?'red':noImpact?'green':'yellow';
+  impactDot.setAttribute('aria-hidden','true');
+  const impactStatus=noticeReady?'提醒已备妥':needsNotice?'待补充提醒':noImpact?'预计无明显影响':'待评估';
+  element('span',t('周边影响与提前提醒')+' · '+t(impactStatus),impactRow);
   const bar=byId('review-progress-bar');
   bar.max=total;
   bar.value=completed;
@@ -4068,7 +4089,7 @@ function refreshResolution(){
       element('p','有些支持需要时间协调。即使暂时无法提供，提前说明已有的支持和当前限制，也能帮助参与者做好安排。如遇场地或设备问题，可以提交资源问题，便于后续跟进。',panel);
       const report=element('button','资源问题上报',panel);
       report.type='button';
-      report.onclick=()=>openPublicLibrary('report');
+      report.onclick=()=>openPublicLibrary('report',false,report);
       return;
     }
     if(mode!=='find')return;
@@ -4081,10 +4102,7 @@ function refreshResolution(){
     }
     const browse=element('button','查看校园资源',panel);
     browse.type='button';
-    browse.onclick=()=>{
-      openPublicLibrary('resources');
-      byId('library-section-title').focus();
-    };
+    browse.onclick=()=>openPublicLibrary('resources',false,browse);
     element('h4','低成本替代方案',panel);
     const options=[[alternatives[index],0]];
     if(index===1||index===2)options.push(['印制少量大字指引和文字材料。',5000]);
@@ -4175,7 +4193,9 @@ function renderEvidence(){
     const box=byId('assessment-'+index);
     if(!box)return;
     box.replaceChildren();
-    if(finding.preliminary)evidenceLine(box,'AI 初评（可核对）',finding.preliminary);
+    const initial=byId('review-initial-'+index);
+    initial.hidden=!finding.preliminary;
+    initial.textContent=finding.preliminary?t('AI 初评（可核对）')+' · '+finding.preliminary:'';
     if(!finding.support&&!finding.limitation){
       if(!finding.preliminary)element('p','材料未说明，请核实。',box);
       return;
@@ -4219,7 +4239,9 @@ const doubaoErrors=new Map([
 ]);
 Object.assign(en,{
   '检查进度':'Review progress',
-  '活动信息检查占 1 步，七类问题各占 1 步。':'The event information check counts as one step. Each of the seven categories counts as one step.',
+  '活动信息、七类无障碍检查和周边影响共 9 步。':'Event information, seven accessibility checks and nearby impacts make up nine steps.',
+  '待补充提醒':'Notice details needed',
+  '提醒已备妥':'Notice ready',
   '活动信息检查进行中':'Checking event information',
   '活动信息检查已完成':'Event information check complete',
   '待确认':'To confirm',
@@ -4256,6 +4278,7 @@ async function runAIReview(){
   }
   const revision=++analysisRevision;
   let session;
+  let mitigation='';
   analysisPending=true;
   renderReviewProgress();
   setText('analysis-status',doubaoEnabled?'豆包正在复核活动信息。':'正在使用设备端 AI 检查策划信息。');
@@ -4276,6 +4299,7 @@ async function runAIReview(){
         return;
       }
       found=result.findings;
+      mitigation=result.mitigation;
       if(revision===analysisRevision&&reviewed)renderReviewPriorities(result.priorities);
       if(revision===analysisRevision&&reviewed&&typeof result.surroundings==='string'&&result.surroundings.trim()){
         const panel=byId('impact-ai-assessment');
@@ -4315,6 +4339,23 @@ async function runAIReview(){
       if(typeof item.preliminary==='string')result[item.index].preliminary=item.preliminary.trim().slice(0,240);
     }
     analysisResult=result;
+    if(doubaoEnabled){
+      result.forEach((finding,index)=>{
+        const field=byId('facts-'+index);
+        if(!field.value.trim()&&!field.dataset.edited){
+          field.value=[finding.support,finding.limitation].filter(Boolean).join('；').slice(0,180);
+        }
+      });
+      const field=byId('impact-mitigation');
+      if(typeof mitigation==='string'&&mitigation.trim()&&!field.value.trim()&&!field.dataset.edited){
+        field.value=mitigation.trim().slice(0,350);
+        byId('impact-mitigation-origin').value='ai';
+        byId('impact-mitigation-draft').hidden=false;
+      }
+      updatePublicWording();
+      updateSupportTemplate();
+      saveEventDraft();
+    }
     renderEvidence();
     setText('analysis-status',doubaoEnabled?'豆包复核完成。请核对依据后采用。':'设备端 AI 检查完成。请核对依据后采用。');
   }catch{
@@ -4330,6 +4371,13 @@ async function runAIReview(){
 
 Object.assign(en,{
   '优先处理':'Top priorities',
+  '查看依据与草稿':'View evidence and draft',
+  '检查声音、灯光或排队是否影响周边。':'Check whether sound, lighting or queues affect nearby areas.',
+  '道路、出入口或无障碍通道受限':'Roads, entrances or accessible routes are restricted',
+  '占用走廊、广场等公共空间':'Uses shared areas such as corridors or plazas',
+  '减缓措施':'Mitigation measures',
+  'AI 建议草稿，请确认本场会采用的措施。':'AI draft. Confirm which measures you will use for this event.',
+  '例如降低音量或调整灯光朝向':'For example, lower the volume or redirect lighting',
   '普通教室沿用已有到达指引，布置时留出通道。遇到场地变化或已知障碍，再核对无台阶路线和直升电梯。':'Use existing directions for a standard classroom and keep aisles clear. If the venue changes or a barrier is known, check the step-free route and lift.',
   '阶梯教室优先核对一件事：从无台阶入口能否直接到达可用座位？':'For tiered classrooms, check this first: is there a step-free route to usable seating?',
   'AI 初评（可核对）':'AI preliminary assessment (review before use)',
@@ -4423,12 +4471,19 @@ function buildChecklist(event){
       section.open=!doubaoEnabled&&index===0;
       element('summary',name,section);
       const item=element('fieldset','',section);
-      item.className='item';
+      item.className='item review-item';
       const legend=element('legend',name,item);
       legend.className='sr-only';
-      note=element('p','',item);
+      const initial=element('p','',item);
+      initial.id='review-initial-'+index;
+      initial.className='review-initial';
+      initial.hidden=true;
+      const evidence=element('details','',item);
+      evidence.className='review-evidence';
+      element('summary','查看依据与草稿',evidence);
+      note=element('p','',evidence);
       note.id='guidance-'+index;
-      const assessment=element('div','',item);
+      const assessment=element('div','',evidence);
       assessment.id='assessment-'+index;
       const label=element('label','整改状态',item);
       const select=element('select','',label);
@@ -4451,6 +4506,7 @@ function buildChecklist(event){
       facts.id='facts-'+index;
       facts.maxLength=180;
       facts.addEventListener('input',()=>{
+        facts.dataset.edited='yes';
         if(picked.value==='yes'&&!facts.value.trim()){
           picked.value='';
           renderReviewProgress();
@@ -4743,6 +4799,9 @@ function invalidateReview(){
   renderReviewProgress();
   byId('impact-ai-assessment').hidden=true;
   byId('impact-ai-assessment').textContent='';
+  if(byId('impact-mitigation-origin').value==='ai')byId('impact-mitigation').value='';
+  byId('impact-mitigation-origin').value='';
+  byId('impact-mitigation-draft').hidden=true;
   byId('analysis-status').textContent='';
   setText('checklist','活动信息已变更，请重新生成检查项。');
   byId('publish-controls').hidden=true;
@@ -4777,12 +4836,21 @@ byId('back-details').onclick=()=>{
 };
 
 const impactLevel=byId('impact-level');
+byId('impact-mitigation').addEventListener('input',event=>{
+  event.currentTarget.dataset.edited='yes';
+  byId('impact-mitigation-origin').value='';
+  byId('impact-mitigation-draft').hidden=true;
+});
 const impactRoad=byId('impact-road');
 const impactSpace=byId('impact-space');
 function syncImpactOptions(){
   byId('impact-notice-fields').hidden=impactLevel.value!=='notice';
   byId('impact-access-fields').hidden=!impactRoad.checked&&!impactSpace.checked;
+  renderReviewProgress();
 }
+byId('impact-check').addEventListener('input',event=>{
+  if(event.target.matches('input:not([type=checkbox]),textarea'))renderReviewProgress();
+});
 impactLevel.addEventListener('change',syncImpactOptions);
 for(const input of [impactRoad,impactSpace]){
   input.addEventListener('change',()=>{
@@ -4798,21 +4866,23 @@ function readImpact(){
     notice:needsNotice?value('impact-notice'):'',road:impactRoad.checked,space:impactSpace.checked,
     alternative:needsNotice&&(impactRoad.checked||impactSpace.checked)?value('impact-alternative'):''};
 }
+function impactNoticeRequirements(impact){
+  return [
+    ['mitigation','impact-mitigation','请填写计划采取的减缓措施。'],
+    ['area','impact-area','请填写受影响区域。'],
+    ['notice','impact-notice','请填写提前提醒内容。'],
+    ...(impact.road||impact.space?[['alternative','impact-alternative','请说明无障碍绕行路线、替代空间或暂无替代方案。']]:[])
+  ];
+}
 function validateImpact(impact){
-  const changesAccess=impact.road||impact.space;
   if(impact.level!=='notice'){
-    if(!changesAccess)return true;
+    if(!impact.road&&!impact.space)return true;
     byId('impact-check').open=true;
     setText('publish-status','有道路封闭或公共空间占用时，请发布提前提醒。');
     impactLevel.focus();
     return false;
   }
-  for(const [key,id,text] of [
-    ['mitigation','impact-mitigation','请填写计划采取的减缓措施。'],
-    ['area','impact-area','请填写受影响区域。'],
-    ['notice','impact-notice','请填写提前提醒内容。'],
-    ...(changesAccess?[['alternative','impact-alternative','请说明无障碍绕行路线、替代空间或暂无替代方案。']]:[])
-  ]){
+  for(const [key,id,text] of impactNoticeRequirements(impact)){
     if(impact[key])continue;
     byId('impact-check').open=true;
     setText('publish-status',text);
@@ -5049,7 +5119,7 @@ function captureEventDraft(includeReview=true){
     source:currentPlanText,
     optionalOpen:byId('optional-event-details').open,
     impactOpen:includeReview&&byId('impact-check').open,
-    sections:includeReview?[...byId('checklist').querySelectorAll('details')].map(section=>section.open):[]
+    sections:includeReview?[...byId('checklist').children].filter(section=>section.tagName==='DETAILS').map(section=>section.open):[]
   };
 }
 function saveEventDraft(successMessage='活动草稿已自动保存在此浏览器。'){
@@ -5069,6 +5139,7 @@ function restoreDraftControls(root,values){
   }
 }
 function applyEventDraft(draft){
+  delete byId('impact-mitigation').dataset.edited;
   restoreDraftControls(form,draft.values);
   renderImportedBudget();
   byId('event-support-access').value=draft.values['event-support-access']??dimensions.flatMap(([name],index)=>{
@@ -5077,6 +5148,8 @@ function applyEventDraft(draft){
   }).join('\n');
   byId('event-support-edited').value=draft.values['event-support-edited']??(byId('event-support-access').value?'yes':'');
   restoreDraftControls(byId('impact-check'),draft.values);
+  byId('impact-mitigation-origin').value=draft.values['impact-mitigation-origin']||'';
+  byId('impact-mitigation-draft').hidden=byId('impact-mitigation-origin').value!=='ai';
   setEventDate(Array.isArray(draft.dates)?draft.dates.filter(date=>typeof date==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(date)):[]);
   currentPlanText=typeof draft.source==='string'?draft.source.slice(0,18000):'';
   byId('optional-event-details').open=Boolean(draft.optionalOpen);
@@ -5221,7 +5294,7 @@ function restoreNavigation(draft){
       const key='measure-edited-'+index;
       if(values[key]===undefined&&values['measure-'+index])byId(key).value='yes';
     });
-    byId('checklist').querySelectorAll('details').forEach((section,index)=>{
+    byId('checklist').querySelectorAll(':scope > details').forEach((section,index)=>{
       if(typeof draft?.sections?.[index]==='boolean')section.open=draft.sections[index];
     });
     refreshResolution();
