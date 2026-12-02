@@ -135,6 +135,11 @@ label.check-label input[type=checkbox]{inline-size:1em;block-size:1em;min-inline
 #publish-wording-list{margin-block:0 10px}
 #publish-wording-list:not(:has(label:not([hidden]))){display:none}
 #event-support-access{display:block;margin:0;font-weight:400}
+#review-priorities-list{margin-block:12px 0;padding-inline-start:1.5em}
+#review-priorities-list li{padding-block:10px}
+#review-priorities-list li+li{border-block-start:1px solid var(--line)}
+#review-priorities-list .priority-action{border:0;border-radius:4px;background:transparent;color:var(--accent);text-align:start;padding:4px 0;text-decoration:underline;text-underline-offset:.18em;max-inline-size:100%;overflow-wrap:anywhere}
+#review-priorities-list .help{margin:4px 0 0}
 .review-wording label{display:grid;gap:7px;margin:0;font-weight:700}
 .review-wording button{justify-self:start;max-inline-size:100%}
 .review-wording .status:empty{display:none}
@@ -4153,6 +4158,7 @@ function renderReviewPriorities(priorities){
     const row=element('li','',list);
     const link=element('button',action,row);
     link.type='button';
+    link.className='priority-action';
     link.onclick=()=>{
       const section=byId('state-'+item.index).closest('details');
       section.open=true;
