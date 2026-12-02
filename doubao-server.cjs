@@ -140,6 +140,15 @@ function createServer({ apiKey, model, publicOrigin, dailyLimit = 30, requestArk
     };
     const origin = publicURL?.origin || 'http://127.0.0.1:' + req.socket.localPort;
     if (req.headers.host !== new URL(origin).host) return reply(403, { error: 'Host not permitted' });
+    if (req.method === 'GET' && req.url === '/campus-panorama') {
+      try {
+        const page = await fs.readFile(path.join(__dirname, 'outputs', '校园全景接入测试.html'), 'utf8');
+        res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
+        return res.end(page);
+      } catch {
+        return reply(404, { error: 'Panorama unavailable' });
+      }
+    }
     if (req.method === 'GET' && req.url === '/') {
       try {
         const page = await fs.readFile(pagePath, 'utf8');
@@ -259,6 +268,7 @@ function createServer({ apiKey, model, publicOrigin, dailyLimit = 30, requestArk
                 'Support and limitation must be exact consecutive excerpts, at most 180 characters each. Only quote explicit facts, never proposals or conclusions from silence. Draft public wording solely from those facts. Omit personal details.',
                 'Use preliminary for grounded inference, as distinct from confirmed facts. Write one short sentence with a concrete clue and one practical action. Avoid repeating the priority list or retelling the plan. Ask only when the answer changes participation, safety, resources or public wording. Combine questions about the same fact. Unspecified arrangements and unconfirmed room assignments are not explicit limitations. Treat conflicts as a question. Leave inapplicable or unsupported assessments empty.',
                 'Use surroundings for at most two short sentences about likely effects on nearby people. Give the conclusion and its strongest relevant clue, with one question only if it could change the conclusion. Do not restate the agenda or infer that sound or light effects are absent just because they were not mentioned. Leave surroundings empty if there is no concrete basis.',
+                'Include impactLevel as "none" only if the surroundings assessment explicitly concludes that no significant impact is expected and there is no unresolved question that could change that conclusion. Otherwise use "pending". Do not assume no impact from missing information.',
                 'Use mitigation for up to two feasible, specific steps the organizer could take for a plausible surrounding impact, based on documented activities or arrangements. Prioritize simple adjustments such as directing speakers inward or keeping a documented queue clear of a doorway. Write actions as proposed, never as implemented. Leave it empty when there is no relevant impact or no grounded action.'
               ].join('\n'),
             },
@@ -282,6 +292,7 @@ function createServer({ apiKey, model, publicOrigin, dailyLimit = 30, requestArk
       return reply(200, {
         findings: result.findings,
         surroundings: typeof result.surroundings === 'string' ? result.surroundings.trim().slice(0, 300) : '',
+        impactLevel: result.impactLevel === 'none' && typeof result.surroundings === 'string' && result.surroundings.trim() ? 'none' : 'pending',
         mitigation: typeof result.mitigation === 'string' ? result.mitigation.trim().slice(0, 350) : '',
         priorities: Array.isArray(result.priorities) ? result.priorities.slice(0, 3) : []
       });
