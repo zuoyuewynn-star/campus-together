@@ -4141,7 +4141,7 @@ let analysisResult=null;
 let analysisRevision=0;
 let analysisPending=false;
 function assessmentSource(event){
-  return [event.format,event.place,event.route,event.agenda,event.formatDetail,currentPlanText].filter(Boolean).join('\n').slice(0,19000);
+  return [event.format&&'组织者选择的活动形式：'+event.format,event.place,event.route,event.agenda,event.formatDetail,currentPlanText].filter(Boolean).join('\n').slice(0,19000);
 }
 function scanEvidence(source){
   const lines=source.split(/[\r\n。；;!?！？]+/).map(line=>line.trim()).filter(Boolean);
