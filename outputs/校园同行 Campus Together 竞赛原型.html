@@ -130,6 +130,11 @@ label.check-label input[type=checkbox]{inline-size:1em;block-size:1em;min-inline
 .review-flow strong{overflow-wrap:anywhere}
 .review-flow span{display:block;margin-block-start:5px;line-height:1.5;font-size:.9em;color:var(--muted)}
 .review-wording{display:grid;gap:16px;margin-block:16px}
+#publish-support h3{margin-block:0 6px}
+#publish-wording-help{margin-block:0 10px}
+#publish-wording-list{margin-block:0 10px}
+#publish-wording-list:not(:has(label:not([hidden]))){display:none}
+#event-support-access{display:block;margin:0;font-weight:400}
 .review-wording label{display:grid;gap:7px;margin:0;font-weight:700}
 .review-wording button{justify-self:start;max-inline-size:100%}
 .review-wording .status:empty{display:none}
@@ -568,6 +573,10 @@ header .nav{align-items:center}
 </ol>
 <div id="review-budget" class="budget-banner" role="status"></div>
 </div>
+<section id="review-priorities" class="item" aria-labelledby="review-priorities-title" hidden>
+<h3 id="review-priorities-title">优先处理</h3>
+<ol id="review-priorities-list"></ol>
+</section>
 <section id="review-progress" class="review-progress" aria-labelledby="review-progress-title" hidden>
 <div class="review-progress-header"><h3 id="review-progress-title">检查进度</h3><span id="ai-review-ring" class="ai-review-ring" aria-hidden="true" hidden></span></div>
 <p id="review-progress-count" class="status" role="status"></p>
@@ -575,7 +584,8 @@ header .nav{align-items:center}
 <p class="help">活动信息检查占 1 步，七类问题各占 1 步。</p>
 <ul id="review-progress-list" class="review-progress-list"></ul>
 </section>
-<p id="analysis-status" role="status" class="status"></p><div id="checklist"><p>填写活动信息后生成检查项。</p></div>
+<p id="analysis-status" role="status" class="status"></p>
+<div id="checklist"><p>填写活动信息后生成检查项。</p></div>
 <div id="publish-controls" hidden>
 <details class="disclosure" id="impact-check">
 <summary>周边影响与提前提醒</summary>
@@ -605,12 +615,11 @@ header .nav{align-items:center}
 </details>
 <div id="publish-support" class="item">
 <h3>公开说明</h3>
-<p id="publish-wording-help" class="help">说明会根据已确认的检查结果更新，发布前可以直接编辑。</p>
+<p id="publish-wording-help" class="help">已确认的支持和限制会自动汇总。发布前可编辑，并按需补充预约和到场方式。</p>
 <div id="publish-wording-list" class="review-wording"></div>
-<label class="field" for="event-support-access">如何获得支持（选填，公开）</label>
+<label class="sr-only" for="event-support-access">如何获得支持（选填，公开）</label>
 <input type="hidden" id="event-support-edited">
-<textarea id="event-support-access" rows="7" maxlength="1600" aria-describedby="event-support-help" style="margin-block-start:12px;font-weight:400"></textarea>
-<p id="event-support-help" class="help">括号里的模板内容可直接编辑，根据实际安排进行增删。</p>
+<textarea id="event-support-access" rows="7" maxlength="1600" aria-describedby="publish-wording-help"></textarea>
 </div>
 <button type="button" class="primary" id="publish">发布活动档案</button>
 </div>
@@ -4132,6 +4141,28 @@ function evidenceLine(parent,label,value){
   row.textContent=t(label)+' · '+value;
   parent.append(row);
 }
+function renderReviewPriorities(priorities){
+  const list=byId('review-priorities-list');
+  list.replaceChildren();
+  const seen=new Set();
+  for(const item of Array.isArray(priorities)?priorities.slice(0,3):[]){
+    const action=typeof item?.action==='string'?item.action.trim().slice(0,100):'';
+    const reason=typeof item?.reason==='string'?item.reason.trim().slice(0,140):'';
+    if(!action||!reason||seen.has(action)||!Number.isInteger(item.index)||!dimensions[item.index])continue;
+    seen.add(action);
+    const row=element('li','',list);
+    const link=element('button',action,row);
+    link.type='button';
+    link.onclick=()=>{
+      const section=byId('state-'+item.index).closest('details');
+      section.open=true;
+      section.querySelector('summary').focus();
+    };
+    const detail=element('p',reason,row);
+    detail.className='help';
+  }
+  byId('review-priorities').hidden=!list.childElementCount;
+}
 function renderEvidence(){
   if(!analysisResult)return;
   analysisResult.forEach((finding,index)=>{
@@ -4239,6 +4270,7 @@ async function runAIReview(){
         return;
       }
       found=result.findings;
+      if(revision===analysisRevision&&reviewed)renderReviewPriorities(result.priorities);
       if(revision===analysisRevision&&reviewed&&typeof result.surroundings==='string'&&result.surroundings.trim()){
         const panel=byId('impact-ai-assessment');
         panel.hidden=false;
@@ -4291,6 +4323,9 @@ async function runAIReview(){
 }
 
 Object.assign(en,{
+  '优先处理':'Top priorities',
+  '普通教室沿用已有到达指引，布置时留出通道。遇到场地变化或已知障碍，再核对无台阶路线和直升电梯。':'Use existing directions for a standard classroom and keep aisles clear. If the venue changes or a barrier is known, check the step-free route and lift.',
+  '阶梯教室优先核对一件事：从无台阶入口能否直接到达可用座位？':'For tiered classrooms, check this first: is there a step-free route to usable seating?',
   'AI 初评（可核对）':'AI preliminary assessment (review before use)',
   '【哪项支持，在哪个环节或地点可用】':'[support, session or location]',
   '根据活动资料核对无障碍支持与限制。':'Check the evidence in the event materials.',
@@ -4323,8 +4358,7 @@ const supportTemplate=[
   '有疑问或安排有变：【咨询渠道、主办方会在哪里发布更新】'
 ].join('\n');
 Object.assign(en,{
-  '说明会根据已确认的检查结果更新，发布前可以直接编辑。':'Public notes update from confirmed check results and can be edited before publishing.',
-  '括号里的模板内容可直接编辑，根据实际安排进行增删。':'Edit the bracketed template text directly and add or remove details to match your arrangements.',
+  '已确认的支持和限制会自动汇总。发布前可编辑，并按需补充预约和到场方式。':'Confirmed support and limitations are collected here. Edit before publishing and add booking or arrival instructions as needed.',
   [supportTemplate]:[
     'Available without booking: [support, session or location]',
     'Booking required: For [support and session], contact [person or team] via [channel] by [date and time] and describe the arrangements you need.',
@@ -4380,7 +4414,7 @@ function buildChecklist(event){
     if(!reviewed){
       const section=element('details','',parent);
       section.className='disclosure';
-      section.open=index===0;
+      section.open=!doubaoEnabled&&index===0;
       element('summary',name,section);
       const item=element('fieldset','',section);
       item.className='item';
@@ -4443,13 +4477,13 @@ function buildChecklist(event){
     const contextual=formatChecks[event.format];
     const source=assessmentSource(event);
     const caseHint=index===0&&/阶梯教室/.test(source)
-      ? '阶梯教室的轮椅席、无台阶入口和到达路线未写明，请现场核实。'
+      ? '阶梯教室优先核对一件事：从无台阶入口能否直接到达可用座位？'
       : index===0&&/时空胶囊黑匣子剧场/.test(source)
         ? '场地小、使用简易座椅。请核实无台阶入口、轮椅席、座椅靠背及通道宽度。'
         : index===1&&/小剧场/.test(source)&&/教授讲座/.test(source)
           ? '小剧场、讲座和讨论如何让参与者获取台词或提问，材料尚未说明，请核实。':'';
 
-    note.textContent=t(prompt) + (index===0&&!event.route?' '+t('当前活动尚缺路线。'):'') +
+    note.textContent=t(index===0?'普通教室沿用已有到达指引，布置时留出通道。遇到场地变化或已知障碍，再核对无台阶路线和直升电梯。':prompt) +
       (index===1&&event.format==='讲座'?' '+t('当前为讲座，请优先确认口语清晰度。'):'') +
       (contextual?.[0]===index?' '+t(contextual[1]):'')+(caseHint?' '+t(caseHint):'');
   });
@@ -4698,6 +4732,7 @@ function invalidateReview(){
   reviewed=false;
   analysisRevision++;
   analysisResult=null;
+  renderReviewPriorities([]);
   analysisPending=false;
   renderReviewProgress();
   byId('impact-ai-assessment').hidden=true;
