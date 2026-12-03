@@ -1173,19 +1173,21 @@ header .nav{align-items:center}
 const byId = id => document.getElementById(id);
 const fields = ['name','time','place','format','route','agenda'];
 const form = byId('event-form');
-const hearingChecks=["线下检测麦克风等音频设备清晰度。","活动讨论和问答环节由主持人或工作人员及时传麦，必要时用麦克风复述。","线上活动打开字幕或文字转写，并从参会者端测试声音质量。线上线下混合活动，测试现场问答能否被观众同步接收。","演示环节多用文字呈现，写明要点和指令。","若需播放视频和纯音频，检查是否配备字幕和文字稿。","互动环节保留文字参与途径，并在发言后记录文字答复要点。","活动出现重要变更时，同步文字通知。","确认是否有字幕或剧情简介，并提前告知突发音效。"];
-const visionChecks=["入口、岔路和签到处有清晰明确的指引。","演示环节如有关键图表或播放画面，应作详细的口头说明。","检查座位视线。","提前发放的电子材料须可被读屏读取。"];
+const hearingChecks=["线下检测麦克风、音箱等音频设备清晰度。活动讨论和问答环节，由主持人或工作人员及时传麦。来不及传麦时，由主持人用麦克风复述发言要点或问题。","线上活动打开实时字幕或文字转写，从参会者端确认文字可见、麦克风传音清晰。混合活动还要确认线上参会者能听清现场发言和问答。","PPT 等演示中写出核心观点、活动指令和讨论题。播放视频前核对字幕，播放纯音频前核对是否配有文字稿。","有讨论或问答时，参与者可用纸条、聊天区或表单提问、发表意见。主持人或工作人员把文字意见带入讨论，并尽量用文字同步回答要点。","换场地、改流程或通知集合时，通过投影、群聊或会议聊天区同步发出文字通知。","确认是否有现场实时字幕或活动流程简介，并提前告知突发音效。"];
+const visionChecks=["入口、岔路和签到处有清晰明确的标识指引，文字和背景有足够对比，箭头指向明确。","演示环节如有图表展示、画面呈现或视频播放，应作详细的口头描述与说明，简述关键结论、场景变化或屏幕文字。","检查座位视线，确认从观众席能看清主讲人、演示区和屏幕，避开设备、立柱等遮挡。","提前发放的电子材料，须确保正文可被读屏工具读取，材料中的图表需配简短的文字说明。"];
 const sensoryChecks=["报名时告知闪光、强音效、拥挤和敏感内容。","允许中途离场并返回。","现场灯光、音量及演示尽量低刺激。"];
-const cognitiveChecks=["用简明语言写清议程、规则和报名步骤。","复杂任务分步说明，并给一个示例。","开场说明流程和离场返回方式。转场前用口头和文字提示下一步，相关片段前提醒将发生什么。","长活动安排休息，写清返回时间和地点。","活动信息变更时，通过至少两个渠道通知。","说明有问题找谁、在哪里找。"];
-const numberedBaselineChecks={1:hearingChecks,2:visionChecks,3:cognitiveChecks,5:sensoryChecks};
+const cognitiveChecks=["用简明语言写清议程和参与规则。有报名时，分步说明在哪里报名、要填什么、怎样确认报名成功。","有分组、操作或提交任务时，说明先做什么、怎样算完成、做完后做什么，并给一个简短示例。","多环节活动在转场前用口头和文字提示下一步。活动时间较长时留出休息时间，写清几点回来、回哪里。","时间、地点或流程有变更时，通过至少两个渠道通知，例如邮件和群聊，写清更新后的安排。","告知参与者遇到问题可以找谁、在哪里找到对方。"];
+const physicalChecks=["优先选择靠近校巴或公交站、可无台阶进入且方便到达的低楼层场地，跨层优先选有电梯的场地。核对从下车点到会场或座位的无障碍通行路线（检查台阶、坡道、门槛等）。","写明站点、入口、楼层、房间、电梯和关键转向。","活动较长时，标明可用的无障碍洗手间。","安排预留座位时保持到出口的通道畅通。"];
+const socialChecks=["活动信息里应明确标注，公开发言、个人经历分享、角色扮演、身体接触和录音录像均为自愿可选。参与者可以旁听或跳过互动，无需当众解释。","如有必须参与的环节，需要在活动报名信息里提前写明参与要求和方式。"];
+const numberedBaselineChecks={6:socialChecks,0:physicalChecks,1:hearingChecks,2:visionChecks,3:cognitiveChecks,5:sensoryChecks};
 const dimensions = [
-  ['身体与环境','优先选择靠近校巴或公交站、可无台阶进入且方便到达的低楼层场地，跨层优先选有电梯的场地。核对从下车点到会场或座位的无障碍通行路线（检查台阶、坡道、门槛等）。写明站点、入口、楼层、房间、电梯和关键转向。活动较长时标明可用的无障碍洗手间。安排预留座位时保持到出口的通道畅通。'],
+  ['身体与环境',physicalChecks.join(' ')],
   ['听觉',hearingChecks.join(' ')],
   ['视觉',visionChecks.join(' ')],
   ['认知',cognitiveChecks.join(' ')],
-  ['沟通','有互动时提供文字提问和发表意见的机会，说明提交渠道和接收人，尽量用文字同步回答要点。'],
+  ['沟通','有讨论、问答或分享环节时，提供文字、文字转语音等参与方式。参与者可用纸条、群聊或表单提问、发表意见。主持人或工作人员把文字意见带入讨论，并尽量用文字同步回答要点。'],
   ['心理与感官',sensoryChecks.join(' ')],
-  ['内容与社交','活动信息说明公开发言、个人经历分享、角色扮演、身体接触和录音录像均为自愿可选。如有必须参与的环节，提前写明参与要求和方式。']
+  ['内容与社交',socialChecks.join(' ')]
 ];
 const sample = {id:'CAC-DEMO', name:'校园创意讲座（虚构）', time:'12 月 4 日 14:00–15:00', place:'示例教学楼 201', format:'讲座', route:'从示例楼东门进入，乘直升电梯到二层。', agenda:'问答环节可以举手或提交文字问题。'};
 sample.checks=dimensions.map((_,index)=>({
@@ -2016,7 +2018,7 @@ function renderParticipantFeedback(event){
   }
 }
 const advancedSupportOptions=[[["优先安排无台阶可达的座位","Priority step-free seating"],["轮椅借用","Wheelchair loan"],["适配桌椅或调整座位和桌面","Adapted furniture or seating"],["专人引导陪同","Individual route assistance"],["安保车接送","Campus security vehicle transport"],["复核门净宽及轮椅通行、转弯和停放空间","Check doorway clearance and wheelchair space"]],[["优先安排便于听清或看清字幕的座位","Priority seating for hearing or captions"],["实时字幕设备或人工字幕","Live captioning equipment or service"],["助听耦合设备或配合自带设备试用","Assistive listening or testing personal equipment"],["手语翻译","Sign language interpreting"],["安静交流房间、小组或一对一交流","Quiet room, smaller group or one-to-one conversation"],["纸笔、白板或打字交流","Handwritten or typed conversation"],["电子或纸质讲稿、提纲或讨论题","Digital or printed scripts, outlines or prompts"],["自带语音转文字工具","Use a personal speech-to-text tool"]],[["提前提供可读屏的电子材料","Accessible digital materials in advance"],["优先安排视线无遮挡的座位","Priority seating with clear sightlines"],["专人陪同指引路线","Individual route guidance"],["大字版或盲文材料","Large-print or Braille materials"],["触觉导览","Tactile tour"],["一对一画面描述或口述影像","Individual visual description or audio description"]],[["一对一流程陪跑","One-to-one help through the event"],["提前熟悉场地、签到和转场","Advance venue and process walkthrough"],["简化版现场指引卡","Simplified event guide card"],["专人协助现场求助","Dedicated staff assistance"]],[["纸笔、白板或打字交流","Handwritten or typed conversation"],["文字板或文字转语音工具","Communication board or text-to-speech"],["预留单独沟通时间","Dedicated conversation time"],["工作人员接收求助或经同意代为口头提问","Staff help or asking a question on your behalf"]],[["靠近出口的安静位置","Quiet seating near an exit"],["安静专场或时段","Quiet session or time slot"],["提前入场避开人群","Early entry to avoid crowds"],["细化到具体片段的内容预警","Segment-specific content notices"],["调整场地宽敞度和通风","More space or better ventilation"]],[["远程同步参与","Live remote participation"],["会后补发讲义、摘要、问答或授权录播","Follow-up handouts, summary, Q&A or authorized recording"]]];
-Object.assign(en,{"优先选择靠近校巴或公交站、可无台阶进入且方便到达的低楼层场地，跨层优先选有电梯的场地。核对从下车点到会场或座位的无障碍通行路线（检查台阶、坡道、门槛等）。写明站点、入口、楼层、房间、电梯和关键转向。活动较长时标明可用的无障碍洗手间。安排预留座位时保持到出口的通道畅通。":"Choose a step-free venue near a bus stop, preferably on a lower floor. Verify the accessible route to the room or seat, including steps, ramps and thresholds. Publish directions, include an accessible toilet for longer events, and keep exit paths clear.","线下试麦并从后排确认清晰，讨论和问答由主持人或工作人员及时传麦，必要时用麦克风复述。线上开字幕或文字转写并从参会者端试音，混合活动也测试现场问答。演示写明要点和指令，视频查字幕，纯音频查文字稿。有互动就提供文字参与及文字答复要点。重要变更同步文字通知。":"Test microphones and hand them to speakers. Enable online captions or transcription and test sound from the attendee side. Write key slide points, caption video, provide transcripts for audio, and offer written questions and notices.","入口、岔路和签到处有清晰高对比指引。演示口头说明关键图表，视频补充关键画面描述，检查座位视线。发放的电子材料须可被读屏读取，扫描件提供可读文本，关键图表配文字说明。":"Sign the route, explain key charts and video visuals aloud, check sightlines, and provide screen-reader-readable files with text for key images.","用简明语言写清议程、规则和报名步骤。复杂任务分步说明并给示例。开场说明流程和离场返回方式，转场前用口头和文字提示下一步，相关片段前提醒将发生什么。长活动安排休息并说明返回时间地点。变更至少通过两个渠道通知。说明有问题找谁、在哪里找。":"Use clear registration steps, agenda and rules. Give task examples, transition notices and breaks for longer events. Notify changes through two channels and say whom to ask for help.","有互动时提供文字提问和发表意见的机会，说明提交渠道和接收人，尽量用文字同步回答要点。":"Provide a written way to ask questions or contribute. Say where to submit, who receives it and how answers will be shared.","报名时告知闪光、强音效、拥挤和敏感内容。允许中途离场并返回。现场灯光、音量及演示尽量低刺激。":"Disclose flashes, loud sounds, crowds and sensitive content in advance. Allow exit and re-entry and keep lighting, sound and slides low-stimulation.","活动信息说明公开发言、个人经历分享、角色扮演、身体接触和录音录像均为自愿可选。如有必须参与的环节，提前写明参与要求和方式。":"State that public speaking, sharing personal experiences, role-play, physical contact, and audio or video recording are voluntary. Explain any required activities and how to take part in advance."},{
+Object.assign(en,{"优先选择靠近校巴或公交站、可无台阶进入且方便到达的低楼层场地，跨层优先选有电梯的场地。核对从下车点到会场或座位的无障碍通行路线（检查台阶、坡道、门槛等）。写明站点、入口、楼层、房间、电梯和关键转向。活动较长时标明可用的无障碍洗手间。安排预留座位时保持到出口的通道畅通。":"Choose a step-free venue near a bus stop, preferably on a lower floor. Verify the accessible route to the room or seat, including steps, ramps and thresholds. Publish directions, include an accessible toilet for longer events, and keep exit paths clear.","线下试麦并从后排确认清晰，讨论和问答由主持人或工作人员及时传麦，必要时用麦克风复述。线上开字幕或文字转写并从参会者端试音，混合活动也测试现场问答。演示写明要点和指令，视频查字幕，纯音频查文字稿。有互动就提供文字参与及文字答复要点。重要变更同步文字通知。":"Test microphones and hand them to speakers. Enable online captions or transcription and test sound from the attendee side. Write key slide points, caption video, provide transcripts for audio, and offer written questions and notices.","入口、岔路和签到处有清晰高对比指引。演示口头说明关键图表，视频补充关键画面描述，检查座位视线。发放的电子材料须可被读屏读取，扫描件提供可读文本，关键图表配文字说明。":"Sign the route, explain key charts and video visuals aloud, check sightlines, and provide screen-reader-readable files with text for key images.","用简明语言写清议程、规则和报名步骤。复杂任务分步说明并给示例。开场说明流程和离场返回方式，转场前用口头和文字提示下一步，相关片段前提醒将发生什么。长活动安排休息并说明返回时间地点。变更至少通过两个渠道通知。说明有问题找谁、在哪里找。":"Use clear registration steps, agenda and rules. Give task examples, transition notices and breaks for longer events. Notify changes through two channels and say whom to ask for help.","有讨论、问答或分享环节时，提供文字、文字转语音等参与方式。参与者可用纸条、群聊或表单提问、发表意见。主持人或工作人员把文字意见带入讨论，并尽量用文字同步回答要点。":"For discussions, Q&A or sharing sessions, offer ways to participate in writing or via text-to-speech. Participants can ask questions or comment using paper notes, group chat or a form. The host or staff bring written contributions into the discussion and share key answers in writing where possible.","报名时告知闪光、强音效、拥挤和敏感内容。允许中途离场并返回。现场灯光、音量及演示尽量低刺激。":"Disclose flashes, loud sounds, crowds and sensitive content in advance. Allow exit and re-entry and keep lighting, sound and slides low-stimulation.","活动信息说明公开发言、个人经历分享、角色扮演、身体接触和录音录像均为自愿可选。如有必须参与的环节，提前写明参与要求和方式。":"State that public speaking, sharing personal experiences, role-play, physical contact, and audio or video recording are voluntary. Explain any required activities and how to take part in advance."},{
  '支持类别（可选）':'Support category (optional)',
  '请选择支持类别':'Select a support category',
  '可向组织者申请的支持（以实际安排为准）':'Support you can request, subject to availability',
@@ -4319,6 +4321,9 @@ function evidenceLine(parent,label,value){
   row.textContent=t(label)+' · '+value;
   parent.append(row);
 }
+function hasPhysicalAccessDetail(text){
+  return /校巴|公交站|下车点|步道|通行路线|到达路线|入口|出入口|台阶|坡道|门槛|门宽|电梯|楼层|轮椅|助行|预留座位|座位通道|出口通道|无障碍洗手间|shuttle|bus stop|accessible route|arrival route|entrance|step.free|stairs|ramp|threshold|doorway|lift\b|elevator|wheelchair|reserved seat|exit route|accessible restroom/i.test(text);
+}
 function renderReviewPriorities(priorities){
   const list=byId('review-priorities-list');
   list.replaceChildren();
@@ -4328,6 +4333,7 @@ function renderReviewPriorities(priorities){
     const reason=typeof item?.reason==='string'?item.reason.trim().slice(0,140):'';
     if(!action||!reason||seen.has(action)||!Number.isInteger(item.index)||!dimensions[item.index])continue;
     if(item.index===0){
+      if(!hasPhysicalAccessDetail(action))continue;
       const event=data();
       if(hasConfirmedVenue(event)&&hasStaleVenueWording(action+' '+reason))continue;
     }
@@ -4353,7 +4359,8 @@ function renderEvidence(){
     if(!box)return;
     box.replaceChildren();
     const initial=byId('review-initial-'+index);
-    const preliminary=finding.preliminary||(finding.fromAI&&(finding.support||finding.limitation));
+    const candidate=finding.preliminary||(finding.fromAI&&(finding.support||finding.limitation));
+    const preliminary=index===0&&!hasPhysicalAccessDetail(candidate||'')?'':candidate;
     initial.hidden=!preliminary;
     initial.textContent=preliminary?t('AI 初评（可核对）')+' · '+preliminary:'';
     const hasEvidence=Boolean(finding.support||finding.limitation);
@@ -4626,6 +4633,9 @@ function updateReviewFacts(index,state,input){
   }
   input.value=automatic.value=next.slice(0,180);
 }
+function hasPublicWordingPlaceholder(text){
+  return /【[^】]+】|\[[^\]]+\]/.test(text);
+}
 function updatePublicWording(){
   dimensions.forEach((_,index)=>{
     const input=byId('measure-'+index);
@@ -4637,7 +4647,8 @@ function updatePublicWording(){
     input.parentElement.hidden=!visible;
     if(!visible||byId('measure-edited-'+index).value==='yes')return;
     const facts=byId('facts-'+index).value.trim();
-    if(/^(请核对「|Review which )|【[^】]+】|\[[^\]]+\]/.test(facts)){input.value='';return;}
+    if(/^(请核对「|Review which )/.test(facts)){input.value='';return;}
+    if(hasPublicWordingPlaceholder(facts)){input.value=facts;return;}
     const prefix=language==='en'
       ? (confirmed?'This event provides: ':'Current limitation: ')
       : (confirmed?'本场活动提供：':'目前的限制：');
@@ -4661,7 +4672,7 @@ function updateSupportTemplate(){
     const evidence=detail+' '+byId('facts-'+index).value.trim();
     const needsBooking=/需(?:要)?(?:提前|预约|申请|登记)|must book|booking required/i.test(evidence.replace(/无需(?:提前)?(?:预约|申请|登记)|no booking required/gi,''));
     const isDirect=/直接(?:使用|观看|获取|参加|入座)|无需(?:提前)?(?:预约|申请|登记)|到场即可|no booking required|without (?:a )?(?:booking|reservation)/i.test(evidence);
-    return detail&&isDirect&&!needsBooking?[detail]:[];
+    return detail&&!hasPublicWordingPlaceholder(detail)&&isDirect&&!needsBooking?[detail]:[];
   });
   const template=t(supportTemplate);
   const access=edited&&!merged.value?field.value.trim():direct.length
@@ -4713,7 +4724,14 @@ function readPublicWording(){
   for(const line of byId('event-support-access').value.split('\n')){
     const heading=headings.get(line.trim());
     if(heading!==undefined){current=heading<0?access:details[heading];continue;}
-    if(!templateLines.has(line.trim()))current.push(line);
+    if(templateLines.has(line.trim()))continue;
+    if(!hasPublicWordingPlaceholder(line)){
+      current.push(line);
+      continue;
+    }
+    const complete=line.split(/(?<=[。！？]|[.!?](?=\s))/)
+      .filter(sentence=>!hasPublicWordingPlaceholder(sentence)).join('').trim();
+    if(complete)current.push(complete);
   }
   return {details:details.map(lines=>lines.join('\n').trim()),access:access.join('\n').trim()};
 }
@@ -4894,11 +4912,13 @@ Object.assign(en,{
 byId('campus-venue-options').addEventListener('change',event=>{
   if(event.currentTarget.value)byId('event-place').focus();
 });
-Object.assign(en,{"线下检测麦克风等音频设备清晰度。":"Test microphones and other audio equipment for clarity in person.","活动讨论和问答环节由主持人或工作人员及时传麦，必要时用麦克风复述。":"Have the host or staff pass the microphone during discussion and Q&A. Repeat comments into it when needed.","线上活动打开字幕或文字转写，并从参会者端测试声音质量。线上线下混合活动，测试现场问答能否被观众同步接收。":"Enable captions or transcription online and test sound from an attendee’s device. For hybrid events, check that remote attendees can follow live Q&A.","演示环节多用文字呈现，写明要点和指令。":"Present key points and instructions in writing.","若需播放视频和纯音频，检查是否配备字幕和文字稿。":"Check captions for video and transcripts for audio-only recordings.","互动环节保留文字参与途径，并在发言后记录文字答复要点。":"Offer a written way to participate and record the key points of spoken answers.","活动出现重要变更时，同步文字通知。":"Share important changes in writing as well.","确认是否有字幕或剧情简介，并提前告知突发音效。":"Check for captions or a synopsis and give advance notice of sudden sound effects."});
-Object.assign(en,{"入口、岔路和签到处有清晰明确的指引。":"Provide clear directions at entrances, junctions and check-in points.","演示环节如有关键图表或播放画面，应作详细的口头说明。":"Describe key charts and visuals aloud in detail during presentations.","检查座位视线。":"Check sightlines from the seats.","提前发放的电子材料须可被读屏读取。":"Ensure electronic materials shared in advance are readable by screen readers."});
+Object.assign(en,{"线下检测麦克风、音箱等音频设备清晰度。活动讨论和问答环节，由主持人或工作人员及时传麦。来不及传麦时，由主持人用麦克风复述发言要点或问题。":"Test microphones, speakers and other audio equipment for clarity. During discussion and Q&A, have the host or staff pass the microphone promptly. If that is impractical, the host should use the microphone to repeat the question or key points.","线上活动打开实时字幕或文字转写，从参会者端确认文字可见、麦克风传音清晰。混合活动还要确认线上参会者能听清现场发言和问答。":"Enable live captions or transcription online. From an attendee’s device, confirm the text is visible and microphone audio is clear. For hybrid events, also check that remote attendees can hear in-person speakers and Q&A.","PPT 等演示中写出核心观点、活动指令和讨论题。播放视频前核对字幕，播放纯音频前核对是否配有文字稿。":"Put key points, instructions and discussion prompts in writing in slides and other presentations. Check video captions and audio-only transcripts before playback.","有讨论或问答时，参与者可用纸条、聊天区或表单提问、发表意见。主持人或工作人员把文字意见带入讨论，并尽量用文字同步回答要点。":"During discussions or Q&A, let participants use paper, chat or a form to ask questions or comment. Have the host or staff bring written contributions into the discussion and share key answers in writing where possible.","换场地、改流程或通知集合时，通过投影、群聊或会议聊天区同步发出文字通知。":"Share venue changes, schedule changes and gathering instructions in writing on a screen, in the group chat or in the meeting chat.","确认是否有现场实时字幕或活动流程简介，并提前告知突发音效。":"Check whether on-site live captions or an event outline are available, and give advance notice of sudden sound effects."});
+Object.assign(en,{"入口、岔路和签到处有清晰明确的标识指引，文字和背景有足够对比，箭头指向明确。":"Provide clear signs at entrances, junctions and check-in points. Ensure sufficient contrast between text and background and use unambiguous arrows.","演示环节如有图表展示、画面呈现或视频播放，应作详细的口头描述与说明，简述关键结论、场景变化或屏幕文字。":"Describe charts, images and videos aloud during presentations, highlighting key conclusions, scene changes or on-screen text.","检查座位视线，确认从观众席能看清主讲人、演示区和屏幕，避开设备、立柱等遮挡。":"Check that audience members can see the speaker, presentation area and screen without obstructions from equipment or pillars.","提前发放的电子材料，须确保正文可被读屏工具读取，材料中的图表需配简短的文字说明。":"Ensure screen readers can read the body text of electronic materials shared in advance. Add short text descriptions to charts."});
 Object.assign(en,{"报名时告知闪光、强音效、拥挤和敏感内容。":"Disclose flashing lights, loud sound effects, crowds and sensitive content at registration.","允许中途离场并返回。":"Allow participants to leave and return during the event.","现场灯光、音量及演示尽量低刺激。":"Keep lighting, sound levels and presentation materials low-stimulation where possible."});
 en['请核对从志仁楼入口到黑匣子剧场的无障碍通行路线。']='Verify the accessible route from the Zhi Ren Building entrance to the Black Box Theatre.';
-Object.assign(en,{"用简明语言写清议程、规则和报名步骤。":"Use plain language for the agenda, rules and registration steps.","复杂任务分步说明，并给一个示例。":"Break complex tasks into steps and give an example.","开场说明流程和离场返回方式。转场前用口头和文字提示下一步，相关片段前提醒将发生什么。":"At the start, explain the schedule and how to leave and return. Give spoken and written transition cues and explain upcoming segments when relevant.","长活动安排休息，写清返回时间和地点。":"Schedule breaks for longer events and state when and where to return.","活动信息变更时，通过至少两个渠道通知。":"Notify participants of changes through at least two channels.","说明有问题找谁、在哪里找。":"Say whom to ask for help and where to find them."});
+Object.assign(en,{"用简明语言写清议程和参与规则。有报名时，分步说明在哪里报名、要填什么、怎样确认报名成功。":"Write the agenda and participation rules in plain language. If registration is required, explain where to register, what to fill in, and how to confirm registration.","有分组、操作或提交任务时，说明先做什么、怎样算完成、做完后做什么，并给一个简短示例。":"For group work, hands-on tasks or submissions, explain what to do first, what counts as complete, and what to do next. Give a short example.","多环节活动在转场前用口头和文字提示下一步。活动时间较长时留出休息时间，写清几点回来、回哪里。":"For multi-stage events, announce what comes next before transitions, both aloud and in writing. Schedule breaks for longer events and state when and where to return.","时间、地点或流程有变更时，通过至少两个渠道通知，例如邮件和群聊，写清更新后的安排。":"If the time, venue or schedule changes, share the updated arrangements through at least two channels, such as email and group chat.","告知参与者遇到问题可以找谁、在哪里找到对方。":"Tell participants whom to ask for help and where to find them."});
+Object.assign(en,{"优先选择靠近校巴或公交站、可无台阶进入且方便到达的低楼层场地，跨层优先选有电梯的场地。核对从下车点到会场或座位的无障碍通行路线（检查台阶、坡道、门槛等）。":"Choose an easy-to-reach, step-free venue on a lower floor near a campus shuttle or bus stop. If travel between floors is needed, prioritize a venue with a lift. Verify the accessible route from the stop to the venue or seat, including steps, ramps and thresholds.","写明站点、入口、楼层、房间、电梯和关键转向。":"List the stop, entrance, floor, room, lift and key turns.","活动较长时，标明可用的无障碍洗手间。":"For longer events, indicate which accessible restrooms are available.","安排预留座位时保持到出口的通道畅通。":"When reserving seats, keep the route to the exit clear."});
+Object.assign(en,{"活动信息里应明确标注，公开发言、个人经历分享、角色扮演、身体接触和录音录像均为自愿可选。参与者可以旁听或跳过互动，无需当众解释。":"Clearly state in the event information that public speaking, sharing personal experiences, role-play, physical contact, and audio or video recording are voluntary. Participants may observe or skip interactive activities without explaining their choice publicly.","如有必须参与的环节，需要在活动报名信息里提前写明参与要求和方式。":"If any activity is required, state its participation requirements and explain how to take part in the registration information in advance."});
 function buildChecklist(event){
   const parent=byId('checklist');
   if(!reviewed){
