@@ -3968,6 +3968,8 @@ function updateHostDetail(){
 hostSelect.addEventListener('change',updateHostDetail);
 function data(){
   const result=Object.fromEntries(fields.filter(key=>key!=='time').map(key=>[key,form.elements.namedItem(key).value.trim()]));
+  const building=byId('campus-venue-options').value;
+  if(building&&building!=='__custom_venue__')result.building=building;
   result.host=hostNeedsName(hostSelect.value)?hostDetail.value.trim():hostSelect.value;
   if(hostNeedsName(hostSelect.value))result.hostCategory=hostSelect.value;
   const {date,start,end}=schedule();
@@ -4604,13 +4606,14 @@ function campusShuttleArrival(place){
   if(/礼文堂|逸夫国际会议中心|会议楼I{1,2}(?!I)/i.test(venue))return [conference];
   return [];
 }
-function showCampusArrival(panel,place){
+function showCampusArrival(panel,place,building){
   panel.replaceChildren();
   const destination=place.trim();
   panel.hidden=!destination;
   if(panel.hidden)return;
-  const shuttle=campusShuttleArrival(destination);
-  const destinationLabel=campusVenueDisplay(destination);
+  const destinationRoutes=campusShuttleArrival(destination);
+  const shuttle=destinationRoutes.length?destinationRoutes:campusShuttleArrival(building||'');
+  const destinationLabel=campusVenueDisplay(building&&!destinationRoutes.length?building+' '+destination:destination);
   element('h4','校巴到达指引',panel);
   const hasLine3=shuttle.some(([lines])=>lines.includes('3'));
   if(shuttle.length){
@@ -4649,14 +4652,43 @@ function showCampusArrival(panel,place){
   const officialButton=officialLink.cloneNode(true);
   officialButton.className='panorama-link-button';
   panoramaDetails.append(officialButton);
-  const panorama=element('iframe','',panoramaDetails);
-  panorama.className='review-route-panorama';
-  panorama.title=t('校园实景全景');
-  panorama.hidden=true;
+  const panoramaStatus=element('p','',panoramaDetails);
+  panoramaStatus.setAttribute('role','status');
+  const retryPanorama=element('button','重试加载全景',panoramaDetails);
+  retryPanorama.type='button';
+  retryPanorama.hidden=true;
+  let panorama;
+  function loadPanorama(){
+    if(panorama)return;
+    panoramaStatus.textContent=t('正在加载校园全景…');
+    retryPanorama.hidden=true;
+    const frame=element('iframe','',panoramaDetails);
+    panorama=frame;
+    frame.className='review-route-panorama';
+    frame.style.display='none';
+    frame.title=t('校园实景全景');
+    function finish(ready){
+      clearTimeout(timeout);
+      window.removeEventListener('message',receive);
+      panoramaStatus.textContent=ready?'':t('全景暂时加载失败，可重试或打开校方导览。');
+      if(ready)frame.style.removeProperty('display');
+      else{
+        frame.remove();
+        panorama=null;
+        retryPanorama.hidden=false;
+      }
+    }
+    function receive(event){
+      if(event.source===frame.contentWindow&&event.data==='campus-panorama-ready')finish(true);
+    }
+    window.addEventListener('message',receive);
+    const timeout=setTimeout(()=>finish(false),12000);
+    frame.src=location.protocol==='file:'?'校园全景接入测试.html':'/campus-panorama';
+  }
+  retryPanorama.addEventListener('click',loadPanorama);
   panoramaDetails.addEventListener('toggle',()=>{
-    if(!panoramaDetails.open||panorama.hasAttribute('src'))return;
-    panorama.src=location.protocol==='file:'?'校园全景接入测试.html':'/campus-panorama';
-    panorama.hidden=false;
+    if(panoramaDetails.open&&!retryPanorama.hidden)return;
+    if(panoramaDetails.open)loadPanorama();
   });
   const mapLink=element('a','查看校方校园地图',panel);
   mapLink.href='https://www.cuhk.edu.cn/zh-hans/page/4908';
@@ -4692,6 +4724,9 @@ Object.assign(en,{
   '请填写活动地点，可补充入口、楼层或房间号。':'Enter the venue and add the entrance, floor or room number if applicable.',
   '想看更多拍摄点':'To explore more viewpoints,',
   '打开校方全景校园':'Open official campus virtual tour',
+  '正在加载校园全景…':'Loading campus panorama…',
+  '全景暂时加载失败，可重试或打开校方导览。':'The panorama could not load. Retry or open the official tour.',
+  '重试加载全景':'Retry panorama',
   '查看校园全景':'View campus panorama',
   '校园实景全景':'Interactive campus panorama',
   '可旋转查看校园全貌。全景视角尚未定位到 TD 站或活动入口。':'Rotate to explore the campus. The view is not pinned to the TD stop or event entrance.',
@@ -4793,7 +4828,7 @@ function buildChecklist(event){
       item.insertBefore(costLabel,wording);
       item.insertBefore(solutions,wording);
     }
-    if(index===0)showCampusArrival(byId('review-campus-arrival'),event.place);
+    if(index===0)showCampusArrival(byId('review-campus-arrival'),event.place,event.building);
     const contextual=formatChecks[event.format];
     const source=assessmentSource(event);
     const caseHint=index===0&&/阶梯教室/.test(source)
