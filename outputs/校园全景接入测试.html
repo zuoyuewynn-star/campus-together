@@ -55,6 +55,10 @@ function turn(x,y){
   pitch = Math.max(-85,Math.min(85,pitch+y));
   render();
 }
+const deferredImages=[];
+function loadOtherFaces(){
+  for(const [image,url] of deferredImages.splice(0))image.src=url;
+}
 for (const [side,rotation] of Object.entries(faces)){
   const panel=document.createElement('div');
   panel.className='face';
@@ -68,10 +72,18 @@ for (const [side,rotation] of Object.entries(faces)){
   img.addEventListener('load',()=>{
     if(window.parent!==window)window.parent.postMessage('campus-panorama-ready','*');
   },{once:true});
-  img.src=base+'mobile_'+side+'.jpg';
+  const url=base+'mobile_'+side+'.jpg';
+  if(side==='f'){
+    img.addEventListener('load',loadOtherFaces,{once:true});
+    img.addEventListener('error',loadOtherFaces,{once:true});
+    img.src=url;
+  }else{
+    deferredImages.push([img,url]);
+  }
   panel.append(img);
   cube.append(panel);
 }
+setTimeout(loadOtherFaces,4000);
 for(const b of document.querySelectorAll('[data-x],[data-y]')){
   b.onclick=()=>turn(Number(b.dataset.x||0),Number(b.dataset.y||0));
 }
