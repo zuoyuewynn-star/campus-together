@@ -144,9 +144,19 @@ label.check-label input[type=checkbox]{inline-size:1em;block-size:1em;min-inline
 #impact-check :is(p,label,input,select,textarea,legend,summary){font-size:1em}
 #checklist .review-item .field{margin-block:12px}
 .review-evidence{margin-block:10px 16px}
-.review-evidence > summary{cursor:pointer;min-block-size:44px;padding-block:8px}
 .review-evidence p{margin-block:8px}
 .review-initial,.impact-initial{background:var(--pale);border-radius:8px;padding:10px 12px}
+.review-route{margin-block:12px 18px;padding:12px 16px;border:1px solid var(--line);border-radius:10px;background:var(--pale)}
+.review-route h4,.review-route p{margin-block:0 8px}
+.review-route-map{display:grid;grid-template-columns:minmax(0,1fr) minmax(24px,.65fr) minmax(0,1fr);align-items:center;gap:8px;margin:12px 0;text-align:center}
+.review-route-stop{padding:8px;background:var(--surface);border-radius:8px;overflow-wrap:anywhere}
+.review-route-path{border-block-start:3px dashed var(--accent)}
+.panorama-disclosure{padding:0;border:0}
+.panorama-disclosure>summary{list-style-position:inside;text-align:center;background:#fff;color:#17364a;border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+[data-mode="standard"] .panorama-link-button,[data-mode="reader"] .panorama-link-inline,[data-mode="easy"] .panorama-link-inline{display:none}
+[data-mode="reader"] .panorama-link-button,[data-mode="easy"] .panorama-link-button{display:inline-flex;align-items:center;justify-content:center;min-block-size:64px;padding:10px 18px;border:1px solid currentColor;border-radius:8px;background:#fff;color:#17364a;font-size:1.125em;font-weight:650;text-align:center}
+[data-mode="easy"] .panorama-link-button{min-block-size:68px}
+.review-route-panorama{display:block;width:100%;height:clamp(360px,62vw,650px);border:1px solid var(--line);border-radius:8px;margin-block:10px;background:var(--surface)}
 .review-wording label{display:grid;gap:7px;margin:0;font-weight:700}
 .review-wording button{justify-self:start;max-inline-size:100%}
 .review-wording .status:empty{display:none}
@@ -195,7 +205,7 @@ label.check-label input[type=checkbox]{inline-size:1em;block-size:1em;min-inline
 }
 [data-theme="milk-frog"] .hero-copy{position:relative;z-index:1;text-shadow:0 1px 4px #182b1c}
 [data-theme="milk-frog"] .milk-frog-scene{
-  display:block;position:absolute;inset:0 0 0 26%;pointer-events:none;container-type:size;
+  display:block;position:absolute;inset:0 0 0 44%;pointer-events:none;container-type:size;
 }
 [data-theme="milk-frog"] .milk-frog-scene::before{
   content:"";position:absolute;inset:0;
@@ -208,8 +218,23 @@ label.check-label input[type=checkbox]{inline-size:1em;block-size:1em;min-inline
   background:linear-gradient(100deg,#223b2c90,transparent 74%);
 }
 @media(max-width:560px){
-  [data-theme="milk-frog"] .milk-frog-scene{inset-inline-start:32%}
+  [data-theme="milk-frog"] .milk-frog-scene{inset-inline-start:47%}
   [data-theme="milk-frog"] .milk-frog-scene::after{background:linear-gradient(100deg,#223b2cae,#223b2c30)}
+}
+@media(min-width:761px){
+  :root[lang="en"][data-theme="milk-frog"]:has(#organizer:not([hidden])) .hero-copy{max-inline-size:55%}
+  :root[lang="en"][data-theme="milk-frog"]:has(#organizer:not([hidden])) .hero h1{font-size:clamp(1.7rem,3.2vw,2rem)}
+  :root[lang="en"][data-theme="milk-frog"]:has(#organizer:not([hidden])) .hero p{max-inline-size:none}
+}
+.hero p{max-width:none}
+[data-theme="milk-frog"] .hero-copy{max-inline-size:72%}
+:root[lang="en"] .display-settings>summary>[lang="zh-CN"],
+:root[lang="zh-CN"] .display-settings>summary>[lang="en"]{display:none}
+@media(min-width:1024px){
+  header>.bar{max-width:1120px;align-items:center}
+  header>.bar>.brand-group{flex-wrap:nowrap}
+  header>.bar>.nav{display:flex;align-items:center;width:auto}
+  header>.bar>.display-settings:not([open]){flex:none}
 }
 </style>
 <style>
@@ -431,7 +456,7 @@ header .nav{align-items:center}
 }
 [data-theme="milk-frog"] .hero-copy{position:relative;z-index:1;text-shadow:0 1px 4px #182b1c}
 [data-theme="milk-frog"] .milk-frog-scene{
-  display:block;position:absolute;inset:0 0 0 26%;pointer-events:none;container-type:size;
+  display:block;position:absolute;inset:0 0 0 44%;pointer-events:none;container-type:size;
 }
 [data-theme="milk-frog"] .milk-frog-scene::before{
   content:"";position:absolute;inset:0;
@@ -444,14 +469,14 @@ header .nav{align-items:center}
   background:linear-gradient(100deg,#223b2c90,transparent 74%);
 }
 @media(max-width:560px){
-  [data-theme="milk-frog"] .milk-frog-scene{inset-inline-start:32%}
+  [data-theme="milk-frog"] .milk-frog-scene{inset-inline-start:47%}
   [data-theme="milk-frog"] .milk-frog-scene::after{background:linear-gradient(100deg,#223b2cae,#223b2c30)}
 }
 </style>
 </head>
 <body>
 <a class="skip" href="#main">跳到主要内容</a>
-<header><div class="bar"><div class="brand-group"><button type="button" id="emergency-entry" aria-haspopup="dialog" aria-controls="emergency-contacts" aria-label="紧急联络" title="紧急联络 · Emergency contacts"><span class="emergency-icon" aria-hidden="true">☎</span><span class="emergency-entry-label">紧急联络</span></button><span class="brand">校园同行 · <span lang="en">Campus Together</span></span></div><nav class="nav" aria-label="角色"><span id="signed-in-role"></span><button id="logout" type="button" class="return-action" hidden>返回角色入口</button></nav><details class="display-settings"><summary><span lang="zh-CN">显示与语言 · </span><span lang="en">Display &amp; Language</span></summary><div class="options">
+<header><div class="bar"><div class="brand-group"><button type="button" id="emergency-entry" aria-haspopup="dialog" aria-controls="emergency-contacts" aria-label="紧急联络" title="紧急联络 · Emergency contacts"><span class="emergency-icon" aria-hidden="true">☎</span><span class="emergency-entry-label">紧急联络</span></button><span class="brand">校园同行 · <span lang="en">Campus Together</span></span></div><nav class="nav" aria-label="角色"><span id="signed-in-role"></span><button id="logout" type="button" class="return-action" hidden>返回角色入口</button></nav><details class="display-settings"><summary><span lang="zh-CN">显示与语言</span><span lang="en">Display &amp; Language</span></summary><div class="options">
 <label>语言<select id="language"><option value="zh-CN" lang="zh-CN">简体中文</option><option value="en" lang="en">English</option></select></label>
 <label>界面模式<select id="access-mode"><option value="standard">标准模式</option><option value="reader">低视力／读屏友好</option><option value="easy">大按钮／简易交互</option></select></label>
 <label>色系<select id="color-theme"><option value="navy">藏蓝（默认）</option><option value="soft">柔和低刺激</option><option value="contrast">鲜明高对比</option><option value="comfort">暖色舒适</option><option value="night">夜间模式</option><option value="milk-frog">奶蛙主题</option></select></label>
@@ -537,7 +562,36 @@ header .nav{align-items:center}
 <label class="field">结束分钟<select name="endMinute" required aria-describedby="time-zone"></select></label>
 </div>
 </fieldset>
-<label class="field">地点<input name="place" required maxlength="100"></label>
+<label class="field">选择活动楼栋<select id="campus-venue-options" aria-controls="event-place">
+<option value="">请选择</option>
+<option value="教学楼A栋">教学楼A栋（TA）</option>
+<option value="教学楼B栋">教学楼B栋（TB）</option>
+<option value="教学楼C栋">教学楼C栋（TC）</option>
+<option value="教学楼D栋">教学楼D栋（TD / 张灵斌楼）</option>
+<option value="综合教学楼A栋">综合教学楼A栋（TxA）</option>
+<option value="综合教学楼B栋">综合教学楼B栋（TxB）</option>
+<option value="综合教学楼C栋">综合教学楼C栋（TxC）</option>
+<option value="综合教学楼D栋">综合教学楼D栋（TxD）</option>
+<option value="涂辉龙楼">涂辉龙楼</option>
+<option value="李贤义楼">李贤义楼（原实验楼A）</option>
+<option value="学生活动中心">学生活动中心（学生中心 / 学活）</option>
+<option value="大学图书馆">大学图书馆（新图）</option>
+<option value="黄宜弘梁凤仪伉俪图书馆">黄宜弘梁凤仪伉俪图书馆（旧图）</option>
+<option value="行政楼东翼">行政楼东翼</option>
+<option value="行政楼西翼">行政楼西翼</option>
+<option value="逸夫国际会议中心">逸夫国际会议中心</option>
+<option value="礼文堂（会议楼Ⅰ）">礼文堂（会议楼Ⅰ）</option>
+<option value="会议楼Ⅱ">会议楼Ⅱ</option>
+<option value="知新楼">知新楼</option>
+<option value="道远楼">道远楼</option>
+<option value="诚道楼">诚道楼</option>
+<option value="乐天楼">乐天楼</option>
+<option value="志仁楼">志仁楼</option>
+<option value="科研楼">科研楼</option>
+<option value="__custom_venue__">其他</option>
+</select></label>
+<label class="field">地点<input id="event-place" name="place" required maxlength="100" aria-describedby="campus-venue-help"></label>
+<p id="campus-venue-help" class="help">请填写活动地点，可补充入口、楼层或房间号。</p>
 <label class="field">活动预算（人民币，可选）<input id="event-budget" name="budget" type="text" inputmode="decimal" pattern="[0-9]+([.][0-9]+)?" maxlength="18" aria-describedby="budget-help"></label>
 <p id="budget-help" class="help">预算和预计支出仅供组织者规划。</p>
 <details class="drop-area disclosure" id="budget-import">
@@ -612,6 +666,7 @@ header .nav{align-items:center}
 <label class="field">减缓措施<textarea id="impact-mitigation" rows="2" maxlength="350" placeholder="例如降低音量或调整灯光朝向" aria-describedby="impact-mitigation-draft"></textarea></label>
 <p id="impact-mitigation-draft" class="help" hidden>AI 建议草稿，请确认本场会采用的措施。</p>
 <input id="impact-mitigation-origin" type="hidden">
+<input id="impact-level-origin" type="hidden">
 <div id="impact-notice-fields" hidden>
 <label class="field">受影响区域<input id="impact-area" maxlength="120"></label>
 <label class="field">预计影响时段<input id="impact-window" maxlength="120" aria-describedby="impact-window-help"></label>
@@ -719,6 +774,8 @@ header .nav{align-items:center}
 <p id="before-feedback-help" class="help">请从无障碍参与的角度写：哪个环节可能有障碍，增加什么支持能帮助你参与？例如，能否提供字幕或无台阶路线。请勿填写姓名、诊断或联系方式。</p>
 <p id="before-coordination-help" class="help">如果希望组织者提前准备或私下确认安排，请写明需要什么支持、如何交接，或陪同者是否需要一起入场。无需说明个人身份或原因。</p>
 <label class="field">建议增加或改进的支持<textarea id="before-suggestion" maxlength="500" aria-describedby="before-feedback-help"></textarea></label>
+<label class="field">支持类别（可选）<select id="before-support-category" aria-controls="before-support-options"><option value="">请选择支持类别</option></select></label>
+<div id="before-support-options" role="group" aria-label="可参考的进阶支持"></div>
 <label class="field">你需要的无障碍支持<textarea id="before-needs" maxlength="500" aria-describedby="before-feedback-help before-coordination-help"></textarea></label>
 <button type="submit">提交给组织者</button>
 <p id="before-feedback-status" role="status" class="status"></p>
@@ -1112,13 +1169,13 @@ const byId = id => document.getElementById(id);
 const fields = ['name','time','place','format','route','agenda'];
 const form = byId('event-form');
 const dimensions = [
-  ['身体与环境','从到达点到会场的路线是否连续可通行？核实入口、直升电梯与备用路线。'],
-  ['听觉','确认话筒和音响，并核查字幕、文字资料和书面提问选项。'],
-  ['视觉','提供文字路线，说明关键信息如何朗读或以可读文本提供。'],
-  ['认知','提供简明议程、分步指引及临时变更提醒。'],
-  ['沟通','确认文字与口头两种沟通渠道，允许足够的表达时间。'],
-  ['心理与感官','告知音量、灯光与拥挤情况，说明休息和自由进出的安排。'],
-  ['内容与社交','核查用语、等价参与方式、拍摄同意和退出选择。']
+  ['身体与环境','优先选择靠近校巴或公交站、可无台阶进入且方便到达的低楼层场地，跨层优先选有电梯的场地。核对从下车点到会场或座位的路线，包括入口和门口的台阶、门槛。写明站点、入口、楼层、房间、电梯和关键转向。活动较长时标明可用的无障碍洗手间。安排预留座位时保持到出口的通道畅通。'],
+  ['听觉','线下试麦并从后排确认清晰，讨论和问答由主持人或工作人员及时传麦，必要时用麦克风复述。线上开字幕或文字转写并从参会者端试音，混合活动也测试现场问答。演示写明要点和指令，视频查字幕，纯音频查文字稿。有互动就提供文字参与及文字答复要点。重要变更同步文字通知。'],
+  ['视觉','入口、岔路和签到处有清晰高对比指引。演示口头说明关键图表，视频补充关键画面描述，检查座位视线。发放的电子材料须可被读屏读取，扫描件提供可读文本，关键图表配文字说明。'],
+  ['认知','用简明语言写清议程、规则和报名步骤。复杂任务分步说明并给示例。开场说明流程和离场返回方式，转场前用口头和文字提示下一步，相关片段前提醒将发生什么。长活动安排休息并说明返回时间地点。变更至少通过两个渠道通知。说明有问题找谁、在哪里找。'],
+  ['沟通','有互动时提供文字提问和发表意见的机会，说明提交渠道和接收人，尽量用文字同步回答要点。与听觉共用同一条提醒。'],
+  ['心理与感官','报名时告知闪光、强音效、拥挤和敏感内容。允许中途离场并返回。现场灯光、音量及演示尽量低刺激。'],
+  ['内容与社交','活动信息说明公开发言、角色扮演、身体接触和拍摄均为可选。例外环节提前写明参与要求和方式，个人经历分享始终自愿。涉及拍摄时说明如何避开镜头。']
 ];
 const sample = {id:'CAC-DEMO', name:'校园创意讲座（虚构）', time:'12 月 4 日 14:00–15:00', place:'示例教学楼 201', format:'讲座', route:'从示例楼东门进入，乘直升电梯到二层。', agenda:'问答环节可以举手或提交文字问题。'};
 sample.checks=dimensions.map((_,index)=>({
@@ -1130,18 +1187,18 @@ sample.hostCategory='其他或联合主办';
 sample.time='2026-12-04 14:00–15:00 UTC+8';
 const sampleEnglish = {...sample,host:'Fictional campus events team',name:'Campus Ideas Talk (fictional)',checks:sample.checks.map((check,index)=>({...check,detail:({0:'Use the step-free east entrance and elevator to level 2. Wheelchair spaces are available in the front row.',1:'The main screen provides live Simplified Chinese captions, including during Q&A.',4:'Paper and pens are available at check-in for written questions.',5:'A separate quiet room is currently unavailable.'})[index]||''})),time:'Dec 4, 14:00–15:00',place:'Demo Teaching Building, Room 201',route:'Enter through the east door and take the elevator to level 2.',agenda:'Ask a question aloud or submit it in writing.'};
 let reviewed = false;
-const en = {"跳到主要内容": "Skip to main content", "组织活动": "Organize", "查找活动": "Find an event", "语言": "Language", "界面模式": "Display mode", "标准模式": "Standard", "低视力／读屏友好": "Low vision / screen reader", "大按钮／简易交互": "Large buttons / easy interaction", "角色": "What would you like to do?", "组织者工作区": "Organizer workspace", "活动无障碍检查": "Event accessibility check", "录入活动，核对参与条件，再发布便于查阅的活动档案。": "Enter an event, review access arrangements, and publish its profile.", "活动无障碍档案": "Event accessibility profile", "查看到达路线、现场支持和仍待核验的事项。": "Check routes, on-site support, and details still awaiting verification.", "活动信息": "Event details", "竞赛原型，请使用虚构活动资料。发布内容可通过链接查看。": "Competition prototype. Use fictional event details. Published details are visible through the link.", "活动名称": "Event name", "时间": "Time", "地点": "Venue", "活动形式": "Event format", "讲座": "Talk", "工作坊": "Workshop", "小组讨论": "Group discussion", "其他": "Other", "到达路线和入口": "Arrival route and entrance", "参与方式": "How to participate", "生成检查建议": "Generate checks", "载入虚构示例": "Load fictional example", "无障碍检查": "Accessibility checks", "先从已填写的信息和策划案识别支持与限制，再起草公开说明。组织者核对后可一键采用。": "Review support and limitations found in the event details and plan, then accept or edit the proposed public wording.", "填写活动信息后生成检查项。": "Enter event details to generate checks.", "发布活动档案": "Publish event profile", "查找活动档案": "Find an event profile", "活动编号": "Event ID", "查询": "Search", "同一浏览器中可按编号查询。跨设备请打开分享链接。": "Search by ID in the same browser. On another device, use the profile link.", "例如 12 月 4 日 14:00–15:00": "E.g. Dec 4, 14:00–15:00", "例如 从东门进入，乘直升电梯至二层。": "E.g. enter through the east door and take the elevator to level 2.", "例如 现场发言，也可用文字提交问题。": "E.g. speak in person or submit questions in writing.",  "身体与环境": "Physical access", "听觉": "Hearing", "视觉": "Vision", "认知": "Cognition", "沟通": "Communication", "心理与感官": "Mental and sensory access", "内容与社交": "Content and social access", "从到达点到会场的路线是否连续可通行？核实入口、直升电梯与备用路线。": "Check the continuous route to the venue, including entrances, elevators, and alternatives.", "确认话筒和音响，并核查字幕、文字资料和书面提问选项。": "Check microphones, sound, captions, written materials, and written questions.", "提供文字路线，说明关键信息如何朗读或以可读文本提供。": "Provide written directions and make key information audible or available as readable text.", "提供简明议程、分步指引及临时变更提醒。": "Provide a clear agenda, step-by-step guidance, and updates about changes.", "确认文字与口头两种沟通渠道，允许足够的表达时间。": "Offer written and spoken communication and allow time to respond.", "告知音量、灯光与拥挤情况，说明休息和自由进出的安排。": "Describe noise, lights, crowds, breaks, and re-entry arrangements.", "核查用语、等价参与方式、拍摄同意和退出选择。": "Review language, equivalent participation, consent to filming, and the option to opt out.", "核验状态": "Verification status", "待核验": "Pending verification", "已确认措施": "Support confirmed", "已知限制": "Known limitation", "公开说明": "Public details", "当前活动尚缺路线。": "The route is still missing.", "当前为讲座，请优先确认口语清晰度。": "For a talk, prioritize speech clarity.", "活动信息已变更，请重新生成检查项。": "Event details changed. Generate the checks again.", "请填写活动名称、时间和地点。": "Enter an event name, time, and venue.", "已生成七维检查建议。": "Checks generated across seven areas.", "请为已确认措施或已知限制填写具体说明。": "Add details for any confirmed support or known limitation.", "此浏览器未允许保存。": "This browser could not save the profile.", "查看并分享档案": "View and share profile", "活动档案快照": "Event profile snapshot", "已找到活动。": "Event found.", "未找到该活动。请核对编号或打开分享链接。": "Event not found. Check the ID or open the shared link.", "分享链接无效或不完整。": "The shared link is invalid or incomplete.", "编号": "ID", "形式": "Format", "路线": "Route"};
+const en = {"跳到主要内容": "Skip to main content", "组织活动": "Organize", "查找活动": "Find an event", "语言": "Language", "界面模式": "Display mode", "标准模式": "Standard", "低视力／读屏友好": "Low vision / screen reader", "大按钮／简易交互": "Large buttons / easy interaction", "角色": "What would you like to do?", "组织者工作区": "Organizer workspace", "活动无障碍检查": "Event accessibility check", "录入活动，核对参与条件，再发布便于查阅的活动档案。": "Add events, check access, and publish.", "活动无障碍档案": "Event accessibility profile", "查看到达路线、现场支持和仍待核验的事项。": "Check routes, on-site support, and pending details.", "活动信息": "Event details", "竞赛原型，请使用虚构活动资料。发布内容可通过链接查看。": "Competition prototype. Use fictional event details. Published details are visible through the link.", "活动名称": "Event name", "时间": "Time", "地点": "Venue", "活动形式": "Event format", "讲座": "Talk", "工作坊": "Workshop", "小组讨论": "Group discussion", "其他": "Other", "到达路线和入口": "Arrival route and entrance", "参与方式": "How to participate", "生成检查建议": "Generate checks", "载入虚构示例": "Load fictional example", "无障碍检查": "Accessibility checks", "先从已填写的信息和策划案识别支持与限制，再起草公开说明。组织者核对后可一键采用。": "Review support and limitations found in the event details and plan, then accept or edit the proposed public wording.", "填写活动信息后生成检查项。": "Enter event details to generate checks.", "发布活动档案": "Publish event profile", "查找活动档案": "Find an event profile", "活动编号": "Event ID", "查询": "Search", "同一浏览器中可按编号查询。跨设备请打开分享链接。": "Search by ID in the same browser. On another device, use the profile link.", "例如 12 月 4 日 14:00–15:00": "E.g. Dec 4, 14:00–15:00", "例如 从东门进入，乘直升电梯至二层。": "E.g. enter through the east door and take the elevator to level 2.", "例如 现场发言，也可用文字提交问题。": "E.g. speak in person or submit questions in writing.",  "身体与环境": "Physical access", "听觉": "Hearing", "视觉": "Vision", "认知": "Cognition", "沟通": "Communication", "心理与感官": "Mental and sensory access", "内容与社交": "Content and social access", "从到达点到会场的路线是否连续可通行？核实入口、直升电梯与备用路线。": "Check the continuous route to the venue, including entrances, elevators, and alternatives.", "确认话筒和音响，并核查字幕、文字资料和书面提问选项。": "Check microphones, sound, captions, written materials, and written questions.", "提供文字路线，说明关键信息如何朗读或以可读文本提供。": "Provide written directions and make key information audible or available as readable text.", "提供简明议程、分步指引及临时变更提醒。": "Provide a clear agenda, step-by-step guidance, and updates about changes.", "确认文字与口头两种沟通渠道，允许足够的表达时间。": "Offer written and spoken communication and allow time to respond.", "告知音量、灯光与拥挤情况，说明休息和自由进出的安排。": "Describe noise, lights, crowds, breaks, and re-entry arrangements.", "核查用语、等价参与方式、拍摄同意和退出选择。": "Review language, equivalent participation, consent to filming, and the option to opt out.", "核验状态": "Verification status", "待核验": "Pending verification", "已确认措施": "Support confirmed", "已知限制": "Known limitation", "公开说明": "Public details", "当前活动尚缺路线。": "The route is still missing.", "当前为讲座，请优先确认口语清晰度。": "For a talk, prioritize speech clarity.", "活动信息已变更，请重新生成检查项。": "Event details changed. Generate the checks again.", "请填写活动名称、时间和地点。": "Enter an event name, time, and venue.", "已生成七维检查建议。": "Checks generated across seven areas.", "请为已确认措施或已知限制填写具体说明。": "Add details for any confirmed support or known limitation.", "此浏览器未允许保存。": "This browser could not save the profile.", "查看并分享档案": "View and share profile", "活动档案快照": "Event profile snapshot", "已找到活动。": "Event found.", "未找到该活动。请核对编号或打开分享链接。": "Event not found. Check the ID or open the shared link.", "分享链接无效或不完整。": "The shared link is invalid or incomplete.", "编号": "ID", "形式": "Format", "路线": "Route"};
 Object.assign(en,{"学习与交流": "Learning and discussion", "创意与表演活动": "Creative and performing arts", "校园与社群": "Campus and community", "文字大小": "Text size", "默认 100%": "Default 100%", "较大 125%": "Large 125%", "很大 150%": "Larger 150%", "最大 200%": "Largest 200%", "请填写活动形式": "Enter the event format", "写明其他活动形式": "Specify another event format", "确认是否有字幕或剧情简介，并提前告知闪光、突发音效和迟到入场安排。": "Check captions or a synopsis, and announce flashing lights, sudden sounds, and late-entry arrangements.", "提前说明音量、灯光和站席安排，核查可坐位置、安静区域和离场后返回的规则。": "Describe sound levels, lighting and standing areas. Check seated options, quiet areas and re-entry.", "核查轮椅位的视线、走秀路线与观众通道是否交叉，以及灯光变化与口述介绍。": "Check wheelchair sightlines, runway crossings with audience routes, lighting changes, and spoken introductions.", "讲座": "Talk", "工作坊": "Workshop", "小组讨论": "Group discussion", "论坛与分享会": "Forum or panel", "戏剧观演": "Theatre performance", "乐队现场演出": "Live band performance", "时装秀": "Fashion show", "舞蹈演出": "Dance performance", "电影放映": "Film screening", "艺术展览": "Art exhibition", "创意市集": "Creative market", "社团招新": "Club recruitment", "校园导览": "Campus tour", "志愿服务": "Volunteering", "体育活动": "Sports event", "比赛与展示": "Competition or showcase"});
 Object.assign(en,{'第 1 步，共 2 步':'Step 1 of 2','第 2 步，共 2 步':'Step 2 of 2','返回活动信息':'Back to event details'});
-Object.assign(en,{"从这里开始": "Get started", "这是竞赛演示。使用下列虚拟账号，不要输入真实账号或密码。": "Competition demo. Use the fictional credentials below and do not enter your real account or password.", "组织者": "Organizer", "参与者": "Participant", "资源管理员": "Resource administrator", "检查无障碍、发布档案、上报资源问题。": "Check accessibility, publish an event profile, or report a resource issue.", "查活动档案和云库、提交反馈。": "View event profiles and the library, or leave feedback.", "维护资源状态、处理报障。": "Update resource availability and resolve reports.", "进入组织者端口": "Open organizer portal", "进入参与者端口": "Open participant portal", "进入资源管理员端口": "Open resource admin portal", "演示登录": "Demo sign-in", "虚拟账号": "Demo username", "虚拟密码": "Demo password", "进入端口": "Enter workspace", "填入演示账号": "Fill demo credentials", "返回角色入口": "Return to role selection", "请选择要进入的端口。": "Choose the workspace you want to enter.", "账号或密码与此端口的演示凭据不匹配。": "These credentials do not match this demo workspace.", "上报资源问题": "Report a resource issue", "资源": "Resource", "问题说明": "Issue description", "提交报障": "Submit report", "报障已提交。": "Report submitted.", "请填写问题说明。": "Describe the issue.", "资源管理员工作区": "Resource administrator workspace", "以下资源为虚构测试数据，更新和工单仅保存在当前浏览器。": "These are fictional resources. Changes and tickets stay in this browser.", "资源状态": "Resource availability", "资源报障工单": "Resource issue tickets", "可用": "Available", "受限": "Limited", "停用": "Unavailable", "保存状态": "Save status", "已更新资源状态。": "Resource status updated.", "暂无报障。": "No issues reported.", "待处理": "Open", "已处理": "Resolved", "标记已处理": "Mark as resolved", "工单已处理。": "Ticket marked as resolved."});
+Object.assign(en,{"从这里开始": "Get started", "这是竞赛演示。使用下列虚拟账号，不要输入真实账号或密码。": "Competition demo. Use the fictional credentials below and do not enter your real account or password.", "组织者": "Organizer", "参与者": "Participant", "资源管理员": "Resource administrator", "检查无障碍、发布档案、上报资源问题。": "Check accessibility, publish an event profile, or report a resource issue.", "查活动档案和云库、提交反馈。": "View event profiles and the library, or leave feedback.", "维护资源状态、处理报障。": "Manage resources and respond to reports.", "进入组织者端口": "Open organizer portal", "进入参与者端口": "Open participant portal", "进入资源管理员端口": "Open resource admin portal", "演示登录": "Demo sign-in", "虚拟账号": "Demo username", "虚拟密码": "Demo password", "进入端口": "Enter workspace", "填入演示账号": "Fill demo credentials", "返回角色入口": "Return to role selection", "请选择要进入的端口。": "Choose the workspace you want to enter.", "账号或密码与此端口的演示凭据不匹配。": "These credentials do not match this demo workspace.", "上报资源问题": "Report a resource issue", "资源": "Resource", "问题说明": "Issue description", "提交报障": "Submit report", "报障已提交。": "Report submitted.", "请填写问题说明。": "Describe the issue.", "资源管理员工作区": "Resource administrator workspace", "以下资源为虚构测试数据，更新和工单仅保存在当前浏览器。": "These are fictional resources. Changes and tickets stay in this browser.", "资源状态": "Resource availability", "资源报障工单": "Resource issue tickets", "可用": "Available", "受限": "Limited", "停用": "Unavailable", "保存状态": "Save status", "已更新资源状态。": "Resource status updated.", "暂无报障。": "No issues reported.", "待处理": "Open", "已处理": "Resolved", "标记已处理": "Mark as resolved", "工单已处理。": "Ticket marked as resolved."});
 Object.assign(en,{"活动日期和时间": "Event date and time", "活动日期": "Event date", "中国标准时间（UTC+8）": "China Standard Time (UTC+8)", "开始小时": "Start hour", "开始分钟": "Start minute", "结束小时": "End hour", "结束分钟": "End minute", "请选择": "Select", "结束时间须晚于开始时间。": "The end time must be later than the start time."});
-Object.assign(en,{'校园同行':'Campus Together','校园活动无障碍指南与规划工具':'Campus event accessibility guide and planning tool'});
+Object.assign(en,{'校园同行':'Campus Together','校园活动无障碍指南与规划工具':'Plan and find accessible campus events'});
 Object.assign(en,{'色系':'Color theme','藏蓝（默认）':'Navy (default)','柔和低刺激':'Soft low-stimulation','鲜明高对比':'Vivid high contrast'});
 Object.assign(en,{"组织者功能": "Organizer tools", "过往活动反馈": "Past event feedback", "资源问题上报": "Resource issue reporting", "云库": "Campus Accessibility Hub", "选择活动": "Choose an event", "校园共享库演示。活动与资源使用虚构数据，新增收录只保存在当前浏览器。": "Demo Campus Accessibility Hub. Events and resources are fictional. New entries stay in this browser.", "查询校园活动与资源": "Search campus events and resources", "查询范围": "Search category", "活动档案": "Event profiles", "校园资源": "Campus resources", "关键词或编号": "Keyword or ID", "收录我的活动": "Add my event", "收录时仅共享已发布的活动档案。参与者反馈仅在活动反馈中查看。": "Only the published event profile is shared. Participant feedback is available under Event feedback.", "选择已发布活动": "Choose a published event", "上传到云库": "Add to Accessibility Hub", "提交活动反馈": "Leave event feedback", "请勿填写姓名、联系方式或其他个人资料。点击提交即表示同意将反馈提供给活动组织者。": "Leave out names, contact information, and other personal details. Submitting shares your feedback with the organizer.", "无障碍体验反馈": "Accessibility feedback", "提交反馈": "Submit feedback", "反馈已提交。": "Feedback submitted.", "请填写反馈内容。": "Enter your feedback.", "暂无反馈。": "No feedback yet.", "虚构示例反馈": "Fictional sample feedback", "示例：签到入口好找，希望活动前能公布字幕安排。": "Example: The check-in entrance was easy to find. Please share captioning arrangements before the event.", "未找到匹配结果。": "No matching results.", "活动已收录到云库。": "Event added to the Accessibility Hub.", "该活动已收录。": "This event is already in the library.", "先在无障碍检查中发布活动。": "Publish an event under Accessibility checks first."});
 Object.assign(en,{"暖色舒适": "Warm display", "夜间模式": "Night mode", "导入活动策划案": "Import an event plan", "拖拽或选择一个 PDF、Word（.docx）、TXT 或 Markdown 文件。PDF 须含可选中文字。": "Drag and drop or choose one PDF, Word (.docx), TXT, or Markdown file. PDFs need selectable text.", "选择策划案文件": "Choose an event plan file", "待确认的提取结果": "Extracted details to confirm", "填入空白字段": "Fill empty fields", "请选择一个文件。": "Choose one file.", "支持 .pdf、.docx、.txt 和 .md 文件。": "Supported formats are .pdf, .docx, .txt, and .md.", "文件须小于 5 MB。": "Use a file smaller than 5 MB.", "正在读取策划案。": "Reading the event plan.", "已提取并填入下方活动信息，请核对。也可直接编辑。": "Extracted details are in the event form below. You can review and edit them directly.", "没有识别到可填写的字段，请手动填写。": "No fields were recognized. You can fill the form manually.", "无法读取文件。请检查是否加密，或尝试另存为 Word 或 UTF-8 纯文本。": "The file could not be read. Check whether it is encrypted, or save it as Word or UTF-8 plain text.", "已填入空白字段，请核对。现有内容已保留。": "Empty fields were filled. Please review them. Existing entries were kept.", "现有字段已填写，未覆盖任何内容。": "Existing fields were kept. Nothing was overwritten.", "开始时间": "Start time", "结束时间": "End time"});
 Object.assign(en,{"开放云库": "Campus Accessibility Hub", "无需登录即可查校园活动和资源、上报资源问题。": "Search campus events and resources or report issues without signing in.", "打开云库": "Open Accessibility Hub", "打开开放云库": "Open Accessibility Hub", "活动收录与回顾": "Event archive & recaps", "返回": "Back", "上报身份": "Reporter role", "活动参与者": "Event participant", "活动组织者": "Event organizer", "校园工作人员": "Campus staff"});
 Object.assign(en,{"页面暖色程度": "Page warmth", "轻微": "Subtle", "适中": "Medium", "偏暖": "Warmer", "已确认的无障碍支持": "Confirmed accessibility support", "所有活动形式": "All event formats", "所有支持状态": "All support statuses", "关键词": "Keyword", "具体无障碍支持": "Specific accessibility measures", "尚无已确认措施。": "No confirmed measures yet."});
-Object.assign(en,{"校园活动": "Campus events", "校园资源与报障": "Campus resources and reporting", "按编号、活动形式或无障碍支持查询活动。": "Find events by ID, event format, or accessibility support.", "查找校园资源、查看状态或上报问题。": "Find campus resources, check availability, or report an issue.", "进入校园活动": "Open campus events", "进入校园资源与报障": "Open campus resources and reporting", "返回云库首页": "Back to library home", "此 PDF 没有可读取的文字。扫描版目前需要先转成可搜索 PDF 或 Word。": "No selectable text was found. Convert scanned PDFs to searchable PDFs or Word documents first."});
+Object.assign(en,{"校园活动": "Campus events", "校园资源与报障": "Campus resources and reporting", "按编号、活动形式或无障碍支持查询活动。": "Find events by ID, event format, or accessibility support.", "查找校园资源、查看状态或上报问题。": "Find campus resources, check availability, or report an issue.", "进入校园活动": "Open campus events", "进入校园资源与报障": "Open campus resources and reporting", "返回云库首页": "Back to Hub menu", "此 PDF 没有可读取的文字。扫描版目前需要先转成可搜索 PDF 或 Word。": "No selectable text was found. Convert scanned PDFs to searchable PDFs or Word documents first."});
 Object.assign(en,{"应用提取结果": "Apply extracted details", "识别结果已填入下方活动信息，可直接修改。应用时会保留你在表单里做的修改。": "Extracted details are already in the event form below. Applying keeps any edits you make there.", "表单内容与提取结果一致，无需更新。": "The form already matches the extracted details.", "已填写或更新": "Filled or updated"});
 Object.assign(en,{"显示与语言": "Display and language", "返回选择角色": "Back to role selection", "手动输入演示账号": "Enter demo credentials manually", "补充路线和参与方式（可选）": "Add route and participation details (optional)", "可查找云库收录的所有校园无障碍资源，也可上报校园资源故障或不足。": "Find all campus accessibility resources listed in the library, or report resource faults or gaps."});
 Object.assign(en,{"活动主办方": "Event host", "主办方": "Host", "主办方名称": "Host name", "学院与教学单位": "Schools and teaching units", "书院": "Colleges", "校内部门与中心": "Campus offices and centres", "学生组织": "Student organizations", "其他或联合主办": "Other or joint hosts", "这里只显示你上传到云库的活动及参与者反馈。": "View only the events you added to the library and their participant feedback.", "还没有上传到云库的活动。": "You have not added any events to the library yet.", "请填写活动主办方。": "Enter the event host.", "虚构校园活动团队": "Fictional campus events team", "经管学院": "School of Management and Economics", "理工学院": "School of Science and Engineering", "人文社科学院": "School of Humanities and Social Science", "数据科学学院": "School of Data Science", "医学院": "School of Medicine", "音乐学院": "School of Music", "公共政策学院": "School of Public Policy", "人工智能学院": "School of Artificial Intelligence", "研究生院": "Graduate School", "逸夫书院": "Shaw College", "学勤书院": "Diligentia College", "思廷书院": "Muse College", "祥波书院": "Harmonia College", "道扬书院": "Ling College", "厚含书院": "Minerva College", "永平书院": "Duan Family College", "第八书院": "Eighth College", "学生事务处（OSA）": "Student Affairs Office (OSA)", "学术交流处（OAL）": "Office of Academic Links (OAL)", "学生健康辅导中心（SHCC）": "Student Health and Counselling Centre (SHCC)", "大学艺术中心（UAC）": "University Arts Centre (UAC)", "图书馆": "Library", "教务处": "Registry Office", "职业规划与发展处": "Career Planning and Development Office", "学生社团": "Student club", "学生学会": "Academic & Discipline-Based Student Organizations"});
@@ -1246,6 +1303,7 @@ function applyLanguage(){
   remember('cac-language',language);
   renderRole(false);
   translateTree(document.body);
+  renderParticipantSupportOptions();
   byId('toggle-event-drafts').title=t('草稿箱');
   const status=byId('publish-status');
   if(status.dataset.eventId&&status.firstChild?.nodeType===Node.TEXT_NODE){
@@ -1342,7 +1400,7 @@ function renderLibraryView(){
     });
   }
 }
-Object.assign(en,{'查询校园活动与资源':'Search campus events and resources','查询校园活动':'Search campus events','查询校园资源':'Search campus resources','返回云库查询页面':'Back to library search','上报资源问题':'Report a resource issue'});
+Object.assign(en,{'查询校园活动与资源':'Search campus events and resources','查询校园活动':'Search campus events','查询校园资源':'Search campus resources','返回云库查询页面':'Back to Hub search','上报资源问题':'Report a resource issue'});
 byId('library-query-entry').onclick=()=>showLibrarySection('query');
 byId('library-report-entry').onclick=()=>showLibrarySection('report');
 byId('library-events').onclick=()=>showLibrarySection('events');
@@ -1625,7 +1683,7 @@ Object.assign(en,{
   '如需接收管理员答复，请使用参与者演示账号上报。':'To receive a reply, report using the participant demo account.',
   '登录演示账号后可查询校园活动和资源、上报资源问题。':'Sign in with a demo account to find campus events and resources or report an issue.',
   '登录并打开云库':'Sign in to open the resource hub',
-  '查询校园活动和资源、上报资源问题。':'Find campus events and resources or report a resource issue.'
+  '查询校园活动和资源、上报资源问题。':'Find events and resources or report an issue.'
 });
 function appendReplyForm(body,message){
   const {entry,key}=message;
@@ -1787,6 +1845,10 @@ function renderFeedback(){
       note.textContent=value;
       body.append(note);
     }
+    if(advancedSupportOptions[entry.supportCategory]){
+      element('h4',dimensions[Number(entry.supportCategory)][0],body);
+      renderAdvancedSupport(element('div','',body),entry.supportCategory);
+    }
     if(entry.participant&&entry.messageId)appendReplyForm(body,open);
     return;
   }
@@ -1943,6 +2005,48 @@ function renderParticipantFeedback(event){
       :'活动结束后可提交体验反馈。');
   }
 }
+const advancedSupportOptions=[[["优先安排无台阶可达的座位","Priority step-free seating"],["轮椅借用","Wheelchair loan"],["适配桌椅或调整座位和桌面","Adapted furniture or seating"],["专人引导陪同","Individual route assistance"],["安保车接送","Campus security vehicle transport"],["复核门净宽及轮椅通行、转弯和停放空间","Check doorway clearance and wheelchair space"]],[["优先安排便于听清或看清字幕的座位","Priority seating for hearing or captions"],["实时字幕设备或人工字幕","Live captioning equipment or service"],["助听耦合设备或配合自带设备试用","Assistive listening or testing personal equipment"],["手语翻译","Sign language interpreting"],["安静交流房间、小组或一对一交流","Quiet room, smaller group or one-to-one conversation"],["纸笔、白板或打字交流","Handwritten or typed conversation"],["电子或纸质讲稿、提纲或讨论题","Digital or printed scripts, outlines or prompts"],["自带语音转文字工具","Use a personal speech-to-text tool"]],[["提前提供可读屏的电子材料","Accessible digital materials in advance"],["优先安排视线无遮挡的座位","Priority seating with clear sightlines"],["专人陪同指引路线","Individual route guidance"],["大字版或盲文材料","Large-print or Braille materials"],["触觉导览","Tactile tour"],["一对一画面描述或口述影像","Individual visual description or audio description"]],[["一对一流程陪跑","One-to-one help through the event"],["提前熟悉场地、签到和转场","Advance venue and process walkthrough"],["简化版现场指引卡","Simplified event guide card"],["专人协助现场求助","Dedicated staff assistance"]],[["纸笔、白板或打字交流","Handwritten or typed conversation"],["文字板或文字转语音工具","Communication board or text-to-speech"],["预留单独沟通时间","Dedicated conversation time"],["工作人员接收求助或经同意代为口头提问","Staff help or asking a question on your behalf"]],[["靠近出口的安静位置","Quiet seating near an exit"],["安静专场或时段","Quiet session or time slot"],["提前入场避开人群","Early entry to avoid crowds"],["细化到具体片段的内容预警","Segment-specific content notices"],["调整场地宽敞度和通风","More space or better ventilation"]],[["远程同步参与","Live remote participation"],["会后补发讲义、摘要、问答或授权录播","Follow-up handouts, summary, Q&A or authorized recording"]]];
+Object.assign(en,{"优先选择靠近校巴或公交站、可无台阶进入且方便到达的低楼层场地，跨层优先选有电梯的场地。核对从下车点到会场或座位的路线，包括入口和门口的台阶、门槛。写明站点、入口、楼层、房间、电梯和关键转向。活动较长时标明可用的无障碍洗手间。安排预留座位时保持到出口的通道畅通。":"Choose a step-free venue near a bus stop, preferably on a lower floor. Verify thresholds, entrances, lifts and the route to the room or seat. Publish directions, include an accessible toilet for longer events, and keep exit paths clear.","线下试麦并从后排确认清晰，讨论和问答由主持人或工作人员及时传麦，必要时用麦克风复述。线上开字幕或文字转写并从参会者端试音，混合活动也测试现场问答。演示写明要点和指令，视频查字幕，纯音频查文字稿。有互动就提供文字参与及文字答复要点。重要变更同步文字通知。":"Test microphones and hand them to speakers. Enable online captions or transcription and test sound from the attendee side. Write key slide points, caption video, provide transcripts for audio, and offer written questions and notices.","入口、岔路和签到处有清晰高对比指引。演示口头说明关键图表，视频补充关键画面描述，检查座位视线。发放的电子材料须可被读屏读取，扫描件提供可读文本，关键图表配文字说明。":"Sign the route, explain key charts and video visuals aloud, check sightlines, and provide screen-reader-readable files with text for key images.","用简明语言写清议程、规则和报名步骤。复杂任务分步说明并给示例。开场说明流程和离场返回方式，转场前用口头和文字提示下一步，相关片段前提醒将发生什么。长活动安排休息并说明返回时间地点。变更至少通过两个渠道通知。说明有问题找谁、在哪里找。":"Use clear registration steps, agenda and rules. Give task examples, transition notices and breaks for longer events. Notify changes through two channels and say whom to ask for help.","有互动时提供文字提问和发表意见的机会，说明提交渠道和接收人，尽量用文字同步回答要点。与听觉共用同一条提醒。":"Provide a written way to ask questions or contribute. Say where to submit, who receives it and how answers will be shared.","报名时告知闪光、强音效、拥挤和敏感内容。允许中途离场并返回。现场灯光、音量及演示尽量低刺激。":"Disclose flashes, loud sounds, crowds and sensitive content in advance. Allow exit and re-entry and keep lighting, sound and slides low-stimulation.","活动信息说明公开发言、角色扮演、身体接触和拍摄均为可选。例外环节提前写明参与要求和方式，个人经历分享始终自愿。涉及拍摄时说明如何避开镜头。":"Make public speaking, role-play, touch and filming optional, state any exceptions in advance, and keep personal disclosure voluntary. Explain how to avoid the camera."},{
+ '支持类别（可选）':'Support category (optional)',
+ '请选择支持类别':'Select a support category',
+ '可向组织者申请的支持（以实际安排为准）':'Support you can request, subject to availability',
+ '可参考的进阶支持':'Advanced support options',
+ '添加需求：':'Add request: ',
+ '已加入需求。':'Added to your request.',
+ '需求栏空间不足，请先编辑已有内容。':'Edit your request to make room.'
+});
+function renderAdvancedSupport(parent,index,input){
+  parent.replaceChildren();
+  if(!advancedSupportOptions[index])return;
+  element('p',input?'可向组织者申请的支持（以实际安排为准）':'可参考的进阶支持',parent).className='help';
+  const list=element('ul','',parent);
+  for(const [zh,english] of advancedSupportOptions[index]){
+    const item=element('li','',list);
+    const label=language==='en'?english:zh;
+    if(!input){item.textContent=label;continue;}
+    const button=element('button','',item);
+    button.type='button';
+    button.textContent=label;
+    button.setAttribute('aria-label',t('添加需求：')+label);
+    button.addEventListener('click',()=>{
+      const existing=input.value.trimEnd();
+      if(existing.split('\n').includes(label))return;
+      const next=existing?existing+'\n'+label:label;
+      if(next.length>input.maxLength){
+        setText('before-feedback-status','需求栏空间不足，请先编辑已有内容。');
+        return;
+      }
+      input.value=next;
+      setText('before-feedback-status','已加入需求。');
+    });
+  }
+}
+const supportCategory=byId('before-support-category');
+for(const [index,[name]] of dimensions.entries())element('option',name,supportCategory).value=String(index);
+function renderParticipantSupportOptions(){
+  renderAdvancedSupport(byId('before-support-options'),supportCategory.value,byId('before-needs'));
+}
+supportCategory.addEventListener('change',renderParticipantSupportOptions);
 for(const [phase,fields] of Object.entries({before:['suggestion','needs'],after:['experience','improvement']})){
   const panel=byId(phase+'-feedback');
   panel.onsubmit=event=>{
@@ -1964,11 +2068,13 @@ for(const [phase,fields] of Object.entries({before:['suggestion','needs'],after:
     const entry={id:profileEvent.id,phase,messageId:crypto.randomUUID(),createdAt:Date.now()};
     entry.participant=accounts.participant.user;
     entry.eventName=profileEvent.name;
+    if(phase==='before'&&supportCategory.value!=='')entry.supportCategory=supportCategory.value;
     fields.forEach((key,index)=>entry[key]=values[index]);
     if(phase==='after')entry.publicConsent=byId('after-public-consent').checked;
     feedbackEntries.push(entry);
     remember('cac-event-feedback',JSON.stringify(feedbackEntries));
     panel.reset();
+    if(phase==='before')renderParticipantSupportOptions();
     if(phase==='after')recordAttendance(profileEvent);
     setText(status,phase==='before'?'建议或需求已提交给组织者。':'反馈已提交。');
   };
@@ -4196,10 +4302,12 @@ function renderEvidence(){
     const initial=byId('review-initial-'+index);
     initial.hidden=!finding.preliminary;
     initial.textContent=finding.preliminary?t('AI 初评（可核对）')+' · '+finding.preliminary:'';
-    if(!finding.support&&!finding.limitation){
-      if(!finding.preliminary)element('p','材料未说明，请核实。',box);
-      return;
-    }
+    const hasEvidence=Boolean(finding.support||finding.limitation);
+    const guidance=byId('guidance-'+index);
+    guidance.hidden=Boolean(finding.preliminary)||hasEvidence;
+    box.hidden=!hasEvidence;
+    byId('state-'+index).setAttribute('aria-describedby',finding.preliminary?initial.id:hasEvidence?box.id:guidance.id);
+    if(!hasEvidence)return;
     if(finding.support)evidenceLine(box,'材料中找到的支持',finding.support);
     if(finding.limitation)evidenceLine(box,'材料中找到的限制',finding.limitation);
     const draft=evidenceDraft(finding);
@@ -4305,6 +4413,12 @@ async function runAIReview(){
         const panel=byId('impact-ai-assessment');
         panel.hidden=false;
         panel.textContent=t('AI 初评（可核对）')+' · '+result.surroundings.trim().slice(0,300);
+        const origin=byId('impact-level-origin');
+        if(result.impactLevel==='none'&&impactLevel.value==='pending'&&!origin.value&&!impactRoad.checked&&!impactSpace.checked){
+          impactLevel.value='none';
+          origin.value='ai';
+          syncImpactOptions();
+        }
       }
     }else{
       const locale=language==='en'?'en':'zh';
@@ -4371,7 +4485,6 @@ async function runAIReview(){
 
 Object.assign(en,{
   '优先处理':'Top priorities',
-  '查看依据与草稿':'View evidence and draft',
   '检查声音、灯光或排队是否影响周边。':'Check whether sound, lighting or queues affect nearby areas.',
   '道路、出入口或无障碍通道受限':'Roads, entrances or accessible routes are restricted',
   '占用走廊、广场等公共空间':'Uses shared areas such as corridors or plazas',
@@ -4457,6 +4570,146 @@ function updateSupportTemplate(){
     const template=t(supportTemplate);
     field.value=direct.length?template.replace(t('【哪项支持，在哪个环节或地点可用】'),()=>direct.join(language==='en'?' / ':'；')):template;
 }
+const campusVenueLabels=[{"key":"教学楼A栋","label":"教学楼A栋（TA）","english":"Teaching Building A (TA)"},{"key":"教学楼B栋","label":"教学楼B栋（TB）","english":"Teaching Building B (TB)"},{"key":"教学楼C栋","label":"教学楼C栋（TC）","english":"Teaching Building C (TC)"},{"key":"教学楼D栋","label":"教学楼D栋（TD / 张灵斌楼）","english":"Zhang Ling Bin Building (TD)"},{"key":"综合教学楼A栋","label":"综合教学楼A栋（TxA）","english":"Teaching Complex A (TxA)"},{"key":"综合教学楼B栋","label":"综合教学楼B栋（TxB）","english":"Teaching Complex B (TxB)"},{"key":"综合教学楼C栋","label":"综合教学楼C栋（TxC）","english":"Teaching Complex C (TxC)"},{"key":"综合教学楼D栋","label":"综合教学楼D栋（TxD）","english":"Teaching Complex D (TxD)"},{"key":"涂辉龙楼","label":"涂辉龙楼","english":"H.L. Tu Building"},{"key":"李贤义楼","label":"李贤义楼（原实验楼A）","english":"LEE Yin Yee Building (formerly Research Building A)"},{"key":"学生活动中心","label":"学生活动中心（学生中心 / 学活）","english":"Student Centre"},{"key":"大学图书馆","label":"大学图书馆（新图）","english":"University Library (New Library)"},{"key":"黄宜弘梁凤仪伉俪图书馆","label":"黄宜弘梁凤仪伉俪图书馆（旧图）","english":"Philip Wong Yu-hong & Anita Leung Fung-yee Library (Old Library)"},{"key":"行政楼东翼","label":"行政楼东翼","english":"Administration Building (East Wing)"},{"key":"行政楼西翼","label":"行政楼西翼","english":"Administration Building (West Wing)"},{"key":"逸夫国际会议中心","label":"逸夫国际会议中心","english":"Run Run Shaw International Conference Centre"},{"key":"礼文堂（会议楼Ⅰ）","label":"礼文堂（会议楼Ⅰ）","english":"Liwen Hall (Conference Complex I)"},{"key":"会议楼Ⅱ","label":"会议楼Ⅱ","english":"Conference Complex II"},{"key":"知新楼","label":"知新楼","english":"Zhi Xin Building"},{"key":"道远楼","label":"道远楼","english":"Dao Yuan Building"},{"key":"诚道楼","label":"诚道楼","english":"Cheng Dao Building"},{"key":"乐天楼","label":"乐天楼","english":"Le Tian Building"},{"key":"志仁楼","label":"志仁楼","english":"Zhi Ren Building"},{"key":"科研楼","label":"科研楼","english":"Research Complex"},{"key":"__custom_venue__","label":"其他","english":"Other"}];
+for(const {label,english} of campusVenueLabels)en[label]=english;
+function campusVenueDisplay(place){
+  if(language!=='en')return place;
+  for(const {key,label,english} of campusVenueLabels){
+    if(key==='__custom_venue__')continue;
+    if(place.startsWith(label))return english+place.slice(label.length);
+    if(place.startsWith(key))return english+place.slice(key.length);
+  }
+  return place;
+}
+const campusShuttleStops={
+  library:['2','大学图书馆站'],
+  studentCenter:['2','学生中心站'],
+  td:['1 / 3','张灵斌楼站'],
+  complex:['1','综合教学楼站'],
+  daoyuan:['1','道远楼东站'],
+  research:['1 / 2','科研楼·体育馆站'],
+  conference:['1','会议楼站']
+};
+function campusShuttleArrival(place){
+  const venue=place.normalize('NFKC').replace(/\s+/g,'');
+  const {library,studentCenter,td,complex,daoyuan,research,conference}=campusShuttleStops;
+  if(/综合教学楼|\bTx[A-D](?=\d|\W|$)/i.test(venue))return [complex];
+  if(/教学楼D|张灵斌楼|\bTD(?=\d|\W|$)/i.test(venue))return [td,studentCenter];
+  if(/教学楼[AB]|\bT[AB](?=\d|\W|$)|行政楼西翼/i.test(venue))return [library];
+  if(/教学楼C|\bTC(?=\d|\W|$)|学生活动中心|学生中心/i.test(venue))return [studentCenter];
+  if(/黄宜弘|伉俪图书馆|旧图|科研楼|科研大楼|诚道楼|乐天楼|志仁楼/.test(venue))return [research];
+  if(/大学图书馆|新图/.test(venue))return [studentCenter,library];
+  if(/道远楼|知新楼|涂辉龙楼|李贤义楼|原实验楼A/.test(venue))return [daoyuan];
+  if(/行政楼东翼/.test(venue))return [conference,library];
+  if(/礼文堂|逸夫国际会议中心|会议楼I{1,2}(?!I)/i.test(venue))return [conference];
+  return [];
+}
+function showCampusArrival(panel,place){
+  panel.replaceChildren();
+  const destination=place.trim();
+  panel.hidden=!destination;
+  if(panel.hidden)return;
+  const shuttle=campusShuttleArrival(destination);
+  const destinationLabel=campusVenueDisplay(destination);
+  element('h4','校巴到达指引',panel);
+  const hasLine3=shuttle.some(([lines])=>lines.includes('3'));
+  if(shuttle.length){
+    for(const [lines,stop] of shuttle){
+      element('p',language==='en'?('Campus shuttle '+lines+' · '+t(stop)):('校巴 '+lines+' 号线 · '+stop),panel);
+      const diagram=element('div','',panel);
+      diagram.className='review-route-map';
+      diagram.setAttribute('aria-hidden','true');
+      element('span','● '+t(stop),diagram).className='review-route-stop';
+      element('span','',diagram).className='review-route-path';
+      element('span','★ '+destinationLabel,diagram).className='review-route-stop';
+    }
+    if(hasLine3)element('p','3 号线以当天站牌为准。',panel);
+    if(shuttle.some(([,stop])=>stop===campusShuttleStops.studentCenter[1]))element('p','请核对 2 号线停靠学生中心站的行驶方向。',panel);
+    element('p','虚线为步行段示意。请核对下车点到入口的无台阶路线。',panel);
+  }else{
+    element('p','本站点对应关系待核对。请在校方地图定位活动楼栋，再对照校巴时刻表选择下车站。',panel);
+  }
+  element('p',t('活动地点')+' · '+destinationLabel,panel);
+  element('p','如需跨楼层，请核对无台阶入口、电梯停靠楼层，以及电梯到房间的通道。',panel);
+  const panoramaDetails=element('details','',panel);
+  panoramaDetails.className='disclosure panorama-disclosure';
+  element('summary','查看校园全景',panoramaDetails);
+  const panoramaUrl=language==='en'?'https://campusvr-en.cuhk.edu.cn/':'https://campusvr.cuhk.edu.cn/';
+  const officialHelp=element('p','想看更多拍摄点',panoramaDetails);
+  const officialLink=element('a','打开校方全景校园',officialHelp);
+  officialLink.href=panoramaUrl;
+  officialLink.target='_blank';
+  officialLink.rel='noopener';
+  officialLink.className='panorama-link-inline';
+  const inlineIntro=element('span',language==='en'?' ':'，可',officialHelp);
+  inlineIntro.className='panorama-link-inline';
+  officialLink.before(inlineIntro);
+  const inlineEnding=element('span',language==='en'?'.':'。',officialHelp);
+  inlineEnding.className='panorama-link-inline';
+  const officialButton=officialLink.cloneNode(true);
+  officialButton.className='panorama-link-button';
+  panoramaDetails.append(officialButton);
+  const panorama=element('iframe','',panoramaDetails);
+  panorama.className='review-route-panorama';
+  panorama.title=t('校园实景全景');
+  panorama.hidden=true;
+  panoramaDetails.addEventListener('toggle',()=>{
+    if(!panoramaDetails.open||panorama.hasAttribute('src'))return;
+    panorama.src=location.protocol==='file:'?'校园全景接入测试.html':'/campus-panorama';
+    panorama.hidden=false;
+  });
+  const mapLink=element('a','查看校方校园地图',panel);
+  mapLink.href='https://www.cuhk.edu.cn/zh-hans/page/4908';
+  panel.append(' · ');
+  const scheduleLink=element('a','校巴资料',panel);
+  scheduleLink.href=language==='en'?'https://www.cuhk.edu.cn/en/page/492':'https://www.cuhk.edu.cn/zh-hans/page/492';
+  if(hasLine3){
+    panel.append(' · ');
+    const expressLink=element('a','3 号线参考',panel);
+    expressLink.href='https://minerva.cuhk.edu.cn/page/81';
+  }
+}
+Object.assign(en,{
+  '学生中心站':'Student Centre / Shaw College',
+  '张灵斌楼站':'Teaching D (Zhang Ling Bin Building)',
+  '请核对 2 号线停靠学生中心站的行驶方向。':'Check which direction line 2 serves the Student Center stop.',
+  '综合教学楼站':'Teaching Complex',
+  '教学楼 D（TD）站':'Teaching Building D (TD) stop',
+  '大学图书馆站':'University Library',
+  '科研楼·体育馆站':'Research Complex - University Sports Hall',
+  '道远楼东站':'Dao Yuan Building East',
+  '会议楼站':'Conference Complex',
+  '学生中心 / 逸夫书院站（仅返程）':'Student Center / Shaw College stop (return direction only)',
+  '3 号线以当天站牌为准。':'Check the stop notice for line 3 service.',
+  '虚线为步行段示意。请核对下车点到入口的无台阶路线。':'The dashed line is schematic. Check the step-free path from the stop to the entrance.',
+  '本站点对应关系待核对。请在校方地图定位活动楼栋，再对照校巴时刻表选择下车站。':'Locate the venue on the university map and consult the shuttle timetable to identify a suitable stop.',
+  '活动地点':'Event venue',
+  '如需跨楼层，请核对无台阶入口、电梯停靠楼层，以及电梯到房间的通道。':'For a different floor, verify the step-free entrance, lift service to the floor and the passage from the lift to the room.',
+  '全景可用于查看室外地标。步行转向和楼内路线需另行核对。':'Use the panorama to identify outdoor landmarks. Verify walking turns and indoor directions separately.',
+  '校巴到达指引':'Campus shuttle directions',
+  '选择活动楼栋':'Choose an event building',
+
+  '请填写活动地点，可补充入口、楼层或房间号。':'Enter the venue and add the entrance, floor or room number if applicable.',
+  '想看更多拍摄点':'To explore more viewpoints,',
+  '打开校方全景校园':'Open official campus virtual tour',
+  '查看校园全景':'View campus panorama',
+  '校园实景全景':'Interactive campus panorama',
+  '可旋转查看校园全貌。全景视角尚未定位到 TD 站或活动入口。':'Rotate to explore the campus. The view is not pinned to the TD stop or event entrance.',
+  '在教学楼 D（TD）站下车后，对照校方导览图定位教学楼 D。':'Get off at the TD stop and locate Teaching Building D on the university map.',
+  '沿校内步道前往教学楼 D。先核对站点到入口之间是否有台阶或临时封闭。':'Follow campus walkways towards Teaching Building D. Check for steps or temporary closures between the stop and the entrance.',
+  '到楼栋后，按活动通知确认具体入口、楼层和教室。':'Use the event notice to confirm the entrance, floor and classroom.',
+  '查看校方标注的 TD 位置':'View TD on the university’s venue map',
+  '乘校巴 1 号线或 3 号线，在教学楼 D（TD）站下车。3 号线以当天站牌为准。':'Take campus shuttle 1 or 3 to Teaching Building D (TD). Check the stop notice for line 3 service.',
+  '教学楼 D 站':'Teaching Building D stop',
+  '教学楼 D 入口':'Teaching Building D entrance',
+  '虚线表示待核对的步行段。请确认从下车点到活动入口的无台阶路线。':'The dashed walking segment needs verification. Check the step-free route from the shuttle stop to the event entrance.',
+  '查看校方校园地图':'View the official campus map',
+  '校巴资料':'Shuttle information',
+  '3 号线参考':'Line 3 reference'
+});
+byId('campus-venue-options').addEventListener('change',event=>{
+  if(event.currentTarget.value)byId('event-place').focus();
+});
 function buildChecklist(event){
   const parent=byId('checklist');
   if(!reviewed){
@@ -4478,9 +4731,13 @@ function buildChecklist(event){
       initial.id='review-initial-'+index;
       initial.className='review-initial';
       initial.hidden=true;
-      const evidence=element('details','',item);
+      if(index===0){
+        const arrival=element('section','',item);
+        arrival.id='review-campus-arrival';
+        arrival.className='review-route';
+      }
+      const evidence=element('div','',item);
       evidence.className='review-evidence';
-      element('summary','查看依据与草稿',evidence);
       note=element('p','',evidence);
       note.id='guidance-'+index;
       const assessment=element('div','',evidence);
@@ -4536,6 +4793,7 @@ function buildChecklist(event){
       item.insertBefore(costLabel,wording);
       item.insertBefore(solutions,wording);
     }
+    if(index===0)showCampusArrival(byId('review-campus-arrival'),event.place);
     const contextual=formatChecks[event.format];
     const source=assessmentSource(event);
     const caseHint=index===0&&/阶梯教室/.test(source)
@@ -4799,6 +5057,12 @@ function invalidateReview(){
   renderReviewProgress();
   byId('impact-ai-assessment').hidden=true;
   byId('impact-ai-assessment').textContent='';
+  const impactOrigin=byId('impact-level-origin');
+  if(impactOrigin.value==='ai'){
+    impactLevel.value='pending';
+    impactOrigin.value='';
+    syncImpactOptions();
+  }
   if(byId('impact-mitigation-origin').value==='ai')byId('impact-mitigation').value='';
   byId('impact-mitigation-origin').value='';
   byId('impact-mitigation-draft').hidden=true;
@@ -4851,10 +5115,16 @@ function syncImpactOptions(){
 byId('impact-check').addEventListener('input',event=>{
   if(event.target.matches('input:not([type=checkbox]),textarea'))renderReviewProgress();
 });
-impactLevel.addEventListener('change',syncImpactOptions);
+impactLevel.addEventListener('change',()=>{
+  byId('impact-level-origin').value='manual';
+  syncImpactOptions();
+});
 for(const input of [impactRoad,impactSpace]){
   input.addEventListener('change',()=>{
-    if(input.checked)impactLevel.value='notice';
+    if(input.checked){
+      impactLevel.value='notice';
+      byId('impact-level-origin').value='manual';
+    }
     syncImpactOptions();
   });
 }
