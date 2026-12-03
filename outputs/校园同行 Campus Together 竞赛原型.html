@@ -309,7 +309,12 @@ summary{cursor:pointer;color:var(--accent);font-weight:650;padding:7px 0}
 .review-progress-list .review-source-step{color:var(--ink);grid-column:1/-1;padding-block-end:10px;margin-block-end:2px;border-block-end:1px solid var(--line);font-weight:700}
 .review-dot{width:.75em;height:.75em;flex:none;border:1px solid #475569;border-radius:50%;background:#f4cd54}
 .review-dot[data-tone="green"]{background:#2e9b61}
-.review-progress-list .review-checked-text{color:#19613a;font-weight:700}
+.review-progress-list .review-status-text{font-weight:700;color:#745400}
+.review-dot[data-tone="green"]+.review-progress-label .review-status-text{color:#19613a}
+.review-dot[data-tone="red"]+.review-progress-label .review-status-text{color:#a12536}
+[data-theme="night"] .review-progress-list .review-status-text{color:#f4cd54}
+[data-theme="night"] .review-dot[data-tone="green"]+.review-progress-label .review-status-text{color:#7be0a0}
+[data-theme="night"] .review-dot[data-tone="red"]+.review-progress-label .review-status-text{color:#ff9ba4}
 .review-dot[data-tone="red"]{background:#e45a66}
 .ai-review-ring{flex:none;width:26px;height:26px;border-radius:50%;background:conic-gradient(currentColor 0 28%,transparent 28%);mask:radial-gradient(farthest-side,transparent calc(100% - 4px),#000 0);animation:review-spin 1s linear infinite}
 @keyframes review-spin{to{transform:rotate(1turn)}}
@@ -4140,8 +4145,8 @@ function renderReviewProgress(){
     dot.setAttribute('aria-hidden','true');
     const caption=confirmed?'已解决':blocked?'暂时无法解决':alternative?'已选替代方案':attention?'需重点注意':supported?'材料提及支持，待确认':'待确认';
     const label=element('span',t(name)+' · ',row);
-    const status=element('span',caption,label);
-    if(confirmed||alternative)status.className='review-checked-text';
+    label.className='review-progress-label';
+    element('span',caption,label).className='review-status-text';
   });
   const impact=readImpact();
   const needsNotice=impact.level==='notice'||impact.road||impact.space;
@@ -4154,7 +4159,9 @@ function renderReviewProgress(){
   impactDot.dataset.tone=needsNotice?'red':noImpact?'green':'yellow';
   impactDot.setAttribute('aria-hidden','true');
   const impactStatus=noticeReady?'提醒已备妥':needsNotice?'待补充提醒':noImpact?'预计无明显影响':'待评估';
-  element('span',t('周边影响与提前提醒')+' · '+t(impactStatus),impactRow);
+  const impactLabel=element('span',t('周边影响与提前提醒')+' · ',impactRow);
+  impactLabel.className='review-progress-label';
+  element('span',impactStatus,impactLabel).className='review-status-text';
   const bar=byId('review-progress-bar');
   bar.max=total;
   bar.value=completed;
@@ -4257,6 +4264,16 @@ function eventArrivalText(event){
     : '校巴 '+lines+' 号线 · '+stop);
   return stops.length?[...stops,campusVenueDisplay(venue)].join('；'):'';
 }
+function hasConfirmedVenue(event){
+  return Boolean(event.building&&event.place&&!/待定|待确认|TBD/i.test(event.place));
+}
+function hasStaleVenueWording(text){
+  return /(?:楼栋|教室|房间|场地|地点)[^。；\n]{0,24}(?:尚未明确|未确定|未写明|待定|不明确)|(?:待定|未确定)(?:的)?(?:楼栋|教室|房间|场地)|(?:building|classroom|room|venue)[^.;\n]{0,28}(?:unspecified|not specified|not confirmed|unclear|TBD)/i.test(text);
+}
+function currentVenuePlan(event,plan){
+  if(!hasConfirmedVenue(event))return plan;
+  return plan.split(/(?<=[。；;\n])/).filter(part=>!hasStaleVenueWording(part)).join('');
+}
 function assessmentSource(event){
   return [
     event.format&&'组织者选择的活动形式：'+event.format,
@@ -4264,7 +4281,7 @@ function assessmentSource(event){
     event.place&&'组织者填写的地点或房间：'+event.place,
     event.time&&'组织者填写的活动时间：'+event.time,
     eventArrivalText(event)&&'已知校巴到达指引（只覆盖下车站与目的地）：'+eventArrivalText(event),
-    event.route,event.agenda,event.formatDetail,currentPlanText
+    event.route,event.agenda,event.formatDetail,currentVenuePlan(event,currentPlanText)
   ].filter(Boolean).join('\n').slice(0,19000);
 }
 function scanEvidence(source){
@@ -4298,8 +4315,7 @@ function renderReviewPriorities(priorities){
     if(!action||!reason||seen.has(action)||!Number.isInteger(item.index)||!dimensions[item.index])continue;
     if(item.index===0){
       const event=data();
-      const missingVenue=/(?:楼栋|教室|房间|场地)(?:.{0,10})(?:尚未明确|未确定|未写明|待定)|(?:building|room|venue).{0,20}(?:unspecified|not specified|not confirmed|unclear)/i;
-      if(event.building&&event.place&&!/待定|待确认|TBD/i.test(event.place)&&missingVenue.test(action+' '+reason))continue;
+      if(hasConfirmedVenue(event)&&hasStaleVenueWording(action+' '+reason))continue;
     }
     seen.add(action);
     const row=element('li','',list);
@@ -4328,7 +4344,7 @@ function renderEvidence(){
     initial.textContent=preliminary?t('AI 初评（可核对）')+' · '+preliminary:'';
     const hasEvidence=Boolean(finding.support||finding.limitation);
     const guidance=byId('guidance-'+index);
-    guidance.hidden=Boolean(preliminary)||hasEvidence;
+    guidance.hidden=index!==6&&(Boolean(preliminary)||hasEvidence);
     box.hidden=!hasEvidence;
     byId('state-'+index).setAttribute('aria-describedby',preliminary?initial.id:hasEvidence?box.id:guidance.id);
     if(!hasEvidence)return;
@@ -4475,7 +4491,14 @@ async function runAIReview(){
         result[item.index]={support:bothSupport,limitation:bothLimit,draft};
       }
       result[item.index].fromAI=true;
-      if(typeof item.preliminary==='string')result[item.index].preliminary=item.preliminary.trim().slice(0,240);
+      if(typeof item.preliminary==='string'){
+        const preliminary=item.preliminary.trim().slice(0,240);
+        if(item.index===0&&hasConfirmedVenue(data())&&hasStaleVenueWording(preliminary)){
+          result[item.index].preliminary='';
+        }else{
+          result[item.index].preliminary=preliminary;
+        }
+      }
     }
     analysisResult=result;
     if(doubaoEnabled){
