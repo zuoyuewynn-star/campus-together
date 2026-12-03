@@ -235,6 +235,16 @@ label.check-label input[type=checkbox]{inline-size:1em;block-size:1em;min-inline
   header>.bar>.nav{display:flex;align-items:center;width:auto}
   header>.bar>.display-settings:not([open]){flex:none}
 }
+:root[data-shared-event] #main>section:not(#shared-event-view){display:none}
+.library-event-result>summary{padding-block:12px}
+#organizer-library #organizer-library-link{margin-block:4px 18px}
+#organizer-library #library-upload{margin-block:0 20px;padding:clamp(14px,3vw,24px);border:1px solid var(--line);border-radius:12px;background:var(--pale)}
+#organizer-library #library-upload-title{margin-block:0 8px}
+#organizer-library .library-upload-actions{display:flex;flex-wrap:wrap;gap:10px;margin-block-start:12px}
+#organizer-library #library-upload-status:empty{display:none}
+#organizer-library #archive-manager{padding:clamp(12px,2.5vw,20px)}
+#organizer-library #archive-manager:not([open])>summary{margin-block:0}
+#organizer-library #archive-manager[open]>summary{margin-block-end:14px}
 </style>
 <style>
 main{padding-top:24px;padding-bottom:36px}
@@ -488,6 +498,12 @@ header .nav{align-items:center}
 <label>文字大小<select id="text-size"><option value="normal">默认 100%</option><option value="large">较大 125%</option><option value="larger">很大 150%</option><option value="largest">最大 200%</option></select></label></div></details></div></header>
 <main id="main" tabindex="-1">
 <section class="hero"><div class="hero-copy"><h1 id="title">校园同行</h1><p id="subtitle">校园活动无障碍指南与规划工具</p></div><span class="milk-frog-scene" aria-hidden="true"></span></section>
+<section id="shared-event-view" class="card" aria-labelledby="shared-event-title" hidden>
+<button id="close-shared-event" type="button" class="return-action">返回系统</button>
+<h2 id="shared-event-title" tabindex="-1">活动档案</h2>
+<p id="shared-event-status" role="status"></p>
+<div id="shared-event-body"></div>
+</section>
 <section id="portals" aria-labelledby="portal-title">
 <h2 id="portal-title" tabindex="-1">从这里开始</h2>
 <div class="role-grid" id="role-choices">
@@ -667,7 +683,7 @@ header .nav{align-items:center}
 <label class="check-label"><input type="checkbox" id="impact-space"><span>占用走廊、广场等公共空间</span></label>
 </fieldset>
 <label class="field">减缓后是否仍有周边影响<select id="impact-level" aria-describedby="impact-help"><option value="pending">待评估</option><option value="none">预计无明显影响</option><option value="notice">仍有影响，需提前提醒</option></select></label>
-<h4>AI 建议的减缓措施</h4>
+<h4>减缓措施建议</h4>
 <p id="impact-mitigation-display" class="help" role="status"></p>
 <input id="impact-mitigation" type="hidden">
 <input id="impact-mitigation-origin" type="hidden">
@@ -734,8 +750,10 @@ header .nav{align-items:center}
 <h3 id="library-upload-title" tabindex="-1">收录我的活动</h3>
 <p class="help">收录时仅共享已发布的活动档案。参与者反馈仅在活动反馈中查看。</p>
 <label class="field">选择已发布活动<select id="library-event" required></select></label>
+<div class="library-upload-actions">
 <button type="submit">上传到云库</button>
 <button id="withdraw-selected-event" type="button">撤销发布</button>
+</div>
 <p id="library-upload-status" class="status" role="status"></p>
 </form>
 <details id="archive-manager" class="disclosure">
@@ -2217,15 +2235,17 @@ function renderLibrary(){
     const storage=availability?resourceLocationRecords(availability):[];
     const statuses=availability?(storage.length?storage:[availability]).map(entry=>t(entry.status)):[];
     if(![title,...details,item.host,eventHost,eventHost&&t(eventHost),...locations,...statuses,availability?.phone,...supportText].filter(Boolean).join(' ').toLocaleLowerCase().includes(query))continue;
-    const card=element('article','',results);
-    card.className='item';
-    element('h4',title,card);
-    const description=element('p',details.filter(Boolean).join(' · '),card);
-    description.className='detail';
+    const result=element(events?'details':'article','',results);
+    result.className=events?'item library-event-result':'item';
     if(events){
-      if(eventHost)element('p',t('主办方')+' · '+t(eventHost),card).className='detail';
-      appendEventPublicWording(card,item,support);
-      appendImpactNotice(card,item);
+      element('summary',title,result);
+    }else{
+      element('h4',title,result);
+      element('p',details.filter(Boolean).join(' · '),result).className='detail';
+    }
+    const card=events?element('div','',result):result;
+    if(events){
+      appendEventProfileDetails(card,item,support);
       appendPublicArchive(card,item.id);
       if(addingAttendedEvent){
         const mark=element('button','标记为已参加',card);
@@ -4132,6 +4152,20 @@ byId('budget-file').addEventListener('change',async event=>{
 });
 const alternatives=[[["原路线有台阶或门槛","核实另一处无台阶入口或可用坡道，并更新到达指引。","Steps or thresholds on the original route","Verify a step-free entrance or usable ramp and update the directions."],["电梯停用或原楼层无法到达","换到同一建筑的可达楼层，或换到附近可无台阶进入的场地。","Lift out of service or floor inaccessible","Move to an accessible floor or a nearby step-free venue."],["预留座位或到出口的通道受阻","调整桌椅和签到布置，把预留座位安排在可达且出口通道畅通的位置。","Access to reserved seating or exits is blocked","Rearrange furniture and check-in to keep an accessible path to seating and exits."]],[["现场只有一支麦克风","由工作人员传麦，来不及传麦时由主持人用麦克风复述问题和发言要点。","Only one microphone","Pass the microphone or have the host repeat questions and key points into it."],["线上平台没有字幕","改用有实时字幕的平台并从参会者端试音。若无法更换，安排工作人员同步发布关键内容和问答要点。","No captions on the online platform","Use a platform with live captions and test attendee audio. If switching is impractical, post key points and Q&A live."],["视频无字幕或音频无文字稿","优先换用有字幕或文字稿的版本。无法更换时，在播放前提供对应文字稿。","Missing captions or transcript","Use a captioned or transcribed version, or share the corresponding transcript before playback."]],[["现场指引辨识度低","在入口、岔路和签到处补贴高对比文字标识与清晰箭头。","Signs are hard to read","Add high-contrast text signs and clear arrows at entrances, junctions and check-in."],["关键画面难以看清","演示时口头说明图表结论、场景变化和屏幕文字，并向参与者提供可读的文字说明。","Key visuals are hard to see","Describe chart conclusions, scene changes and on-screen text aloud, and share readable notes."],["座位视线受遮挡或文件无法读屏","现场调整受遮挡的座位。扫描文件可补发为可读的 Word 或纯文本，并简述关键图表。","Obstructed views or unreadable files","Relocate obstructed seats. Offer accessible Word or plain-text copies of scans, with short descriptions of key charts."]],[["流程太复杂或报名步骤不清","把报名和任务分别拆成短步骤，提供一个示例，并写明如何确认完成。","Complex tasks or unclear registration","Break registration and tasks into short steps, give an example and say how to confirm completion."],["转场时间或地点容易弄错","在转场前口头提醒，并在屏幕、群聊或现场纸卡写明下一步和返回时间地点。","Transitions are hard to follow","Announce transitions and post the next step, return time and location on screen, in chat or on a card."],["参与者可能漏看变更","用邮件和群聊等两个渠道同步更新，写清新时间、地点、流程和求助人。","Participants may miss changes","Use two channels and include the updated time, venue, schedule and help contact."]],[["现场没有可用的群聊或表单","在签到处发纸条，由工作人员收集文字提问，并把回答要点写在白板或屏幕上。","Chat or a form is unavailable","Provide paper at check-in, collect written questions and post key answers on a board or screen."],["设备无法使用文字转语音","允许参与者交纸条或打字。经本人同意，主持人或工作人员可按原意代读。","Text-to-speech is unavailable","Accept handwritten or typed contributions and have staff read them aloud with consent."]],[["片段有强光或突发音效","能调整时关闭闪烁、降低音量或替换片段。仍有刺激时，在报名页和片段开始前清楚提示。","Flashing lights or sudden sounds","Disable flashing, lower sound or replace the clip. Disclose any remaining effects before registration and playback."],["现场拥挤或预计需要中途离场","分散签到和入场人流，保持出口畅通，提前说明从哪里离场、怎样返回。","Crowding or likely need to step out","Spread out arrivals, keep exits clear and explain how to leave and return."]],[["互动环节原定人人发言或表演","允许旁听、跳过或提交文字意见。如确有必须完成的任务，在报名时写清要求和参与方式。","Everyone was expected to speak or perform","Allow observing, skipping or writing. Disclose any required tasks and how to take part at registration."],["摄影或录像无法全程避开观众","改拍讲台或活动物料，合影单独组织并邀请自愿参加，提前说明拍摄范围。","Recording could capture attendees","Film the stage or materials, hold a separate opt-in group photo and disclose the recording area in advance."]]];
 Object.assign(en,{'基础支持的替代方案':'Alternatives for baseline support','已采用此方案':'Option selected','请先精简整改说明，再添加其他方案。':'Shorten the existing notes before adding another option.'});
+const alternativeSupportWording=[[["到场时可按指引从无台阶入口进入会场。","Follow the directions to use the step-free entrance."],["活动安排在可无台阶到达的场地。","The event takes place in a venue with step-free access."],["预留座位设在可达位置，座位到出口的通道保持畅通。","Reserved seats are accessible, with a clear route to the exit."]],[["讨论和问答时由工作人员传麦。来不及传麦时，主持人用麦克风复述问题和发言要点。","Staff will pass the microphone during discussion and Q&A. If it cannot be passed in time, the host will repeat the key points into it."],["线上活动提供实时字幕，工作人员会从参会者端测试音频。","Live captions are available online. Staff will test audio from the attendee side."],["视频提供字幕，纯音频配有文字稿。","Videos have captions and audio-only material comes with a transcript."],["线上活动期间，工作人员会同步发布关键内容和问答要点。","Staff will post key points and Q&A highlights during the online event."],["播放前会向参与者提供对应文字稿。","Participants will receive the corresponding transcript before playback."]],[["入口、岔路和签到处设有高对比文字标识和清晰箭头。","High-contrast signs and clear arrows mark entrances, junctions and check-in."],["演示时会口头说明图表结论、场景变化和屏幕文字，并提供可读的文字说明。","Presenters will describe key charts, scene changes and on-screen text and provide readable notes."],["现场提供视线无遮挡的座位，电子资料提供可读屏版本，并附关键图表说明。","Seats with clear sightlines are available. Digital documents have screen-reader-friendly text and descriptions of key charts."]],[["报名与活动任务都有分步指引，任务说明附示例和完成标准。","Registration and tasks have step-by-step instructions. Task instructions include an example and completion criteria."],["转场前会口头及以文字说明下一步，以及返回时间和地点。","Before transitions, we will announce the next step and the return time and location, aloud and in writing."],["如有变更，会通过两个渠道通知新安排和求助方式。","Changes and help contacts will be shared through two channels."]],[["现场可用纸条提问，工作人员会收集问题，并用文字同步回答要点。","Participants can submit written questions on paper. Staff will collect them and post key answers."],["参与者可以手写或打字表达意见。经本人同意，工作人员可代为朗读。","Participants can write or type contributions. Staff can read them aloud with the participant’s consent."]],[["播放前会提前提示仍可能出现的闪光或突发音效。","We will give advance notice of any remaining flashing lights or sudden sounds before playback."],["活动会分散签到和入场人流。现场将说明离场和返回方式，并保持出口畅通。","Arrivals will be staggered. We will explain how to leave and return, and keep exits clear."]],[["互动时可旁听、跳过或提交文字意见。必须参与的任务会在报名信息中说明。","Participants can observe, skip or contribute in writing. Any required tasks are described at registration."],["拍摄范围会提前说明。合影单独安排，参与者可自愿参加。","The recording area will be disclosed in advance. The separate group photo is optional."]]];
+alternatives[1][1].push(alternatives[1][1][1],alternatives[1][1][3]);
+alternatives[1][1][1]='使用有实时字幕的平台，并从参会者端试音。';
+alternatives[1][1][3]='Use a platform with live captions and test attendee audio.';
+alternatives[1][2].push(alternatives[1][2][1],alternatives[1][2][3]);
+alternatives[1][2][1]='播放带字幕的视频，纯音频配文字稿。';
+alternatives[1][2][3]='Play captioned videos and provide transcripts for audio-only material.';
+alternatives[1].push(
+  ['线上活动需要同步文字要点','安排工作人员在活动期间同步发布关键内容和问答要点。','Live written highlights are needed','Have staff post key points and Q&A highlights during the event.'],
+  ['播放材料需要单独提供文字稿','在播放前向参与者提供对应文字稿。','A separate transcript is needed','Give participants the corresponding transcript before playback.']
+);
+function alternativeMatchesLine(option,wording,line){
+  return [...wording,...option.slice(4),option[1],option[3]].includes(line);
+}
 function plannedCosts(except=-1){
   return dimensions.reduce((total,_,index)=>total+(index===except||byId('state-'+index)?.value==='已知限制'?0:(centsOf(byId('cost-'+index)?.value||'')||0)),existingBudgetCosts());
 }
@@ -4242,7 +4276,9 @@ function refreshResolution(){
     browse.type='button';
     browse.onclick=()=>openPublicLibrary('resources',false,browse);
     element('h4','基础支持的替代方案',panel);
-    for(const [condition,plan,conditionEn,planEn] of alternatives[index]){
+    for(const [optionIndex,option] of alternatives[index].entries()){
+      const [condition,plan,conditionEn,planEn]=option;
+      const wording=alternativeSupportWording[index][optionIndex];
       const row=element('div','',panel);
       row.className='item';
       const heading=element('p','',row);
@@ -4251,13 +4287,13 @@ function refreshResolution(){
       element('p',description,row);
       const field=byId('facts-'+index);
       const automatic=byId('facts-auto-'+index);
-      const selected=field.value!==automatic.value&&field.value.split('\n').some(line=>line===plan||line===planEn);
+      const selected=field.value!==automatic.value&&field.value.split('\n').some(line=>alternativeMatchesLine(option,wording,line));
       const pick=element('button',selected?'撤销采用':'采用此方案',row);
       pick.type='button';
       pick.setAttribute('aria-pressed',String(selected));
       pick.onclick=()=>{
         const existing=field.value===automatic.value?[]:field.value.trim().split('\n').filter(Boolean);
-        const lines=selected?existing.filter(line=>line!==plan&&line!==planEn):[...existing,description];
+        const lines=selected?existing.filter(line=>!alternativeMatchesLine(option,wording,line)):[...existing,wording[language==='en'?1:0]];
         const next=lines.join('\n');
         if(next.length>field.maxLength){
           field.focus();
@@ -4265,7 +4301,7 @@ function refreshResolution(){
           return;
         }
         field.value=next;
-        const hasSelection=alternatives[index].some(([,zh,,en])=>lines.includes(zh)||lines.includes(en));
+        const hasSelection=alternatives[index].some((item,i)=>lines.some(line=>alternativeMatchesLine(item,alternativeSupportWording[index][i],line)));
         byId('picked-alternative-'+index).value=hasSelection?'yes':'';
         refreshResolution();
         saveEventDraft();
@@ -4485,6 +4521,7 @@ async function runAIReview(){
   let session;
   let mitigation='';
   analysisPending=true;
+  renderImpactMitigation();
   renderReviewProgress();
   setText('analysis-status',doubaoEnabled?'豆包正在复核活动信息。':'正在使用设备端 AI 检查策划信息。');
   try{
@@ -4581,6 +4618,7 @@ async function runAIReview(){
     session?.destroy();
     if(revision===analysisRevision){
       analysisPending=false;
+      renderImpactMitigation();
       renderReviewProgress();
     }
   }
@@ -5098,13 +5136,16 @@ function display(event){
   const title=element('h3',event.name,article);
   title.id='profile-title';
   title.tabIndex=-1;
-  for(const [label,value] of [['编号',event.id],['时间',displaySchedule(event)],['地点',event.place],['形式',event.format],['主办方',event.host],['路线',event.route],['参与方式',event.agenda]]){
-    element('p',t(label)+' · '+((['形式','主办方'].includes(label))?(value?t(label==='主办方'?(identifyHost(value)||value):value):t('待核验')):value||t('待核验')),article).className='detail';
-  }
-  if(event.formatDetail)element('p',t('具体活动形式')+' · '+event.formatDetail,article).className='detail';
-  appendEventPublicWording(article,event);
-  appendImpactNotice(article,event);
+  appendEventProfileDetails(article,event);
   appendPublicArchive(article,event.id);
+}
+function appendEventProfileDetails(parent,event,selectedSupport){
+  for(const [label,value] of [['编号',event.id],['时间',displaySchedule(event)],['地点',event.place],['形式',event.format],['主办方',event.host],['路线',event.route],['参与方式',event.agenda]]){
+    element('p',t(label)+' · '+((['形式','主办方'].includes(label))?(value?t(label==='主办方'?(identifyHost(value)||value):value):t('待核验')):value||t('待核验')),parent).className='detail';
+  }
+  if(event.formatDetail)element('p',t('具体活动形式')+' · '+event.formatDetail,parent).className='detail';
+  appendEventPublicWording(parent,event,selectedSupport);
+  appendImpactNotice(parent,event);
 }
 const emergencyDirectory={
   medical:{
@@ -5357,8 +5398,11 @@ byId('back-details').onclick=()=>{
 
 const impactLevel=byId('impact-level');
 Object.assign(en,{
-  'AI 建议的减缓措施':'AI mitigation suggestions',
-  '暂无减缓建议。生成检查建议后可在这里查看。':'No mitigation suggestions yet. Generate a review to see them here.',
+  '减缓措施建议':'Mitigation suggestions',
+  '正在评估周边影响…':'Assessing nearby impacts…',
+  '根据当前活动资料，暂无具体减缓建议。':'The current event information does not point to a specific mitigation.',
+  '安排工作人员在候场或签到区域引导排队，保持出入口和公共通道畅通。散场时引导观众分流离场。':'Have staff direct queues at check-in or waiting areas and keep entrances and public routes clear. Guide departing attendees along separate routes.',
+  '调整布置，留出连续通道，在受影响位置标明可用的绕行路线。':'Adjust the setup to keep a continuous passage and signpost available detours at affected points.',
   '可选择彩排或设备测试等实际影响时段。四项均留空时使用活动时段。':'Select the actual impact period, such as rehearsal or equipment testing. Leave all fields blank to use the event hours.',
   '请选完整的起止时间，且结束时间须晚于开始时间。':'Choose a complete start and end time. The end must be later than the start.',
   '同时加入校园提醒（仅当前浏览器）':'Also add to campus notices (this browser only)',
@@ -5366,9 +5410,23 @@ Object.assign(en,{
   '减缓建议':'Mitigation suggestions',
   '撤销采用':'Undo selection'
 });
-function renderImpactMitigation(){
+function impactMitigationSuggestion(){
   const suggestion=byId('impact-mitigation').value.trim();
-  byId('impact-mitigation-display').textContent=suggestion||t('暂无减缓建议。生成检查建议后可在这里查看。');
+  if(suggestion)return suggestion;
+  if(!reviewed)return '';
+  const event=data();
+  const plan=[event.route,event.agenda,currentPlanText].filter(Boolean).join(' ');
+  if(/候场|排队|队列|分批入场|waiting area|queu(e|es|ing)/i.test(plan)){
+    return t('安排工作人员在候场或签到区域引导排队，保持出入口和公共通道畅通。散场时引导观众分流离场。');
+  }
+  if(byId('impact-road').checked||byId('impact-space').checked){
+    return t('调整布置，留出连续通道，在受影响位置标明可用的绕行路线。');
+  }
+  return '';
+}
+function renderImpactMitigation(){
+  const suggestion=impactMitigationSuggestion();
+  byId('impact-mitigation-display').textContent=suggestion||t(analysisPending?'正在评估周边影响…':'根据当前活动资料，暂无具体减缓建议。');
 }
 function readImpactClock(){
   const values=clockFields.map(name=>byId('impact-'+name).value);
@@ -5409,7 +5467,7 @@ for(const input of [impactRoad,impactSpace]){
 function readImpact(){
   const value=id=>byId(id).value.trim();
   const needsNotice=impactLevel.value==='notice';
-  return {level:impactLevel.value,mitigation:value('impact-mitigation'),
+  return {level:impactLevel.value,mitigation:impactMitigationSuggestion(),
     area:needsNotice?value('impact-area'):'',window:needsNotice?readImpactClock().window:'',
     notice:needsNotice?value('impact-notice'):'',road:impactRoad.checked,space:impactSpace.checked,
     alternative:needsNotice&&(impactRoad.checked||impactSpace.checked)?value('impact-alternative'):''};
@@ -5600,8 +5658,28 @@ byId('withdraw-selected-event').onclick=()=>withdrawLocalEvent(byId('library-eve
 function validEventId(id){
   return typeof id==='string'&&/^(?:CAC-[A-F0-9]{10}|[2-9A-HJ-NP-Z]{8})$/.test(id);
 }
+Object.assign(en,{'返回系统':'Back to the app'});
+function showSharedEvent(event,status){
+  document.documentElement.dataset.sharedEvent='';
+  byId('shared-event-view').hidden=false;
+  const title=byId('shared-event-title');
+  title.textContent=event?.name||t('活动档案');
+  const body=byId('shared-event-body');
+  body.replaceChildren();
+  setText('shared-event-status',status);
+  if(event)appendEventProfileDetails(body,event);
+  title.focus();
+}
 function openLink(){
-  if(role!=='participant'||participantView==='replies'||!location.hash.startsWith('#event=')) return;
+  if(!location.hash.startsWith('#event=')){
+    if(document.documentElement.hasAttribute('data-shared-event')){
+      delete document.documentElement.dataset.sharedEvent;
+      byId('shared-event-view').hidden=true;
+      renderRole(true);
+    }
+    return;
+  }
+  const standalone=role!=='participant'||participantView==='replies'||libraryOpen;
   try{
     const event=JSON.parse(decodeURIComponent(location.hash.slice(7)));
     const validCheck=check=>check&&['待核验','已确认措施','已知限制'].includes(check.status)&&typeof check.detail==='string'&&check.detail.length<=600&&
@@ -5617,18 +5695,25 @@ function openLink(){
       (event.impact!==undefined&&!validImpact(event.impact))||
       !Array.isArray(event.checks)||event.checks.length!==dimensions.length||!event.checks.every(validCheck)) throw Error();
     if(eventWithdrawn(event.id)){
+      if(standalone){showSharedEvent(null,'此活动档案已在本浏览器撤销。');return;}
       display(null);
       setText('lookup-status','此活动档案已在本浏览器撤销。');
       return;
     }
+    if(standalone){showSharedEvent(event,'');return;}
     setText('lookup-status','活动档案快照');
     display(event);
     byId('profile-title').focus();
   }catch{
+    if(standalone){showSharedEvent(null,'分享链接无效或不完整。');return;}
     setText('lookup-status','分享链接无效或不完整。');
     display(null);
   }
 }
+byId('close-shared-event').addEventListener('click',()=>{
+  history.replaceState(null,'',location.pathname+location.search);
+  openLink();
+});
 window.addEventListener('hashchange',openLink);
 const eventDraftKey='cac-organizer-draft-v1';
 const savedEventDraftsKey='cac-saved-event-drafts-v1';
