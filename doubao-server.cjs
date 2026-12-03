@@ -26,7 +26,7 @@ function publicLibraryRecord(input) {
   record.checks = [];
   for (const check of input.checks) {
     if (!['待核验', '已确认措施', '已知限制'].includes(check?.status) ||
-        typeof check.detail !== 'string' || check.detail.length > 200 ||
+        typeof check.detail !== 'string' || check.detail.length > 600 ||
         (check.access !== undefined && (typeof check.access !== 'string' || check.access.length > 200))) return null;
     record.checks.push({ status: check.status, detail: check.detail, access: check.access });
   }
@@ -256,7 +256,7 @@ function createServer({ apiKey, model, publicOrigin, dailyLimit = 30, requestArk
                 '体育活动: safe access to the activity and spectator areas, adaptable participation and clear instructions or signals. 比赛与展示: accessible rules and registration, access to competition, presentation or viewing areas, and clear participation requirements.',
                 '其他: infer priorities from the custom description and actual participation tasks. If the information is thin, ask only the question that most changes the priority.',
                 'Use this as an initial ranking, then refine it using the specific activities described in the plan. A mixed-format event can have different priorities per segment. For a custom format infer the main participation tasks from its description. A concrete barrier to entry, participation or safety still takes precedence. The format alone is not evidence that support is offered or missing, and the priority emphasis does not exempt other relevant checks.',
-                "0.1 优先选择靠近校巴或公交站、可无台阶进入且方便到达的低楼层场地，跨层优先选有电梯的场地。核对从下车点到会场或座位的无障碍通行路线（检查台阶、坡道、门槛等）。\n0.2 写明站点、入口、楼层、房间、电梯和关键转向。\n0.3 活动较长时，标明可用的无障碍洗手间。\n0.4 安排预留座位时保持到出口的通道畅通。",
+                "0.1 优先选择靠近校巴或公交站、可无台阶进入且方便到达的低楼层场地，跨层优先选有电梯的场地。核对从下车点到会场或座位的无障碍通行路线（检查台阶、坡道、门槛等）。\n0.2 写明站点、入口、楼层、房间、电梯和关键转向。\n0.3 活动较长时，标明可用的无障碍洗手间。\n0.4 为参与者安排预留座位时保持到出口的通道畅通。",
                 "1.1 线下检测麦克风、音箱等音频设备清晰度。活动讨论和问答环节，由主持人或工作人员及时传麦。来不及传麦时，由主持人用麦克风复述发言要点或问题。\n1.2 线上活动打开实时字幕或文字转写，从参会者端确认文字可见、麦克风传音清晰。混合活动还要确认线上参会者能听清现场发言和问答。\n1.3 PPT 等演示中写出核心观点、活动指令和讨论题。播放视频前核对字幕，播放纯音频前核对是否配有文字稿。\n1.4 有讨论或问答时，参与者可用纸条、聊天区或表单提问、发表意见。主持人或工作人员把文字意见带入讨论，并尽量用文字同步回答要点。\n1.5 换场地、改流程或通知集合时，通过投影、群聊或会议聊天区同步发出文字通知。\n1.6 确认是否有现场实时字幕或活动流程简介，并提前告知突发音效。",
                 "2.1 入口、岔路和签到处有清晰明确的标识指引，文字和背景有足够对比，箭头指向明确。\n2.2 演示环节如有图表展示、画面呈现或视频播放，应作详细的口头描述与说明，简述关键结论、场景变化或屏幕文字。\n2.3 检查座位视线，确认从观众席能看清主讲人、演示区和屏幕，避开设备、立柱等遮挡。\n2.4 提前发放的电子材料，须确保正文可被读屏工具读取，材料中的图表需配简短的文字说明。",
                 "3.1 用简明语言写清议程和参与规则。有报名时，分步说明在哪里报名、要填什么、怎样确认报名成功。\n3.2 有分组、操作或提交任务时，说明先做什么、怎样算完成、做完后做什么，并给一个简短示例。\n3.3 多环节活动在转场前用口头和文字提示下一步。活动时间较长时留出休息时间，写清几点回来、回哪里。\n3.4 时间、地点或流程有变更时，通过至少两个渠道通知，例如邮件和群聊，写清更新后的安排。\n3.5 告知参与者遇到问题可以找谁、在哪里找到对方。",
