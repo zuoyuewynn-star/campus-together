@@ -132,8 +132,6 @@ label.check-label input[type=checkbox]{inline-size:1em;block-size:1em;min-inline
 .review-wording{display:grid;gap:16px;margin-block:16px}
 #publish-support h3{margin-block:0 6px}
 #publish-wording-help{margin-block:0 10px}
-#publish-wording-list{margin-block:0 10px}
-#publish-wording-list:not(:has(label:not([hidden]))){display:none}
 #event-support-access{display:block;margin:0;font-weight:400}
 #review-priorities-list{margin-block:12px 0;padding-inline-start:1.5em}
 #review-priorities-list li{padding-block:10px}
@@ -683,10 +681,11 @@ header .nav{align-items:center}
 <div id="publish-support" class="item">
 <h3>公开说明</h3>
 <p id="publish-wording-help" class="help">已确认的支持和限制会自动汇总。发布前可编辑，并按需补充预约和到场方式。</p>
-<div id="publish-wording-list" class="review-wording"></div>
-<label class="sr-only" for="event-support-access">如何获得支持（选填，公开）</label>
+<div id="publish-wording-list" hidden></div>
+<label class="sr-only" for="event-support-access">公开说明</label>
 <input type="hidden" id="event-support-edited">
-<textarea id="event-support-access" rows="7" maxlength="1600" aria-describedby="publish-wording-help"></textarea>
+<input type="hidden" id="event-support-merged">
+<textarea id="event-support-access" rows="10" maxlength="1600" aria-describedby="publish-wording-help"></textarea>
 </div>
 <button type="button" class="primary" id="publish">发布活动档案</button>
 </div>
@@ -4456,12 +4455,6 @@ async function runAIReview(){
     }
     analysisResult=result;
     if(doubaoEnabled){
-      result.forEach((finding,index)=>{
-        const field=byId('facts-'+index);
-        if(!field.value.trim()&&!field.dataset.edited){
-          field.value=[finding.support,finding.limitation].filter(Boolean).join('；').slice(0,180);
-        }
-      });
       const field=byId('impact-mitigation');
       if(typeof mitigation==='string'&&mitigation.trim()&&!field.value.trim()&&!field.dataset.edited){
         field.value=mitigation.trim().slice(0,350);
@@ -4541,16 +4534,33 @@ byId('checklist').addEventListener('input',()=>{
   updatePublicWording();
   updateSupportTemplate();
 });
+function updateReviewFacts(index,state,input){
+  const automatic=byId('facts-auto-'+index);
+  if(input.dataset.edited||byId('picked-alternative-'+index).value==='yes'||input.value!==automatic.value)return;
+  const finding=analysisResult?.[index];
+  const label=t(dimensions[index][0]);
+  let next='';
+  if(state==='已确认措施'){
+    next=finding?.support||(language==='en'?'Review which measures are available for '+label+'.':'请核对「'+label+'」可实际提供的支持。');
+  }else if(state==='已知限制'){
+    next=finding?.limitation||(language==='en'?'Review which arrangements remain unavailable for '+label+'.':'请核对「'+label+'」目前仍无法提供的安排。');
+  }else if(state==='待核验'){
+    next=[finding?.support,finding?.limitation].filter(Boolean).join(language==='en'?'; ':'；');
+  }
+  input.value=automatic.value=next.slice(0,180);
+}
 function updatePublicWording(){
   dimensions.forEach((_,index)=>{
     const input=byId('measure-'+index);
     if(!input)return;
     const state=byId('state-'+index).value;
+    updateReviewFacts(index,state,byId('facts-'+index));
     const confirmed=state==='已确认措施';
     const visible=confirmed||state==='已知限制';
     input.parentElement.hidden=!visible;
     if(!visible||byId('measure-edited-'+index).value==='yes')return;
     const facts=byId('facts-'+index).value.trim();
+    if(/^(请核对「|Review which )/.test(facts)){input.value='';return;}
     const prefix=language==='en'
       ? (confirmed?'This event provides: ':'Current limitation: ')
       : (confirmed?'本场活动提供：':'目前的限制：');
@@ -4558,19 +4568,49 @@ function updatePublicWording(){
   });
 }
 function updateSupportTemplate(){
-  if(!reviewed||byId('event-support-edited').value==='yes')return;
+  if(!reviewed)return;
   const field=byId('event-support-access');
-    const direct=dimensions.flatMap((_,index)=>{
-      if(byId('state-'+index)?.value!=='已确认措施')return [];
-      const detail=byId('measure-'+index).value.trim();
-      const facts=byId('facts-'+index).value.trim();
-      const evidence=[detail,facts].join(' ');
-      const needsBooking=/需(?:要)?(?:提前|预约|申请|登记)|must book|booking required/i.test(evidence.replace(/无需(?:提前)?(?:预约|申请|登记)|no booking required/gi,''));
-      const isDirect=/直接(?:使用|观看|获取|参加|入座)|无需(?:提前)?(?:预约|申请|登记)|到场即可|no booking required|without (?:a )?(?:booking|reservation)/i.test(evidence);
-      return detail&&isDirect&&!needsBooking?[detail]:[];
-    });
-    const template=t(supportTemplate);
-    field.value=direct.length?template.replace(t('【哪项支持，在哪个环节或地点可用】'),()=>direct.join(language==='en'?' / ':'；')):template;
+  const edited=byId('event-support-edited').value==='yes';
+  const merged=byId('event-support-merged');
+  if(edited&&merged.value)return;
+  const sections=dimensions.flatMap(([name],index)=>{
+    const state=byId('state-'+index)?.value;
+    if(state!=='已确认措施'&&state!=='已知限制')return [];
+    const detail=byId('measure-'+index).value.trim();
+    return detail?['• '+t(name)+'\n'+detail]:[];
+  });
+  const direct=dimensions.flatMap((_,index)=>{
+    if(byId('state-'+index)?.value!=='已确认措施')return [];
+    const detail=byId('measure-'+index).value.trim();
+    const evidence=detail+' '+byId('facts-'+index).value.trim();
+    const needsBooking=/需(?:要)?(?:提前|预约|申请|登记)|must book|booking required/i.test(evidence.replace(/无需(?:提前)?(?:预约|申请|登记)|no booking required/gi,''));
+    const isDirect=/直接(?:使用|观看|获取|参加|入座)|无需(?:提前)?(?:预约|申请|登记)|到场即可|no booking required|without (?:a )?(?:booking|reservation)/i.test(evidence);
+    return detail&&isDirect&&!needsBooking?[detail]:[];
+  });
+  const template=t(supportTemplate);
+  const access=edited?field.value.trim():direct.length
+    ?template.replace(t('【哪项支持，在哪个环节或地点可用】'),()=>direct.join(language==='en'?' / ':'；'))
+    :template;
+  if(access)sections.push('• '+t('如何获得支持')+'\n'+access);
+  field.value=sections.join('\n\n');
+  merged.value='yes';
+}
+function readPublicWording(){
+  const headings=new Map();
+  dimensions.forEach(([name],index)=>{
+    for(const label of [name,en[name]])if(label)headings.set('• '+label,index);
+  });
+  for(const label of ['如何获得支持',en['如何获得支持']])if(label)headings.set('• '+label,-1);
+  const templateLines=new Set([supportTemplate,en[supportTemplate]].flatMap(text=>text.split('\n')));
+  const details=dimensions.map(()=>[]);
+  const access=[];
+  let current=access;
+  for(const line of byId('event-support-access').value.split('\n')){
+    const heading=headings.get(line.trim());
+    if(heading!==undefined){current=heading<0?access:details[heading];continue;}
+    if(!templateLines.has(line.trim()))current.push(line);
+  }
+  return {details:details.map(lines=>lines.join('\n').trim()),access:access.join('\n').trim()};
 }
 const campusVenueLabels=[{"key":"教学楼A栋","label":"教学楼A栋（TA）","english":"Teaching Building A (TA)"},{"key":"教学楼B栋","label":"教学楼B栋（TB）","english":"Teaching Building B (TB)"},{"key":"教学楼C栋","label":"教学楼C栋（TC）","english":"Teaching Building C (TC)"},{"key":"教学楼D栋","label":"教学楼D栋（TD / 张灵斌楼）","english":"Zhang Ling Bin Building (TD)"},{"key":"综合教学楼A栋","label":"综合教学楼A栋（TxA）","english":"Teaching Complex A (TxA)"},{"key":"综合教学楼B栋","label":"综合教学楼B栋（TxB）","english":"Teaching Complex B (TxB)"},{"key":"综合教学楼C栋","label":"综合教学楼C栋（TxC）","english":"Teaching Complex C (TxC)"},{"key":"综合教学楼D栋","label":"综合教学楼D栋（TxD）","english":"Teaching Complex D (TxD)"},{"key":"涂辉龙楼","label":"涂辉龙楼","english":"H.L. Tu Building"},{"key":"李贤义楼","label":"李贤义楼（原实验楼A）","english":"LEE Yin Yee Building (formerly Research Building A)"},{"key":"学生活动中心","label":"学生活动中心（学生中心 / 学活）","english":"Student Centre"},{"key":"大学图书馆","label":"大学图书馆（新图）","english":"University Library (New Library)"},{"key":"黄宜弘梁凤仪伉俪图书馆","label":"黄宜弘梁凤仪伉俪图书馆（旧图）","english":"Philip Wong Yu-hong & Anita Leung Fung-yee Library (Old Library)"},{"key":"行政楼东翼","label":"行政楼东翼","english":"Administration Building (East Wing)"},{"key":"行政楼西翼","label":"行政楼西翼","english":"Administration Building (West Wing)"},{"key":"逸夫国际会议中心","label":"逸夫国际会议中心","english":"Run Run Shaw International Conference Centre"},{"key":"礼文堂（会议楼Ⅰ）","label":"礼文堂（会议楼Ⅰ）","english":"Liwen Hall (Conference Complex I)"},{"key":"会议楼Ⅱ","label":"会议楼Ⅱ","english":"Conference Complex II"},{"key":"知新楼","label":"知新楼","english":"Zhi Xin Building"},{"key":"道远楼","label":"道远楼","english":"Dao Yuan Building"},{"key":"诚道楼","label":"诚道楼","english":"Cheng Dao Building"},{"key":"乐天楼","label":"乐天楼","english":"Le Tian Building"},{"key":"志仁楼","label":"志仁楼","english":"Zhi Ren Building"},{"key":"科研楼","label":"科研楼","english":"Research Complex"},{"key":"__custom_venue__","label":"其他","english":"Other"}];
 for(const {label,english} of campusVenueLabels)en[label]=english;
@@ -4606,6 +4646,12 @@ function campusShuttleArrival(place){
   if(/礼文堂|逸夫国际会议中心|会议楼I{1,2}(?!I)/i.test(venue))return [conference];
   return [];
 }
+window.addEventListener('message',event=>{
+  const height=event.data?.campusPanoramaHeight;
+  if(!Number.isInteger(height)||height<1||height>2000)return;
+  const frame=document.querySelector('iframe.review-route-panorama');
+  if(frame&&event.source===frame.contentWindow)frame.style.height=(height+2)+'px';
+});
 function showCampusArrival(panel,place,building){
   panel.replaceChildren();
   const destination=place.trim();
@@ -4628,12 +4674,9 @@ function showCampusArrival(panel,place,building){
     }
     if(hasLine3)element('p','3 号线以当天站牌为准。',panel);
     if(shuttle.some(([,stop])=>stop===campusShuttleStops.studentCenter[1]))element('p','请核对 2 号线停靠学生中心站的行驶方向。',panel);
-    element('p','虚线为步行段示意。请核对下车点到入口的无台阶路线。',panel);
   }else{
     element('p','本站点对应关系待核对。请在校方地图定位活动楼栋，再对照校巴时刻表选择下车站。',panel);
   }
-  element('p',t('活动地点')+' · '+destinationLabel,panel);
-  element('p','如需跨楼层，请核对无台阶入口、电梯停靠楼层，以及电梯到房间的通道。',panel);
   const panoramaDetails=element('details','',panel);
   panoramaDetails.className='disclosure panorama-disclosure';
   element('summary','查看校园全景',panoramaDetails);
@@ -4713,10 +4756,8 @@ Object.assign(en,{
   '会议楼站':'Conference Complex',
   '学生中心 / 逸夫书院站（仅返程）':'Student Center / Shaw College stop (return direction only)',
   '3 号线以当天站牌为准。':'Check the stop notice for line 3 service.',
-  '虚线为步行段示意。请核对下车点到入口的无台阶路线。':'The dashed line is schematic. Check the step-free path from the stop to the entrance.',
   '本站点对应关系待核对。请在校方地图定位活动楼栋，再对照校巴时刻表选择下车站。':'Locate the venue on the university map and consult the shuttle timetable to identify a suitable stop.',
   '活动地点':'Event venue',
-  '如需跨楼层，请核对无台阶入口、电梯停靠楼层，以及电梯到房间的通道。':'For a different floor, verify the step-free entrance, lift service to the floor and the passage from the lift to the room.',
   '全景可用于查看室外地标。步行转向和楼内路线需另行核对。':'Use the panorama to identify outdoor landmarks. Verify walking turns and indoor directions separately.',
   '校巴到达指引':'Campus shuttle directions',
   '选择活动楼栋':'Choose an event building',
@@ -4797,8 +4838,12 @@ function buildChecklist(event){
       const facts=element('textarea','',factsLabel);
       facts.id='facts-'+index;
       facts.maxLength=180;
+      const automaticFacts=element('input','',wording);
+      automaticFacts.type='hidden';
+      automaticFacts.id='facts-auto-'+index;
       facts.addEventListener('input',()=>{
         facts.dataset.edited='yes';
+        automaticFacts.value='';
         if(picked.value==='yes'&&!facts.value.trim()){
           picked.value='';
           renderReviewProgress();
@@ -5270,16 +5315,15 @@ byId('publish').onclick=()=>{
     input.focus();
     return;
   }
+  const wording=readPublicWording();
   const checks=dimensions.map((_,index)=>{
     const status=byId('state-'+index).value;
     if(status==='寻找解决方案')return {status:'待核验',detail:''};
-    return {status,detail:byId('measure-'+index).value.trim()};
+    return {status,detail:status==='待核验'?'':wording.details[index]};
   });
-  const missing=checks.findIndex(check=>check.status!=='待核验'&&!check.detail);
-  if(missing!==-1){
-    setText('publish-status','请为已确认措施或已知限制填写具体说明。');
-    const input=byId('measure-'+missing);
-    input.focus();
+  if(checks.some(check=>check.detail.length>200)||wording.access.length>1600){
+    setText('publish-status','请缩短公开说明，每类要点最多 200 字。');
+    byId('event-support-access').focus();
     return;
   }
   const impact=readImpact();
@@ -5291,9 +5335,7 @@ byId('publish').onclick=()=>{
     event.id=Array.from(bytes,byte=>alphabet[byte%alphabet.length]).join('');
   }while(ownEventIds.includes(event.id)||libraryEvents.some(item=>item.id===event.id));
   event.checks=checks;
-  const templateLines=new Set([supportTemplate,en[supportTemplate]].flatMap(template=>template.split('\n')));
-  const supportAccess=byId('event-support-access').value.split('\n').filter(line=>!templateLines.has(line.trim())).join('\n').trim();
-  if(supportAccess)event.supportAccess=supportAccess;
+  if(wording.access)event.supportAccess=wording.access;
   records.set(event.id,event);
   remember('cac-private-budget:'+event.id,JSON.stringify({total:centsOf(byId('event-budget').value),planned:plannedCosts()}));
   ownEventIds.unshift(event.id);
@@ -5451,6 +5493,7 @@ function applyEventDraft(draft){
     const value=draft.values['support-access-'+index];
     return draft.values['state-'+index]==='已确认措施'&&value?.trim()?[t(name)+'：'+value.trim()]:[];
   }).join('\n');
+  byId('event-support-merged').value=draft.values['event-support-merged']||'';
   byId('event-support-edited').value=draft.values['event-support-edited']??(byId('event-support-access').value?'yes':'');
   restoreDraftControls(byId('impact-check'),draft.values);
   byId('impact-mitigation-origin').value=draft.values['impact-mitigation-origin']||'';
