@@ -758,7 +758,7 @@ header .nav{align-items:center}
 </section>
 <section id="organizer-library" class="card workspace-panel" hidden aria-labelledby="library-title">
 <h2 id="library-title" tabindex="-1">活动收录与回顾</h2>
-<p class="help">校园共享库演示。活动与资源使用虚构数据，新增收录只保存在当前浏览器。</p>
+<p id="organizer-library-storage" class="help">当前是本地演示，活动收录保存在这个浏览器。</p>
 <button id="organizer-library-link" type="button" class="library-shortcut">打开开放云库</button>
 
 <form id="library-upload" aria-labelledby="library-upload-title">
@@ -767,6 +767,7 @@ header .nav{align-items:center}
 <label class="field">选择已发布活动<select id="library-event" required></select></label>
 <div class="library-upload-actions">
 <button type="submit">上传到云库</button>
+<button id="remove-library-event" type="button">从云库移除</button>
 <button id="withdraw-selected-event" type="button">撤销发布</button>
 </div>
 <p id="library-upload-status" class="status" role="status"></p>
@@ -948,6 +949,15 @@ header .nav{align-items:center}
 <button id="admin-tickets-tab" type="button" aria-controls="admin-ticket-panel"><span>报障工单</span><span id="admin-ticket-count" class="unread-badge" hidden></span></button>
 <span id="admin-ticket-count-label" class="sr-only" role="status"></span>
 </nav>
+<details id="admin-library-moderation" class="disclosure" hidden>
+<summary>移除云库活动</summary>
+<form id="admin-library-remove">
+<label class="field">活动档案编号<input id="admin-library-event-id" required maxlength="14" autocapitalize="characters"></label>
+<label class="field">云库管理密钥<input id="admin-library-key" type="password" required minlength="64" maxlength="64" autocomplete="off"></label>
+<button type="submit">从云库移除</button>
+<p id="admin-library-remove-status" class="status" role="status"></p>
+</form>
+</details>
 <div id="admin-back-actions" class="actions" hidden><button id="admin-back" class="return-action" type="button">返回管理员入口</button></div>
 <section id="admin-resource-panel" aria-labelledby="admin-resource-title" hidden>
 <h3 id="admin-resource-title" tabindex="-1">资源管理</h3>
@@ -1568,6 +1578,7 @@ function readDemo(key,fallback){
   try{return JSON.parse(preference(key))??fallback;}catch{return fallback;}
 }
 const sharedLibraryMode=document.querySelector('meta[name="campus-shared-library"]')?.content||'local';
+const libraryModerationEnabled=document.querySelector('meta[name="campus-library-moderation"]')?.content==='enabled';
 const inventory=sharedLibraryMode==='local'?readDemo('cac-resource-status',{}):{};
 let resourceChanges=sharedLibraryMode==='local'?readDemo('cac-resource-catalog',{added:[],removed:[]}):{added:[],removed:[]};
 let resourceCatalog;
@@ -1665,6 +1676,7 @@ async function saveSharedResource(action,id,value,status){
 }
 const libraryEvents=sharedLibraryMode==='local'?readDemo('cac-library-events',[]):[];
 let libraryRefresh;
+let libraryEventWritePending=false;
 function refreshSharedLibrary(){
   if(sharedLibraryMode!=='enabled')return Promise.resolve();
   if(!libraryRefresh){
@@ -1713,6 +1725,14 @@ function updateFeedbackBadge(items=accessibleFeedback()){
 }
 
 const workspaceHeadings={check:'details-title',feedback:'feedback-title',library:'library-title'};
+function syncLibraryUploadActions(){
+  const id=byId('library-event').value;
+  const collected=libraryEvents.some(event=>event.id===id);
+  const busy=libraryEventWritePending;
+  byId('library-upload').querySelector('[type=submit]').disabled=busy||!id||collected;
+  byId('remove-library-event').disabled=busy||!id||(!collected&&!preference('cac-library-withdrawal:'+id));
+  byId('withdraw-selected-event').disabled=busy||!id;
+}
 function renderOrganizerWorkspace(moveFocus){
   for(const button of document.querySelectorAll('[data-workspace]')){
     const name=button.dataset.workspace;
@@ -1726,8 +1746,13 @@ function renderOrganizerWorkspace(moveFocus){
   }
   if(organizerWorkspace==='library'){
     updateEventPicker(byId('library-event'),false);
-    byId('library-upload').querySelector('button').disabled=!byId('library-event').options.length;
-    byId('withdraw-selected-event').disabled=!byId('library-event').options.length;
+    syncLibraryUploadActions();
+    const notes={
+      enabled:'活动收录后，可在收录时使用的浏览器中移除。',
+      local:'当前是本地演示，活动收录保存在这个浏览器。',
+      unconfigured:'线上服务尚未配置共享云库。'
+    };
+    setText('organizer-library-storage',notes[sharedLibraryMode]);
     if(!byId('library-event').options.length)setText('library-upload-status','先在无障碍检查中发布活动。');
     else byId('library-upload-status').textContent='';
     renderArchiveEditor();
@@ -1740,8 +1765,19 @@ for(const button of document.querySelectorAll('[data-workspace]')){
     organizerWorkspace=button.dataset.workspace;
     if(organizerWorkspace==='feedback')openFeedbackId=null;
     renderOrganizerWorkspace(true);
+    if(organizerWorkspace==='library'&&sharedLibraryMode==='enabled'){
+      void refreshSharedLibrary().then(()=>{
+        if(role==='organizer'&&organizerWorkspace==='library'){
+          syncLibraryUploadActions();
+          renderArchiveEditor();
+        }
+      }).catch(()=>{
+        if(role==='organizer'&&organizerWorkspace==='library')setText('library-upload-status','云库暂无法连接，请稍后重试。');
+      });
+    }
   };
 }
+byId('library-event').addEventListener('change',syncLibraryUploadActions);
 function updateEventPicker(picker,onlyInLibrary){
   const previous=picker.value;
   const events=onlyInLibrary
@@ -2460,7 +2496,7 @@ for(const id of ['library-resource-category','admin-resource-category','new-reso
 en['此类别暂无资源。']='There are no resources in this category.';
 byId('library-upload').onsubmit=async event=>{
   event.preventDefault();
-  if(role!=='organizer')return;
+  if(role!=='organizer'||libraryEventWritePending)return;
   const id=byId('library-event').value;
   if(!ownEventIds.includes(id))return;
   const record=load(id);
@@ -2474,30 +2510,152 @@ byId('library-upload').onsubmit=async event=>{
     return;
   }
   if(sharedLibraryMode==='enabled'){
-    const button=event.currentTarget.querySelector('[type=submit],button');
-    button.disabled=true;
+    const storageKey='cac-library-withdrawal:'+id;
+    let withdrawalKey=preference(storageKey);
+    if(!withdrawalKey){
+      try{
+        withdrawalKey=Array.from(crypto.getRandomValues(new Uint8Array(32)),byte=>byte.toString(16).padStart(2,'0')).join('');
+        localStorage.setItem(storageKey,withdrawalKey);
+      }catch{
+        setText('library-upload-status','此浏览器无法保存活动管理凭据，暂不能收录。');
+        return;
+      }
+    }
+    libraryEventWritePending=true;
+    syncLibraryUploadActions();
+    let alreadyCollected=false;
     setText('library-upload-status','正在上传活动档案。');
     try{
       const response=await fetch('/api/library/events',{
         method:'POST',headers:{'Content-Type':'application/json'},
-        body:JSON.stringify(record),signal:AbortSignal.timeout(12000)
+        body:JSON.stringify({...record,withdrawalKey}),signal:AbortSignal.timeout(12000)
       });
       if(!response.ok&&response.status!==409)throw Error('Upload failed');
+      alreadyCollected=response.status===409;
       // A search may have started before the write committed.
       if(libraryRefresh)await libraryRefresh.catch(()=>{});
       await refreshSharedLibrary();
     }catch{
       setText('library-upload-status','云库暂无法连接，请稍后重试。');
       return;
-    }finally{button.disabled=false;}
+    }finally{
+      libraryEventWritePending=false;
+      syncLibraryUploadActions();
+    }
+    if(alreadyCollected){
+      setText('library-upload-status','该活动已收录。');
+      return;
+    }
   }else{
     libraryEvents.unshift(record);
     remember('cac-library-events',JSON.stringify(libraryEvents));
   }
   for(const id of ['library-query','library-event-id','library-format','library-host','library-support'])byId(id).value='';
   if(libraryOpen&&librarySection)renderLibrary();
+  syncLibraryUploadActions();
   setText('library-upload-status','活动已收录到云库。');
   renderArchiveEditor();
+};
+
+Object.assign(en,{
+  '从云库移除':'Remove from the shared library',
+  '移除云库活动':'Remove a shared event',
+  '云库管理密钥':'Shared library admin key',
+  '活动档案编号':'Event profile code',
+  '活动收录后，可在收录时使用的浏览器中移除。':'You can remove a listed event from the browser you used to add it.',
+  '当前是本地演示，活动收录保存在这个浏览器。':'This local demo stores listed events in this browser.',
+  '此浏览器无法保存活动管理凭据，暂不能收录。':'This browser could not save the removal key, so the event was not added.',
+  '将「{title}」从云库移除？':'Remove “{title}” from the shared library?',
+  '将编号为 {id} 的活动从云库移除？':'Remove event {id} from the shared library?',
+  '正在从云库移除活动…':'Removing the event from the shared library…',
+  '活动已从云库移除。':'The event was removed from the shared library.',
+  '此浏览器无法移除此活动。请使用收录时的浏览器，或联系云库管理员。':'Use the browser that added this event, or ask a shared library administrator to remove it.',
+  '管理密钥无效，无法移除活动。':'The admin key was invalid. The event was not removed.',
+  '请输入有效的活动档案编号。':'Enter a valid event profile code.',
+  '该活动已收录，请先选择「从云库移除」。':'Remove this event from the shared library first.'
+});
+
+async function removeCloudEvent(id,credential){
+  const response=await fetch('/api/library/events',{
+    method:'DELETE',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({id,...credential}),signal:AbortSignal.timeout(12000)
+  });
+  if(response.status===403)return false;
+  if(!response.ok)throw Error('Could not remove event');
+  // A search begun before the deletion may still contain the old entry.
+  if(libraryRefresh)await libraryRefresh.catch(()=>{});
+  forgetCollectedEvent(id);
+  return true;
+}
+function forgetCollectedEvent(id){
+  const index=libraryEvents.findIndex(event=>event.id===id);
+  if(index>=0)libraryEvents.splice(index,1);
+  if(libraryOpen&&librarySection==='events')renderLibrary();
+}
+byId('remove-library-event').onclick=async()=>{
+  const id=byId('library-event').value;
+  const event=role==='organizer'&&ownEventIds.includes(id)?load(id):null;
+  if(!event||libraryEventWritePending)return;
+  const status='library-upload-status';
+  const storageKey='cac-library-withdrawal:'+id;
+  const withdrawalKey=preference(storageKey);
+  const permissionMessage='此浏览器无法移除此活动。请使用收录时的浏览器，或联系云库管理员。';
+  if(sharedLibraryMode==='enabled'&&!withdrawalKey){
+    setText(status,permissionMessage);
+    return;
+  }
+  if(!confirm(t('将「{title}」从云库移除？').replace('{title}',()=>event.name)))return;
+  libraryEventWritePending=true;
+  syncLibraryUploadActions();
+  setText(status,'正在从云库移除活动…');
+  try{
+    if(sharedLibraryMode==='enabled'){
+      if(!await removeCloudEvent(id,{withdrawalKey})){
+        setText(status,permissionMessage);
+        return;
+      }
+      try{localStorage.removeItem(storageKey);}catch{}
+    }else{
+      localStorage.setItem('cac-library-events',JSON.stringify(libraryEvents.filter(item=>item.id!==id)));
+      forgetCollectedEvent(id);
+    }
+    renderArchiveEditor();
+    updateFeedbackBadge();
+    setText(status,'活动已从云库移除。');
+    if(role==='organizer'&&organizerWorkspace==='library')byId('library-event').focus();
+  }catch{
+    setText(status,sharedLibraryMode==='enabled'
+      ?'云库暂无法连接，请稍后重试。'
+      :'此浏览器无法保存撤销操作。');
+  }finally{
+    libraryEventWritePending=false;
+    syncLibraryUploadActions();
+  }
+};
+
+byId('admin-library-remove').onsubmit=async event=>{
+  event.preventDefault();
+  if(role!=='admin'||!libraryModerationEnabled)return;
+  const id=byId('admin-library-event-id').value.trim().toUpperCase();
+  const status='admin-library-remove-status';
+  if(!validEventId(id)){
+    setText(status,'请输入有效的活动档案编号。');
+    return;
+  }
+  const input=byId('admin-library-key');
+  const adminKey=input.value.trim();
+  input.value='';
+  if(!confirm(t('将编号为 {id} 的活动从云库移除？').replace('{id}',id)))return;
+  const button=event.currentTarget.querySelector('[type=submit]');
+  if(button.disabled)return;
+  button.disabled=true;
+  setText(status,'正在从云库移除活动…');
+  try{
+    const removed=await removeCloudEvent(id,{adminKey});
+    setText(status,removed?'活动已从云库移除。':'管理密钥无效，无法移除活动。');
+  }catch{
+    setText(status,'云库暂无法连接，请稍后重试。');
+  }finally{button.disabled=false;}
 };
 
 function archiveFor(id){
@@ -2974,6 +3132,9 @@ byId('logout').onclick=()=>{
   closePhotoEditor();
   archiveEditorId=null;
   byId('report-form').reset();
+  byId('admin-library-remove').reset();
+  byId('admin-library-moderation').open=false;
+  setText('admin-library-remove-status','');
   refreshReportResources();
   display(null);
   byId('report-status').textContent='';
@@ -3121,6 +3282,8 @@ byId('admin-resource-category').addEventListener('change',filterAdminResources);
 function renderAdminView(moveFocus=false){
   const manage=adminView==='resources';
   byId('admin-entry').hidden=Boolean(adminView);
+  byId('admin-library-moderation').hidden=!libraryModerationEnabled||Boolean(adminView);
+  if(adminView)byId('admin-library-key').value='';
   byId('admin-back-actions').hidden=!adminView;
   byId('admin-resource-panel').hidden=!manage;
   byId('admin-ticket-panel').hidden=adminView!=='tickets';
@@ -5815,17 +5978,17 @@ Object.assign(en,{
   '撤销发布':'Withdraw profile',
   '撤销本浏览器中「{title}」的发布？当前编辑内容会保留。':'Withdraw “{title}” in this browser? Your current edits will be kept.',
   '活动档案已撤销，当前编辑内容已保留。':'Event profile withdrawn. Your current edits were kept.',
-  '该活动已收录到云库，无法在此撤销。':'This event is in the shared library and cannot be withdrawn here.',
   '此浏览器无法保存撤销操作。':'This browser could not save the withdrawal.',
   '此活动档案已在本浏览器撤销。':'This event profile has been withdrawn in this browser.'
 });
 function withdrawLocalEvent(id,statusId){
+  if(libraryEventWritePending)return;
   const event=role==='organizer'&&ownEventIds.includes(id)?load(id):null;
   if(!event)return;
   if(libraryEvents.some(item=>item.id===id)){
     if(statusId==='publish-status'){
-      byId('withdraw-publish-status').textContent=t('该活动已收录到云库，无法在此撤销。');
-    }else setText(statusId,'该活动已收录到云库，无法在此撤销。');
+      setText('withdraw-publish-status','该活动已收录，请先选择「从云库移除」。');
+    }else setText(statusId,'该活动已收录，请先选择「从云库移除」。');
     return;
   }
   if(!confirm(t('撤销本浏览器中「{title}」的发布？当前编辑内容会保留。').replace('{title}',()=>event.name)))return;
