@@ -840,7 +840,10 @@ footer{inline-size:min(48rem,calc(100% - 30px));padding-inline:0}
 <p class="help">活动信息、七类无障碍检查和周边影响共 9 步。</p>
 <ul id="review-progress-list" class="review-progress-list"></ul>
 </section>
-<p id="analysis-status" role="status" class="status"></p>
+<p id="analysis-status" role="status" class="status" tabindex="-1"></p>
+<div class="actions" id="retry-analysis-actions" hidden>
+<button id="retry-doubao" type="button">重试豆包复核</button>
+</div>
 <div id="checklist"><p>填写活动信息后生成检查项。</p></div>
 <div id="publish-controls" hidden>
 <details class="disclosure" id="impact-check">
@@ -4983,18 +4986,20 @@ function renderEvidence(){
 const doubaoStatus=document.querySelector('meta[name="campus-doubao-review"]')?.content;
 const doubaoEnabled=doubaoStatus==='enabled';
 const doubaoErrors=new Map([
-  ['unconfigured','豆包未配置。请检查启动器中的密钥和模型 ID。'],
-  ['key','火山方舟拒绝了 API Key。请在启动器里重新输入。'],
+  ['unconfigured','豆包未配置。请核对服务使用的密钥和模型 ID。'],
+  ['key','火山方舟拒绝了 API Key。请核对服务设置中的密钥。'],
   ['permission','当前密钥无权调用这个模型。请检查方舟项目的模型权限。'],
   ['model','火山方舟找不到这个模型。请核对 Model ID。'],
   ['request','火山方舟拒绝了请求。请检查模型 ID 和模型是否已开通。'],
   ['quota','豆包达到调用频率或额度限制。请检查方舟用量。'],
   ['demo-limit','今日演示的豆包调用额度已用完，已保留本地检查结果。'],
   ['busy','上一次豆包复核还在运行。'],
-  ['format','豆包返回了无法读取的检查结果。'],
-  ['timeout','连接豆包超时。'],
-  ['network','本地服务无法连接火山方舟。']
+  ['format','豆包返回了无法读取的检查结果。当前显示本地规则的结果。'],
+  ['timeout','豆包复核超时。当前显示本地规则的结果。'],
+  ['network','无法连接火山方舟。当前显示本地规则的结果。'],
+  ['upstream','火山方舟暂时无法完成复核。当前显示本地规则的结果。']
 ]);
+const retryableDoubaoCodes=new Set(['busy','format','timeout','network','upstream','review']);
 Object.assign(en,{
   '检查进度':'Review progress',
   '活动信息、七类无障碍检查和周边影响共 9 步。':'Event information, seven accessibility checks and nearby impacts make up nine steps.',
@@ -5012,22 +5017,27 @@ Object.assign(en,{
   '豆包复核完成。请核对依据后采用。':'Doubao review complete. Check the evidence before using its suggestions.',
   '豆包暂不可用，已保留本地检查结果。':'Doubao is unavailable. Local review results are still available.',
   '这是文件预览。要用豆包，请从 Windows 启动器打开。':'This is the file preview. Use the Windows launcher to open the Doubao-enabled site.',
-  '豆包未配置。请检查启动器中的密钥和模型 ID。':'Doubao is not configured. Check the key and model ID in the launcher.',
-  '火山方舟拒绝了 API Key。请在启动器里重新输入。':'Ark rejected the API key. Re-enter it in the launcher.',
+  '豆包未配置。请核对服务使用的密钥和模型 ID。':'Doubao is not configured. Check the API key and model ID used by the service.',
+  '火山方舟拒绝了 API Key。请核对服务设置中的密钥。':'Ark rejected the API key. Check the key in the service settings.',
   '当前密钥无权调用这个模型。请检查方舟项目的模型权限。':'The key cannot access this model. Check model permissions in Ark.',
   '火山方舟找不到这个模型。请核对 Model ID。':'Ark could not find this model. Verify the model ID.',
   '火山方舟拒绝了请求。请检查模型 ID 和模型是否已开通。':'Ark rejected the request. Verify the model ID and that the model is enabled.',
   '豆包达到调用频率或额度限制。请检查方舟用量。':'Doubao reached its rate or quota limit. Check Ark usage.',
   '今日演示的豆包调用额度已用完，已保留本地检查结果。':'Today’s demo limit has been reached. Local results are still available.',
   '上一次豆包复核还在运行。':'A Doubao review is already running.',
-  '豆包返回了无法读取的检查结果。':'Doubao returned a result the app could not read.',
-  '连接豆包超时。':'The Doubao request timed out.',
-  '本地服务无法连接火山方舟。':'The local server could not reach Ark.'
+  '豆包返回了无法读取的检查结果。当前显示本地规则的结果。':'The result returned by Doubao could not be read. Local checks are shown.',
+  '豆包复核超时。当前显示本地规则的结果。':'Doubao review timed out. Local checks are shown.',
+  '无法连接火山方舟。当前显示本地规则的结果。':'Could not connect to Ark. Local checks are shown.',
+  '火山方舟暂时无法完成复核。当前显示本地规则的结果。':'Ark could not complete the review. Local checks are shown.',
+  '重试豆包复核':'Retry Doubao review'
 });
 byId('doubao-disclosure').hidden=!doubaoStatus&&location.protocol!=='file:';
 if(doubaoStatus==='unconfigured')setText('doubao-disclosure','豆包尚未配置。可在启动窗口填写火山方舟 API Key 和模型 ID，当前可使用本地检查。');
 if(location.protocol==='file:')setText('doubao-disclosure','这是文件预览。要用豆包，请从 Windows 启动器打开。');
 async function runAIReview(){
+  if(analysisPending)return;
+  if(document.activeElement===byId('retry-doubao'))byId('analysis-status').focus();
+  byId('retry-analysis-actions').hidden=true;
   const model=globalThis.LanguageModel;
   const source=assessmentSource(data());
   if((!doubaoEnabled&&!model)||!source.trim()){
@@ -5050,14 +5060,20 @@ async function runAIReview(){
         body:JSON.stringify({source,language:language==='en'?'en':'zh-CN'}),
         signal:AbortSignal.timeout(85000)
       });
-      const result=await response.json();
+      const result=await response.json().catch(error=>{
+        if(error instanceof SyntaxError)return null;
+        throw error;
+      });
       if(!response.ok){
         if(revision===analysisRevision){
-          setText('analysis-status',doubaoErrors.get(result.code)||'豆包暂不可用，已保留本地检查结果。');
+          const code=result?.code;
+          setText('analysis-status',doubaoErrors.get(code)||'豆包暂不可用，已保留本地检查结果。');
+          byId('retry-analysis-actions').hidden=Boolean(code&&!retryableDoubaoCodes.has(code));
         }
         return;
       }
-      found=result.findings;
+      found=result?.findings;
+      if(!Array.isArray(found))throw Error('Invalid Doubao result');
       mitigation=result.mitigation;
       if(revision===analysisRevision&&reviewed)renderReviewPriorities(result.priorities,source);
       if(revision===analysisRevision&&reviewed&&typeof result.surroundings==='string'&&result.surroundings.trim()){
@@ -5132,7 +5148,10 @@ async function runAIReview(){
     renderEvidence();
     setText('analysis-status',doubaoEnabled?'豆包复核完成。请核对依据后采用。':'设备端 AI 检查完成。请核对依据后采用。');
   }catch{
-    if(revision===analysisRevision)setText('analysis-status',doubaoEnabled?'豆包暂不可用，已保留本地检查结果。':'此设备暂无法使用内置 AI，已保留本地规则的检查结果。');
+    if(revision===analysisRevision){
+      setText('analysis-status',doubaoEnabled?'豆包暂不可用，已保留本地检查结果。':'此设备暂无法使用内置 AI，已保留本地规则的检查结果。');
+      if(doubaoEnabled)byId('retry-analysis-actions').hidden=false;
+    }
   }finally{
     session?.destroy();
     if(revision===analysisRevision){
@@ -5142,6 +5161,7 @@ async function runAIReview(){
     }
   }
 }
+byId('retry-doubao').onclick=()=>{if(reviewed&&doubaoEnabled)void runAIReview();};
 
 Object.assign(en,{
   '优先处理':'Top priorities',
@@ -5902,6 +5922,7 @@ function invalidateReview(){
   byId('impact-mitigation-origin').value='';
   renderImpactMitigation();
   byId('analysis-status').textContent='';
+  byId('retry-analysis-actions').hidden=true;
   setText('checklist','活动信息已变更，请重新生成检查项。');
   byId('publish-controls').hidden=true;
   byId('publish-status').textContent='';
