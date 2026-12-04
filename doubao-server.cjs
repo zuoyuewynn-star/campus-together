@@ -120,6 +120,22 @@ function logLibraryError(operation, error) {
   console.error(`[shared library] ${operation}: ${code}`);
 }
 
+function arkTransportCode(error) {
+  return error?.cause?.code || error?.code || error?.name || '';
+}
+
+async function connectToArk(requestArk, options) {
+  try {
+    return await requestArk(arkURL, options);
+  } catch (error) {
+    // Only retry failures known to occur before sending the request.
+    if (options.signal.aborted ||
+        !['EAI_AGAIN', 'ECONNREFUSED', 'UND_ERR_CONNECT_TIMEOUT'].includes(arkTransportCode(error))) throw error;
+    console.warn(`[doubao] phase=connect retry=1 cause=${arkTransportCode(error)}`);
+    return requestArk(arkURL, options);
+  }
+}
+
 function publicResourcePatch(body) {
   const { id, action, value } = body || {};
   if (typeof id !== 'string' || !/^[a-z0-9-]{1,64}$/.test(id)) return null;
@@ -268,6 +284,8 @@ function createServer({ apiKey, model, publicOrigin, dailyLimit = 30, requestArk
     if (!configured) return reply(503, { code: 'unconfigured' });
     if (reviewing) return reply(429, { code: 'busy' });
     reviewing = true;
+    let phase = 'input';
+    let arkRequestId = '';
     try {
       let size = 0;
       const chunks = [];
@@ -296,7 +314,8 @@ function createServer({ apiKey, model, publicOrigin, dailyLimit = 30, requestArk
         if (callsToday >= dailyLimit) return reply(429, { code: 'demo-limit' });
         callsToday++;
       }
-      const upstream = await requestArk(arkURL, {
+      phase = 'connect';
+      const upstream = await connectToArk(requestArk, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + apiKey },
         signal: AbortSignal.timeout(75_000),
@@ -348,6 +367,9 @@ function createServer({ apiKey, model, publicOrigin, dailyLimit = 30, requestArk
           ],
         }),
       });
+      phase = 'response';
+      const requestId = upstream.headers.get('x-request-id') || upstream.headers.get('x-tt-logid') || '';
+      arkRequestId = /^[A-Za-z0-9_-]{1,100}$/.test(requestId) ? ' request=' + requestId : '';
       if (!upstream.ok) {
         const code = {
           400: 'request',
@@ -356,11 +378,15 @@ function createServer({ apiKey, model, publicOrigin, dailyLimit = 30, requestArk
           404: 'model',
           429: 'quota',
         }[upstream.status] || 'upstream';
+        console.warn(`[doubao] phase=http status=${upstream.status} code=${code}${arkRequestId}`);
         return reply(502, { code });
       }
       const content = (await upstream.json()).choices?.[0]?.message?.content;
+      phase = 'result';
+      if (typeof content !== 'string' || !content.trim()) throw new SyntaxError('Missing completion content');
       const result = JSON.parse(content.trim().replace(/^\x60{3}(?:json)?\s*|\s*\x60{3}$/gi, ''));
-      if (!Array.isArray(result?.findings)) return reply(502, { code: 'format' });
+      if (!Array.isArray(result?.findings)) throw new SyntaxError('Missing findings');
+      phase = 'output';
       const evidenceExcerpt = value => typeof value === 'string' && value.trim() &&
         value.length <= 120 && source.includes(value) ? value : '';
       return reply(200, {
@@ -376,8 +402,14 @@ function createServer({ apiKey, model, publicOrigin, dailyLimit = 30, requestArk
           : []
       });
     } catch (error) {
-      const code = error.name === 'TimeoutError' ? 'timeout' : error instanceof SyntaxError ? 'format' : 'network';
-      return reply(502, { code });
+      const transport = arkTransportCode(error);
+      const cause = /^[A-Za-z0-9_]{1,50}$/.test(transport) ? transport : 'UNKNOWN';
+      let code = 'review';
+      if (/^(?:TimeoutError|ETIMEDOUT|UND_ERR_(?:CONNECT|HEADERS|BODY)_TIMEOUT)$/.test(transport)) code = 'timeout';
+      else if (phase === 'result' || (phase === 'response' && error instanceof SyntaxError)) code = 'format';
+      else if (phase === 'connect' || phase === 'response') code = 'network';
+      console.warn(`[doubao] phase=${phase} code=${code} cause=${cause}${arkRequestId}`);
+      return reply(code === 'review' ? 500 : 502, { code });
     } finally {
       reviewing = false;
     }
