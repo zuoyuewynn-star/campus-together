@@ -1,6 +1,7 @@
 const http = require('node:http');
 const fs = require('node:fs/promises');
 const path = require('node:path');
+const { createHash, timingSafeEqual } = require('node:crypto');
 
 const arkURL = 'https://ark.cn-beijing.volces.com/api/v3/chat/completions';
 const pagePath = path.join(__dirname, 'outputs', '校园同行 Campus Together 竞赛原型.html');
@@ -13,8 +14,12 @@ const photoRuntimeAssets = new Map([
   ['blaze_face_short_range.tflite', 'application/octet-stream']
 ]);
 
+const isEventId = id => typeof id === 'string' && /^(?:CAC-[A-F0-9]{10}|[2-9A-HJ-NP-Z]{8})$/.test(id);
+const isWithdrawalKey = key => typeof key === 'string' && /^[a-f0-9]{64}$/.test(key);
+const hashKey = key => createHash('sha256').update(key).digest('hex');
+
 function publicLibraryRecord(input) {
-  if (typeof input?.id !== 'string' || !/^(?:CAC-[A-F0-9]{10}|[2-9A-HJ-NP-Z]{8})$/.test(input.id)) return null;
+  if (!isEventId(input?.id)) return null;
   const record = { id: input.id };
   for (const key of ['name', 'time', 'place', 'format', 'route', 'agenda', 'host', 'hostCategory']) {
     if (input[key] === undefined && ['host', 'hostCategory'].includes(key)) continue;
@@ -62,9 +67,10 @@ function postgresLibrary(connectionString) {
   const pool = new Pool({ connectionString, max: 3, connectionTimeoutMillis: 5000, statement_timeout: 5000 });
   pool.on('error', error => logLibraryError('idle connection', error));
   let ready;
-  const initialize = () => ready ||= pool.query(
-    'CREATE TABLE IF NOT EXISTS campus_public_events (id text PRIMARY KEY, record jsonb NOT NULL, created_at timestamptz DEFAULT now())'
-  ).catch(error => { ready = undefined; throw error; });
+  const initialize = () => ready ||= (async () => {
+    await pool.query('CREATE TABLE IF NOT EXISTS campus_public_events (id text PRIMARY KEY, record jsonb NOT NULL, created_at timestamptz DEFAULT now())');
+    await pool.query('ALTER TABLE campus_public_events ADD COLUMN IF NOT EXISTS withdrawal_key_hash text');
+  })().catch(error => { ready = undefined; throw error; });
   let resourceReady;
   const initializeResources = () => resourceReady ||= pool.query(
     'CREATE TABLE IF NOT EXISTS campus_public_resources (id text PRIMARY KEY, record jsonb NOT NULL)'
@@ -87,13 +93,23 @@ function postgresLibrary(connectionString) {
       const result = await pool.query('SELECT record FROM campus_public_events ORDER BY created_at DESC, id');
       return result.rows.map(row => row.record);
     },
-    async add(record) {
+    async add(record, withdrawalKeyHash) {
       await initialize();
       const result = await pool.query(
-        'INSERT INTO campus_public_events (id, record) VALUES ($1, $2) ON CONFLICT DO NOTHING',
-        [record.id, JSON.stringify(record)]
+        'INSERT INTO campus_public_events (id, record, withdrawal_key_hash) VALUES ($1, $2, $3) ON CONFLICT DO NOTHING',
+        [record.id, JSON.stringify(record), withdrawalKeyHash]
       );
       return result.rowCount === 1;
+    },
+    async remove(id, withdrawalKeyHash, isModerator) {
+      await initialize();
+      const result = await pool.query(
+        'DELETE FROM campus_public_events WHERE id = $1 AND ($3::boolean OR withdrawal_key_hash = $2)',
+        [id, withdrawalKeyHash, isModerator]
+      );
+      if (result.rowCount) return true;
+      const remaining = await pool.query('SELECT 1 FROM campus_public_events WHERE id = $1', [id]);
+      return remaining.rowCount === 0;
     }
   };
 }
@@ -139,7 +155,7 @@ function publicResourcePatch(body) {
   return { id, patch: { inventory: { ...inventory, storage } } };
 }
 
-function createServer({ apiKey, model, publicOrigin, dailyLimit = 30, requestArk = fetch, library }) {
+function createServer({ apiKey, model, publicOrigin, dailyLimit = 30, requestArk = fetch, library, libraryAdminKey }) {
   const publicURL = publicOrigin ? new URL(publicOrigin) : null;
   if (publicURL && (publicURL.protocol !== 'https:' || publicURL.origin !== publicOrigin)) {
     throw new Error('CAMPUS_PUBLIC_ORIGIN must be an HTTPS origin without a trailing slash or path');
@@ -148,6 +164,7 @@ function createServer({ apiKey, model, publicOrigin, dailyLimit = 30, requestArk
     throw new Error('CAMPUS_DAILY_LIMIT must be a positive whole number');
   }
   const configured = Boolean(apiKey && model);
+  const libraryAdminHash = isWithdrawalKey(libraryAdminKey) ? Buffer.from(hashKey(libraryAdminKey), 'hex') : null;
   let reviewing = false;
   let usageDate = '';
   let callsToday = 0;
@@ -187,12 +204,14 @@ function createServer({ apiKey, model, publicOrigin, dailyLimit = 30, requestArk
         const status = configured ? 'enabled' : 'unconfigured';
         const libraryMode = library ? 'enabled' : publicURL ? 'unconfigured' : 'local';
         return res.end(page.replace('</head>', '<meta name="campus-doubao-review" content="' + status +
-          '"><meta name="campus-shared-library" content="' + libraryMode + '"></head>'));
+          '"><meta name="campus-shared-library" content="' + libraryMode +
+          '"><meta name="campus-library-moderation" content="' + (library && libraryAdminHash ? 'enabled' : 'unconfigured') + '"></head>'));
       } catch {
         return reply(500, { error: 'Prototype file unavailable' });
       }
     }
-    if (['/api/library/events','/api/library/resources'].includes(req.url) && ['GET','POST'].includes(req.method)) {
+    if (['/api/library/events','/api/library/resources'].includes(req.url) &&
+        (['GET','POST'].includes(req.method) || (req.url === '/api/library/events' && req.method === 'DELETE'))) {
       const resources = req.url.endsWith('/resources');
       if (!library) return reply(503, { error: 'Shared library not configured', code: 'library_unconfigured' });
       try {
@@ -210,6 +229,21 @@ function createServer({ apiKey, model, publicOrigin, dailyLimit = 30, requestArk
         let input;
         try { input = JSON.parse(Buffer.concat(chunks).toString('utf8')); }
         catch { return reply(400, { error: 'Invalid JSON' }); }
+        if (req.method === 'DELETE') {
+          if (!isEventId(input?.id)) return reply(400, { error: 'Invalid event ID' });
+          let withdrawalKeyHash = null;
+          if (Object.hasOwn(input, 'adminKey')) {
+            if (!libraryAdminHash || !isWithdrawalKey(input.adminKey) ||
+                !timingSafeEqual(libraryAdminHash, Buffer.from(hashKey(input.adminKey), 'hex'))) {
+              return reply(403, { error: 'Removal not permitted' });
+            }
+          } else {
+            if (!isWithdrawalKey(input.withdrawalKey)) return reply(403, { error: 'Removal not permitted' });
+            withdrawalKeyHash = hashKey(input.withdrawalKey);
+          }
+          const removed = await library.remove(input.id, withdrawalKeyHash, withdrawalKeyHash === null);
+          return removed ? reply(200, { id: input.id }) : reply(403, { error: 'Removal not permitted' });
+        }
         if (resources) {
           const update = publicResourcePatch(input);
           if (!update) return reply(400, { error: 'Invalid public resource record' });
@@ -218,7 +252,9 @@ function createServer({ apiKey, model, publicOrigin, dailyLimit = 30, requestArk
         }
         const record = publicLibraryRecord(input);
         if (!record) return reply(400, { error: 'Invalid public event record' });
-        const created = await library.add(record);
+        const key = input.withdrawalKey;
+        if (key !== undefined && !isWithdrawalKey(key)) return reply(400, { error: 'Invalid withdrawal key' });
+        const created = await library.add(record, key === undefined ? null : hashKey(key));
         return reply(created ? 201 : 409, { id: record.id });
       } catch (error) {
         logLibraryError(`${req.method} ${resources ? 'resources' : 'events'}`, error);
@@ -347,7 +383,8 @@ if (require.main === module) {
   const dailyLimit = Number(process.env.CAMPUS_DAILY_LIMIT || 30);
   const port = Number(publicOrigin ? process.env.PORT || 8080 : process.env.CAMPUS_PORT || 8787);
   const library = process.env.CAMPUS_DATABASE_URL ? postgresLibrary(process.env.CAMPUS_DATABASE_URL) : null;
-  createServer({ apiKey, model, publicOrigin, dailyLimit, library }).listen(port, publicOrigin ? '0.0.0.0' : '127.0.0.1', () => {
+  const libraryAdminKey = process.env.CAMPUS_LIBRARY_ADMIN_KEY?.trim();
+  createServer({ apiKey, model, publicOrigin, dailyLimit, library, libraryAdminKey }).listen(port, publicOrigin ? '0.0.0.0' : '127.0.0.1', () => {
     const url = (publicOrigin || 'http://127.0.0.1:' + port) + '/';
     console.log(url + ' — ' + (apiKey && model ? 'Doubao configured' : 'Local review only'));
     if (!publicOrigin && process.platform === 'win32' && process.argv.includes('--open')) {
