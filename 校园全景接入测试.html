@@ -4,16 +4,17 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>校园全景</title>
 <style>
-body{margin:0 auto;max-width:820px;padding:24px 24px 12px;font:16px system-ui;color:#122c2e;background:#f5f8f7}
+body{margin:0 auto;max-width:820px;padding:24px 24px 12px;font:16px system-ui;color:var(--ink,#152748);background:var(--surface,#fff)}
 h1{margin-top:0}
-#view{height:clamp(250px,60vw,480px);overflow:hidden;background:#233e40;perspective:380px;position:relative;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab;border-radius:10px}
+#view{height:clamp(250px,60vw,480px);overflow:hidden;background:var(--hero,#13264d);perspective:380px;position:relative;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab;border-radius:10px}
 #cube,.face{position:absolute;width:800px;height:800px;top:50%;left:50%;transform-style:preserve-3d}
 #cube{margin:-400px 0 0 -400px;pointer-events:none}
 .face{top:0;left:0;backface-visibility:hidden}
 .face img{width:100%;height:100%;display:block}
 #status:empty{margin:0}
 .controls{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
-button{padding:10px 14px;font:inherit;background:white;color:inherit;border:1px solid #577679;border-radius:6px}
+button{padding:10px 14px;font:inherit;background:var(--surface,#fff);color:var(--accent,#223e70);border:1px solid var(--edge,#647693);border-radius:6px}
+button:focus-visible,#view:focus-visible{outline:3px solid var(--focus,#a44413);outline-offset:3px}
 </style>
 <main>
 <h1>校园全景</h1>
@@ -29,6 +30,15 @@ button{padding:10px 14px;font:inherit;background:white;color:inherit;border:1px 
 <p id="status" role="status"></p>
 </main>
 <script>
+window.addEventListener('message',event=>{
+  if(window.parent===window||event.source!==window.parent||!event.data?.campusPanoramaPalette)return;
+  const root=document.documentElement;
+  for(const name of ['ink','accent','edge','pale','surface','hero','focus']){
+    const color=event.data.campusPanoramaPalette[name];
+    if(typeof color==='string'&&/^#[0-9a-f]{3,8}$/i.test(color))root.style.setProperty('--'+name,color);
+  }
+  root.style.colorScheme=event.data.dark?'dark':'light';
+});
 const view = document.querySelector('#view');
 const cube = document.querySelector('#cube');
 const status = document.querySelector('#status');
@@ -55,6 +65,10 @@ function turn(x,y){
   pitch = Math.max(-85,Math.min(85,pitch+y));
   render();
 }
+const deferredImages=[];
+function loadOtherFaces(){
+  for(const [image,url] of deferredImages.splice(0))image.src=url;
+}
 for (const [side,rotation] of Object.entries(faces)){
   const panel=document.createElement('div');
   panel.className='face';
@@ -68,10 +82,18 @@ for (const [side,rotation] of Object.entries(faces)){
   img.addEventListener('load',()=>{
     if(window.parent!==window)window.parent.postMessage('campus-panorama-ready','*');
   },{once:true});
-  img.src=base+'mobile_'+side+'.jpg';
+  const url=base+'mobile_'+side+'.jpg';
+  if(side==='f'){
+    img.addEventListener('load',loadOtherFaces,{once:true});
+    img.addEventListener('error',loadOtherFaces,{once:true});
+    img.src=url;
+  }else{
+    deferredImages.push([img,url]);
+  }
   panel.append(img);
   cube.append(panel);
 }
+setTimeout(loadOtherFaces,4000);
 for(const b of document.querySelectorAll('[data-x],[data-y]')){
   b.onclick=()=>turn(Number(b.dataset.x||0),Number(b.dataset.y||0));
 }

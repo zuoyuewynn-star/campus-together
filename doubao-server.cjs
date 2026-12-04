@@ -4,6 +4,14 @@ const path = require('node:path');
 
 const arkURL = 'https://ark.cn-beijing.volces.com/api/v3/chat/completions';
 const pagePath = path.join(__dirname, 'outputs', '校园同行 Campus Together 竞赛原型.html');
+const photoRuntimeAssets = new Map([
+  ['vision_bundle.mjs', 'text/javascript'],
+  ['wasm/vision_wasm_internal.js', 'text/javascript'],
+  ['wasm/vision_wasm_nosimd_internal.js', 'text/javascript'],
+  ['wasm/vision_wasm_internal.wasm', 'application/wasm'],
+  ['wasm/vision_wasm_nosimd_internal.wasm', 'application/wasm'],
+  ['blaze_face_short_range.tflite', 'application/octet-stream']
+]);
 
 function publicLibraryRecord(input) {
   if (typeof input?.id !== 'string' || !/^(?:CAC-[A-F0-9]{10}|[2-9A-HJ-NP-Z]{8})$/.test(input.id)) return null;
@@ -17,6 +25,10 @@ function publicLibraryRecord(input) {
   if (input.formatDetail !== undefined) {
     if (typeof input.formatDetail !== 'string' || input.formatDetail.length > 80) return null;
     record.formatDetail = input.formatDetail;
+  }
+  if (input.publicStatement !== undefined) {
+    if (typeof input.publicStatement !== 'string' || input.publicStatement.length > 6000) return null;
+    record.publicStatement = input.publicStatement;
   }
   if (input.supportAccess !== undefined) {
     if (typeof input.supportAccess !== 'string' || input.supportAccess.length > 1600) return null;
@@ -48,7 +60,7 @@ function publicLibraryRecord(input) {
 function postgresLibrary(connectionString) {
   const { Pool } = require('pg');
   const pool = new Pool({ connectionString, max: 3, connectionTimeoutMillis: 5000, statement_timeout: 5000 });
-  pool.on('error', () => {});
+  pool.on('error', error => logLibraryError('idle connection', error));
   let ready;
   const initialize = () => ready ||= pool.query(
     'CREATE TABLE IF NOT EXISTS campus_public_events (id text PRIMARY KEY, record jsonb NOT NULL, created_at timestamptz DEFAULT now())'
@@ -84,6 +96,12 @@ function postgresLibrary(connectionString) {
       return result.rowCount === 1;
     }
   };
+}
+
+function logLibraryError(operation, error) {
+  // Log the error code without exposing connection credentials or query details.
+  const code = /^[A-Z0-9_]{1,32}$/.test(error?.code || '') ? error.code : 'UNKNOWN';
+  console.error(`[shared library] ${operation}: ${code}`);
 }
 
 function publicResourcePatch(body) {
@@ -140,6 +158,19 @@ function createServer({ apiKey, model, publicOrigin, dailyLimit = 30, requestArk
     };
     const origin = publicURL?.origin || 'http://127.0.0.1:' + req.socket.localPort;
     if (req.headers.host !== new URL(origin).host) return reply(403, { error: 'Host not permitted' });
+    const photoAssetPrefix = '/photo-detection/';
+    if (req.method === 'GET' && req.url.startsWith(photoAssetPrefix)) {
+      const asset = req.url.slice(photoAssetPrefix.length);
+      const contentType = photoRuntimeAssets.get(asset);
+      if (!contentType) return reply(404, { error: 'Not found' });
+      try {
+        const data = await fs.readFile(path.join(__dirname, 'assets', 'photo-detection', asset));
+        res.writeHead(200, { 'Content-Type': contentType, 'Cache-Control': 'public, max-age=86400' });
+        return res.end(data);
+      } catch {
+        return reply(404, { error: 'Photo detection asset unavailable' });
+      }
+    }
     if (req.method === 'GET' && req.url === '/campus-panorama') {
       try {
         const page = await fs.readFile(path.join(__dirname, 'outputs', '校园全景接入测试.html'), 'utf8');
@@ -163,7 +194,7 @@ function createServer({ apiKey, model, publicOrigin, dailyLimit = 30, requestArk
     }
     if (['/api/library/events','/api/library/resources'].includes(req.url) && ['GET','POST'].includes(req.method)) {
       const resources = req.url.endsWith('/resources');
-      if (!library) return reply(503, { error: 'Shared library not configured' });
+      if (!library) return reply(503, { error: 'Shared library not configured', code: 'library_unconfigured' });
       try {
         if (req.method === 'GET') return reply(200, resources?{ resources: await library.listResources() }:{ events: await library.list() });
         if (req.headers.origin !== origin || !/^application\/json(?:;|$)/i.test(req.headers['content-type'] || '')) {
@@ -189,8 +220,9 @@ function createServer({ apiKey, model, publicOrigin, dailyLimit = 30, requestArk
         if (!record) return reply(400, { error: 'Invalid public event record' });
         const created = await library.add(record);
         return reply(created ? 201 : 409, { id: record.id });
-      } catch {
-        return reply(503, { error: 'Shared library unavailable' });
+      } catch (error) {
+        logLibraryError(`${req.method} ${resources ? 'resources' : 'events'}`, error);
+        return reply(503, { error: 'Shared library unavailable', code: 'library_unavailable' });
       }
     }
     if (req.method !== 'POST' || req.url !== '/api/accessibility-review') return reply(404, { error: 'Not found' });
