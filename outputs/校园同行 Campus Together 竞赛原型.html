@@ -984,24 +984,21 @@ header .nav{align-items:center}
 <summary>提交现场照片</summary>
 <form id="photo-form" aria-labelledby="photo-heading">
 <h3 id="photo-heading">照片预览与遮挡</h3>
-<p class="help">选择有权提交的照片。人脸会在浏览器内检测；请检查并遮挡漏掉的人脸、姓名牌等身份信息。</p>
+<p class="help">添加有权提交的照片后，系统会在浏览器内自动检测并遮挡人脸。</p>
 <div class="drop-area" id="photo-drop">
-<p id="photo-drop-help" class="help">将一张照片拖到这里，或点击下方的选择文件。</p>
+<p id="photo-drop-help" class="help">将照片拖到这里，或点击下方的选择文件。</p>
 <label class="field">照片文件<input id="photo-file" type="file" accept="image/jpeg,image/png,image/webp" aria-describedby="photo-drop-help"></label>
 </div>
+<p id="photo-status" role="status" class="status"></p>
+<button id="retry-photo-detection" type="button" hidden>重试自动打码</button>
 <div id="photo-preview" hidden>
 <canvas id="photo-canvas" role="img" aria-label="照片遮挡预览"></canvas>
-<p class="help">可在图上拖拽矩形，也可用下方控件遮挡一个区域。</p>
-<div class="time-grid">
-<label class="field">水平位置<select id="mask-column"><option value="0">左侧</option><option value="1">中间</option><option value="2">右侧</option></select></label>
-<label class="field">垂直位置<select id="mask-row"><option value="0">上方</option><option value="1">中间</option><option value="2">下方</option></select></label>
-</div>
-<div class="actions"><button id="add-mask" type="button">添加区域遮挡</button><button id="undo-mask" type="button">撤销手动画的最后一块</button></div>
+<p class="help">在预览图上拖出矩形，可补遮漏检的人脸、姓名牌等信息。</p>
+<div class="actions"><button id="undo-mask" type="button" disabled>撤销手动画的最后一块</button></div>
 <label class="field">照片说明与替代文字<input id="photo-alt" maxlength="180"></label>
-<label class="check-label"><input id="photo-confirm" type="checkbox">我已检查照片，遮挡了需要保护的身份信息，并同意提交此版本供组织者复核。</label>
+<label class="check-label"><input id="photo-confirm" type="checkbox"><span id="photo-confirm-label">我同意将处理后的照片提交给组织者复核。</span></label>
 <button type="submit">提交处理后的照片</button>
 </div>
-<p id="photo-status" role="status" class="status"></p>
 </form>
 </details>
 </template>
@@ -1021,16 +1018,15 @@ header .nav{align-items:center}
 <dl id="emergency-facts"></dl>
 <div id="emergency-actions" class="actions"></div>
 <p class="help">电话由设备拨号和接听。邮件可收发文字，回复时间以校方为准。紧急情况请使用电话渠道。</p>
+<p id="emergency-message-help" class="help">不便开口时，输入你想说的话，可以出示文字，也可以选择「朗读文字」播放语音。</p>
 <details id="emergency-message-tools" class="disclosure">
-<summary>文字沟通与朗读</summary>
-<label class="field">输入或粘贴要朗读的文字<textarea id="emergency-message" maxlength="500"></textarea></label>
-<p class="help">可把文字展示给现场人员，或点击朗读。</p>
+<summary aria-describedby="emergency-message-help">文字沟通与朗读</summary>
+<label class="field">想说的话<textarea id="emergency-message" maxlength="500"></textarea></label>
 <label class="field">朗读语速<select id="emergency-speech-rate"><option value="0.75">慢速（0.75×）</option><option value="1" selected>正常（1×）</option><option value="1.25">较快（1.25×）</option><option value="1.5">快速（1.5×）</option></select></label>
 <label class="field">朗读音量<select id="emergency-speech-volume"><option value="0.25">25%</option><option value="0.5">50%</option><option value="0.75">75%</option><option value="1" selected>100%</option></select></label>
 <div class="actions"><button id="emergency-speak" type="button">朗读文字</button><button id="emergency-stop" type="button">停止朗读</button></div>
 <p id="emergency-speech-status" class="status" role="status"></p>
 </details>
-<p class="help">如果你不方便开口，可以输入想说的话，让设备朗读给对方听。</p>
 </section>
 </dialog>
 <footer><p id="creator-credit" style="margin:0 0 12px"><span lang="zh-CN"><strong>研发</strong>｜左越</span><br><span lang="en"><strong>Developed by</strong>｜Yue ZUO</span></p><p><span lang="zh-CN"><strong>2026 AI Vibe Coding 大赛</strong><br>主办单位｜香港中文大学（深圳）人文社科学院跨文化交流学科部</span><br><span lang="en"><strong>2026 AI Vibe Coding Competition</strong><br>Presented by the Division of Intercultural Communication<br>School of Humanities and Social Science<br>The Chinese University of Hong Kong, Shenzhen</span></p></footer>
@@ -1265,7 +1261,7 @@ Object.assign(en,{'所有主办方':'All hosts'});
 Object.assign(en,{"反馈收件箱": "Feedback inbox", "全部反馈类别": "All feedback types", "所有活动": "All events", "返回收件箱": "Back to inbox", "未读": "Unread", "已读": "Read", "没有符合筛选条件的反馈。": "No feedback matches these filters."});
 Object.assign(en,{'其他已收录活动形式':'Other listed event formats','其他已收录主办方':'Other listed hosts'});
 Object.assign(en,{'辩论':'Debate','创意工作坊':'Creative workshop'});
-Object.assign(en,{"新增活动回顾与现场照片": "Add event recap and photos", "选择云库活动": "Choose a library event", "公开内容": "Public archive content", "主办方回顾": "Organizer recap", "已授权公开的反馈素材": "Feedback approved for public summarization", "参与者反馈摘要": "Participant feedback summary", "请归纳已授权反馈中的无障碍经验：有效的支持、仍有的障碍和改进建议。去除可能识别参与者的细节。": "Summarize accessibility themes from opted-in feedback: what worked, remaining barriers, and changes for next time. Leave out identifying details.", "保存公开内容": "Save public content", "照片审核": "Photo review", "同意组织者将我的反馈用于匿名公开摘要": "Allow the organizer to use my feedback in an anonymous public summary", "提交现场照片": "Submit an event photo", "照片预览与遮挡": "Photo preview and redaction", "选择有权提交的照片。人脸会在浏览器内检测；请检查并遮挡漏掉的人脸、姓名牌等身份信息。": "Choose a photo you can share. Face detection runs in your browser. Check for missed faces, name badges, or other identifying details.", "照片文件": "Photo file", "照片遮挡预览": "Redacted photo preview", "可在图上拖拽矩形，也可用下方控件遮挡一个区域。": "Drag a rectangle on the preview, or use the controls below to cover an area.", "水平位置": "Horizontal position", "垂直位置": "Vertical position", "左侧": "Left", "右侧": "Right", "中间": "Middle", "上方": "Top", "下方": "Bottom", "添加区域遮挡": "Cover this area", "撤销手动画的最后一块": "Undo last manual mask", "照片说明与替代文字": "Photo description and alt text", "我已检查照片，遮挡了需要保护的身份信息，并同意提交此版本供组织者复核。": "I checked the photo, covered any identifying details that need protection, and agree to submit this version for organizer review.", "提交处理后的照片": "Submit redacted photo", "活动回顾、反馈与照片": "Event recap, feedback, and photos", "现场照片": "Event photos", "请先收录活动，活动结束后即可维护档案。": "Add an event to the library. Its archive can be updated after it ends.", "活动结束后可维护现场资料。": "Event materials can be added after the event ends.", "暂无参与者同意公开摘要的反馈。": "No participant has opted into a public summary.", "暂不能保存公开反馈摘要，请等待参与者授权。": "Wait for participant consent before saving a public feedback summary.", "公开内容已保存。": "Public content saved.", "本浏览器存储空间不足，未保存。": "Browser storage is full. The changes were not saved.", "暂无待审核照片。": "No photos awaiting review.", "通过并发布": "Approve and publish", "拒绝投稿": "Reject submission", "移除公开照片": "Remove public photo", "照片已发布。": "Photo published.", "照片已移除。": "Photo removed.", "照片已提交，等待组织者审核。": "Photo submitted for organizer review.", "请选择小于 8 MB 的 JPG、PNG 或 WebP 图片。": "Choose a JPG, PNG, or WebP image under 8 MB.", "无法读取图片。": "Could not read the image.", "正在本地检测人脸，请稍候。": "Checking for faces locally.", "检测未圈出人脸，请检查图片并按需手动遮挡。": "No faces were detected. Review the photo and add masks where needed.", "暂无法自动检测，请手动遮挡并复核。": "Automatic detection is unavailable. Add masks manually and review the result.", "请填写照片说明并确认已检查照片。": "Describe the photo and confirm you have reviewed it.", "等待审核": "Awaiting review", "已公开": "Public", "已添加遮挡。": "Mask added.", "已撤销最后一块手动遮挡。": "Last manual mask removed.", "已达到本场活动的照片演示上限。": "This event has reached its demo photo limit."});
+Object.assign(en,{"新增活动回顾与现场照片": "Add event recap and photos", "选择云库活动": "Choose a library event", "公开内容": "Public archive content", "主办方回顾": "Organizer recap", "已授权公开的反馈素材": "Feedback approved for public summarization", "参与者反馈摘要": "Participant feedback summary", "请归纳已授权反馈中的无障碍经验：有效的支持、仍有的障碍和改进建议。去除可能识别参与者的细节。": "Summarize accessibility themes from opted-in feedback: what worked, remaining barriers, and changes for next time. Leave out identifying details.", "保存公开内容": "Save public content", "照片审核": "Photo review", "同意组织者将我的反馈用于匿名公开摘要": "Allow the organizer to use my feedback in an anonymous public summary", "提交现场照片": "Submit an event photo", "照片预览与遮挡": "Photo preview and redaction", "照片文件": "Photo file", "照片遮挡预览": "Redacted photo preview", "左侧": "Left", "右侧": "Right", "中间": "Middle", "上方": "Top", "下方": "Bottom", "撤销手动画的最后一块": "Undo last manual mask", "照片说明与替代文字": "Photo description and alt text", "我已检查照片，遮挡了需要保护的身份信息，并同意提交此版本供组织者复核。": "I checked the photo, covered any identifying details that need protection, and agree to submit this version for organizer review.", "提交处理后的照片": "Submit redacted photo", "活动回顾、反馈与照片": "Event recap, feedback, and photos", "现场照片": "Event photos", "请先收录活动，活动结束后即可维护档案。": "Add an event to the library. Its archive can be updated after it ends.", "活动结束后可维护现场资料。": "Event materials can be added after the event ends.", "暂无参与者同意公开摘要的反馈。": "No participant has opted into a public summary.", "暂不能保存公开反馈摘要，请等待参与者授权。": "Wait for participant consent before saving a public feedback summary.", "公开内容已保存。": "Public content saved.", "本浏览器存储空间不足，未保存。": "Browser storage is full. The changes were not saved.", "暂无待审核照片。": "No photos awaiting review.", "通过并发布": "Approve and publish", "拒绝投稿": "Reject submission", "移除公开照片": "Remove public photo", "照片已发布。": "Photo published.", "照片已移除。": "Photo removed.", "照片已提交，等待组织者审核。": "Photo submitted for organizer review.", "请选择小于 8 MB 的 JPG、PNG 或 WebP 图片。": "Choose a JPG, PNG, or WebP image under 8 MB.", "无法读取图片。": "Could not read the image.", "检测未圈出人脸，请检查图片并按需手动遮挡。": "No faces were detected. Review the photo and add masks where needed.", "请填写照片说明并确认已检查照片。": "Describe the photo and confirm you have reviewed it.", "等待审核": "Awaiting review", "已公开": "Public", "已添加遮挡。": "Mask added.", "已撤销最后一块手动遮挡。": "Last manual mask removed.", "已达到本场活动的照片演示上限。": "This event has reached its demo photo limit."});
 Object.assign(en,{"请从无障碍参与的角度写：哪个环节可能有障碍，增加什么支持能帮助你参与？例如，能否提供字幕或无台阶路线。请勿填写姓名、诊断或联系方式。": "Focus on accessibility: where might you encounter a barrier, and what would help you take part? For example, ask about captions or a step-free route. Leave out names, diagnoses and contact details.", "请从无障碍体验的角度写：哪些支持实际有效？哪些环节仍有障碍？下次可以怎样改？请勿填写个人资料。": "Focus on accessibility: what support helped, what barriers remained, and what should change next time? Leave out personal details.", "请从无障碍角度回顾：实际提供了哪些支持，哪些有效，哪些需要改进？例如对照原计划，说明字幕、路线或互动安排是否落实。": "Review accessibility: what support was delivered, what worked, and what needs to improve? For example, compare captions, routes, or participation arrangements with your original plan."});
 Object.assign(en,{"参与者功能": "Participant tools", "选择要反馈的活动": "Choose an event for feedback", "先输入活动编号。查看档案中的无障碍支持后，即可提交活动前建议或活动后反馈。": "Enter the event ID. Review its accessibility support, then send pre-event suggestions or post-event feedback.", "为此活动提交反馈": "Give feedback on this event"});
 Object.assign(en,{"周边影响与提前提醒": "Impact on nearby students and advance notices", "考虑未参加活动的同学。扩声、低频振动、强光、闪烁或投影外溢，会不会影响附近的学习、休息或通行？": "Consider students who are not attending. Could amplified sound, vibration, bright or flashing lights, or projected light affect nearby study, rest, or travel?", "减缓后是否仍有周边影响": "Will any impact remain after mitigation?", "待评估": "Assessment pending", "预计无明显影响": "No significant impact expected", "仍有影响，需提前提醒": "Impact remains; advance notice needed", "计划采取的减缓措施": "Planned mitigation", "例如降低音量、调整扬声器或灯光朝向、关闭频闪，或避开自习及休息时段。": "For example, lower sound levels, redirect speakers or lights, disable strobes, or avoid study and rest hours.", "受影响区域": "Affected areas", "预计影响时段": "Expected impact period", "可填写比活动时段更准确的时间，例如彩排或设备测试时段。留空时使用活动时段。": "Specify a narrower or different period, such as rehearsal or equipment testing. Leave blank to use the event time.", "提前提醒内容": "Advance notice text", "说明仍会出现的刺激或干扰、频率或持续时间，以及可避开的时段或路线。提醒会显示在活动档案中。": "Describe the remaining effects, when or how long they may occur, and any times or routes people can avoid. The notice appears in the event profile.", "同时加入校园提醒（仅当前浏览器）": "Also post to campus notices in the Accessibility Hub", "校园活动提前提醒": "Campus event notices", "请填写计划采取的减缓措施。": "Describe your planned mitigation.", "请填写受影响区域。": "Enter the affected areas.", "请填写提前提醒内容。": "Enter the advance notice text.", "已加入校园活动提前提醒。": "Added to campus event notices.", "校园提醒未保存，请稍后重试。": "The campus notice could not be saved. Try again."});
@@ -1277,12 +1273,15 @@ Object.assign(en,{"实际支持或当前限制": "Actual support or current limi
 Object.assign(en,{"用设备端 AI 复核": "Review with on-device AI", "已按本地规则检查。可展开各项查看依据和拟公开草稿。": "Local checks complete. Expand an item to review its evidence and draft wording.", "此设备暂无法使用内置 AI，已保留本地规则的检查结果。": "On-device AI is unavailable. The local checks are still available.", "正在使用设备端 AI 检查策划信息。": "On-device AI is reviewing the event information.", "设备端 AI 检查完成。请核对依据后采用。": "On-device AI review complete. Check the evidence before accepting a draft.", "材料中找到的支持": "Support documented in the event information", "材料中找到的限制": "Limitation documented in the event information", "材料未说明，请核实。": "The event information does not say. Please verify.", "拟公开草稿": "Proposed public wording", "采用草稿并确认": "Accept and confirm draft", "材料依据": "Evidence from the source", "已采用草稿，可编辑后发布。": "Draft accepted. You can edit it before publishing."});
 Object.assign(en,{'用于无障碍检查':'Use for accessibility review','未识别到表单字段，仍可用原文检查支持和限制。':'No form fields were found. The source text can still be reviewed for support and limitations.','策划案原文已加入检查依据。':'The event plan has been added as review evidence.'});
 Object.assign(en,{"复核流程": "Review workflow", "检查支持与限制": "Check support and limitations", "根据活动资料核对无障碍支持与限制。": "Check the event materials for accessibility support and limitations.", "匹配资源与方案": "Match resources and alternatives", "支持不足时，按剩余预算找资源或替代方案。": "If support is limited, find resources or alternatives within the remaining budget.", "确认并公开": "Confirm and publish", "确认支持与限制后发布档案，再收集参与者需求和建议。": "Confirm support and limitations, publish the profile, and collect participant requests and suggestions.", "总预算": "Budget", "预计支出": "Planned spending", "未填写": "Not entered", "超出预算": "Over budget", "剩余预算": "Remaining budget", "答复参与者": "Reply to participant", "答复状态": "Reply status", "可提供": "Can provide", "部分可提供": "Can partly provide", "暂无法提供": "Cannot provide for now", "仍在协调": "Still arranging", "给参与者的答复": "Reply to the participant", "发送答复": "Send reply", "答复已发送至参与者的收件箱。": "Reply sent to the participant inbox.", "还没有收到组织者的答复。": "No replies from organizers yet.", "组织者答复": "Organizer reply", "我的原始需求": "My original request", "回复仅发送给提交这条需求的演示账号。": "The reply goes to the demo account that submitted this request."});
-Object.assign(en,{"紧急联络": "Emergency contacts", "关闭": "Close", "联络类别": "Contact categories", "医疗": "Medical", "心理支持": "Mental health", "校园安保": "Campus security", "设施联络": "Facilities", "返回联络分类": "Back to contact categories", "覆盖时间": "Service hours", "服务范围": "What the service covers", "官网核对日期": "Official sources checked", "备用渠道": "Alternative channels", "核验来源": "Official sources", "电话由设备拨号和接听。邮件可收发文字，回复时间以校方为准。紧急情况请使用电话渠道。": "Your device handles calls. Email supports written replies, with response times set by the university. Use a phone channel in urgent situations.", "文字沟通与朗读": "Written communication and read aloud", "输入或粘贴要朗读的文字": "Enter or paste text to read aloud", "可把文字展示给现场人员，或点击朗读。": "Show the text to someone nearby or read it aloud.", "朗读文字": "Speak message", "停止朗读": "Stop speaking", "在邮件应用中打开草稿": "Open draft in email app", "请先输入文字。": "Enter some text first.", "此设备暂不支持朗读。": "Read aloud is not available on this device.", "已打开设备朗读。": "Read aloud started.", "已停止朗读。": "Read aloud stopped.", "校园协助请求": "Campus assistance request"});
+Object.assign(en,{"紧急联络": "Emergency contacts", "关闭": "Close", "联络类别": "Contact categories", "医疗": "Medical", "心理支持": "Mental health", "校园安保": "Campus security", "设施联络": "Facilities", "返回联络分类": "Back to contact categories", "覆盖时间": "Service hours", "服务范围": "What the service covers", "官网核对日期": "Official sources checked", "备用渠道": "Alternative channels", "核验来源": "Official sources", "电话由设备拨号和接听。邮件可收发文字，回复时间以校方为准。紧急情况请使用电话渠道。": "Your device handles calls. Email supports written replies, with response times set by the university. Use a phone channel in urgent situations.", "文字沟通与朗读": "Written communication and read aloud", "朗读文字": "Speak message", "停止朗读": "Stop speaking", "在邮件应用中打开草稿": "Open draft in email app", "请先输入文字。": "Enter some text first.", "此设备暂不支持朗读。": "Read aloud is not available on this device.", "已打开设备朗读。": "Read aloud started.", "已停止朗读。": "Read aloud stopped.", "校园协助请求": "Campus assistance request"});
 Object.assign(en,{"用两份活动策划案试跑": "Try two event plans", "直接载入原始策划案并检查。待定日期和时间可留空。": "Review the original plans. Unknown dates and times can stay blank.", "检查性同意工作坊": "Review the consent workshop", "检查哈姆龙特戏剧社秋日剧场": "Review the theatre club’s autumn performance", "请先填写活动名称、场地、形式、主办方和有效的日期与时间，再发布。": "Before publishing, enter an event name, venue, format, host, and valid date and time.", "检查可先进行。日期和时间确认后才能发布。": "You can review now. Confirm the date and time before publishing.", "阶梯教室的轮椅席、无台阶入口和到达路线未写明，请现场核实。": "The plan does not specify wheelchair spaces or step-free access to the tiered classroom. Verify the entrance and route.", "小剧场、讲座和讨论如何让参与者获取台词或提问，材料尚未说明，请核实。": "The plan does not describe access to dialogue or questions during the performance, talk and discussion. Please verify.", "场地小、使用简易座椅。请核实无台阶入口、轮椅席、座椅靠背及通道宽度。": "The venue is small and uses simple chairs. Verify step-free access, wheelchair spaces, backrests, and aisle widths.", "周六与周日是两场晚场，开演时间待定。发布前需确认每场的日期和时间。": "Saturday and Sunday are separate evening performances. Confirm the date and time of each before publishing."});
 Object.assign(en,{"检查戏剧社秋日剧场 周六场": "Review the autumn theatre event Saturday", "检查戏剧社秋日剧场 周日场": "Review the autumn theatre event Sunday", "两场均为 19:00–20:30，含 30 分钟映后谈。预算 3000 元为两场合计。": "Both performances run 19:00–20:30, including a 30-minute discussion. The CNY 3,000 budget covers both."});
 Object.assign(en,{"原文有多场。保留全部识别日期，每次选择一场填入活动表单。": "The source lists multiple dates. All are kept in the preview. Choose one per event form.", "选择本次使用的场次": "Choose a performance for this form", "编辑提取结果": "Edit extracted details", "完成编辑": "Done editing", "请选择要填入表单的场次。": "Choose a performance before applying the extracted details.", "请输入有效的时分或预算。": "Enter a valid time or budget.", "编辑结果已保存，可应用到活动表单。": "Edits saved. Apply them to fill the event form."});
 Object.assign(en,{'主办方分类':'Host category','主办方名称':'Host name','按名称识别':'Infer from the host name'});
-Object.assign(en,{'如果你不方便开口，可以输入想说的话，让设备朗读给对方听。':'If speaking is difficult or inconvenient, you can type your message and let your device say it for you.'});
+Object.assign(en,{
+  '不便开口时，输入你想说的话，可以出示文字，也可以选择「朗读文字」播放语音。':'If speaking is difficult or inconvenient, type your message. You can show it to someone or select “Speak message” to read it aloud.',
+  '想说的话':'Your message'
+});
 Object.assign(en,{'已确认当前活动信息，可以继续生成检查建议。':'Current event details confirmed. You can now generate the checks.'});
 let language='zh-CN';
 let profileEvent=null;
@@ -1461,13 +1460,7 @@ function renderLibraryView(){
   if(librarySection==='resources'&&sharedLibraryMode==='enabled'){
     void refreshSharedResources().then(()=>renderResourceSuggestions()).catch(()=>{});
   }
-  if(librarySection==='events'&&sharedLibraryMode==='enabled'){
-    void refreshSharedLibrary().then(()=>{
-      if(libraryOpen&&librarySection==='events')renderLibrary();
-    }).catch(()=>{
-      if(libraryOpen&&librarySection==='events')setText('library-status','云库暂无法连接，请稍后重试。');
-    });
-  }
+  if(librarySection==='events'&&sharedLibraryMode==='enabled')void searchSharedLibrary('events');
 }
 Object.assign(en,{'查询校园活动与资源':'Search campus events and resources','查询校园活动':'Search campus events','查询校园资源':'Search campus resources','返回云库查询页面':'Back to Hub search','上报资源问题':'Report a resource issue'});
 byId('library-query-entry').onclick=()=>showLibrarySection('query');
@@ -1594,13 +1587,49 @@ try{
   }
 }catch{}
 let resourceRefresh;
+async function fetchSharedLibraryData(section){
+  for(let attempt=0;attempt<2;attempt++){
+    const controller=new AbortController();
+    const timeout=setTimeout(()=>controller.abort(),15000);
+    try{
+      const response=await fetch('/api/library/'+section,{signal:controller.signal});
+      if(response.ok)return await response.json();
+      if(attempt===0&&[502,504].includes(response.status))continue;
+      const data=response.status===503?await response.json().catch(()=>null):null;
+      if(controller.signal.aborted)throw Error('library_timeout');
+      throw Error(data?.code||'library_unavailable');
+    }catch(error){
+      if(attempt===0&&(controller.signal.aborted||error instanceof TypeError))continue;
+      if(controller.signal.aborted)throw Error('library_timeout');
+      if(error instanceof TypeError)throw Error('library_network');
+      throw error;
+    }finally{
+      clearTimeout(timeout);
+    }
+  }
+}
+
+async function searchSharedLibrary(section){
+  setText('library-status','正在连接云库…');
+  try{
+    await (section==='events'?refreshSharedLibrary():refreshSharedResources());
+    if(libraryOpen&&librarySection===section)renderLibrary();
+  }catch(error){
+    if(!libraryOpen||librarySection!==section)return;
+    const messages={
+      library_unconfigured:'线上服务尚未配置共享云库。',
+      library_timeout:'云库响应超时，请点击「查询」重试。',
+      library_network:'暂时无法连接云库，请检查网络后点击「查询」重试。'
+    };
+    setText('library-status',messages[error.message]||'云库服务暂时不可用，请稍后点击「查询」重试。');
+  }
+}
+
 function refreshSharedResources(){
   if(sharedLibraryMode!=='enabled')return Promise.resolve();
   if(!resourceRefresh){
     resourceRefresh=(async()=>{
-      const response=await fetch('/api/library/resources',{signal:AbortSignal.timeout(12000)});
-      if(!response.ok)throw Error('Shared resources unavailable');
-      const data=await response.json();
+      const data=await fetchSharedLibraryData('resources');
       if(!Array.isArray(data.resources))throw Error('Invalid shared resource response');
       const next={added:[],removed:[]};
       for(const key of Object.keys(inventory))delete inventory[key];
@@ -1640,9 +1669,7 @@ function refreshSharedLibrary(){
   if(sharedLibraryMode!=='enabled')return Promise.resolve();
   if(!libraryRefresh){
     libraryRefresh=(async()=>{
-      const response=await fetch('/api/library/events',{signal:AbortSignal.timeout(12000)});
-      if(!response.ok)throw Error('Shared library unavailable');
-      const {events}=await response.json();
+      const {events}=await fetchSharedLibraryData('events');
       if(!Array.isArray(events))throw Error('Invalid shared library response');
       libraryEvents.splice(0,libraryEvents.length,...events);
     })().finally(()=>{libraryRefresh=null;});
@@ -1650,6 +1677,11 @@ function refreshSharedLibrary(){
   return libraryRefresh;
 }
 Object.assign(en,{
+  '正在连接云库…':'Connecting to the shared library…',
+  '线上服务尚未配置共享云库。':'The shared library has not been configured for this site.',
+  '云库响应超时，请点击「查询」重试。':'The shared library timed out. Select Search to retry.',
+  '暂时无法连接云库，请检查网络后点击「查询」重试。':'Could not connect to the shared library. Check your connection and select Search to retry.',
+  '云库服务暂时不可用，请稍后点击「查询」重试。':'The shared library is temporarily unavailable. Select Search to retry in a moment.',
   '正在上传活动档案。':'Uploading the event profile.',
   '云库暂无法连接，请稍后重试。':'The shared library is unavailable. Try again later.',
   '资源保存在共享云库。报障工单保存在当前浏览器。':'Resources are stored in the shared hub. Reports are stored in this browser.',
@@ -2319,6 +2351,7 @@ function renderLibrary(){
     count++;
   }
   if(count) byId('library-status').textContent=language==='en'?count+' results':count+' 条结果';
+  else if(events&&sharedLibraryMode==='unconfigured')setText('library-status','线上服务尚未配置共享云库。');
   else {
     setText('library-status','未找到匹配结果。');
     if(!events){
@@ -2404,22 +2437,9 @@ byId('library-search').onsubmit=async event=>{
     resourceSearchSubmitted=true;
     resourceSuggestionsOpen=false;
     renderResourceSuggestions();
-    try{await refreshSharedResources();}
-    catch{
-      if(libraryOpen&&librarySection==='resources')setText('library-status','云库暂无法连接，请稍后重试。');
-      return;
-    }
-    if(!libraryOpen||librarySection!=='resources'||!resourceSearchSubmitted)return;
   }
-  renderLibrary();
-  if(librarySection==='events'&&sharedLibraryMode==='enabled'){
-    try{
-      await refreshSharedLibrary();
-      if(libraryOpen&&librarySection==='events')renderLibrary();
-    }catch{
-      if(libraryOpen&&librarySection==='events')setText('library-status','云库暂无法连接，请稍后重试。');
-    }
-  }
+  if(sharedLibraryMode==='enabled')await searchSharedLibrary(librarySection);
+  else renderLibrary();
 };
 for(const id of ['library-format','library-host','library-support'])byId(id).addEventListener('change',renderLibrary);
 for(const [id,event] of [['library-resource-category','change'],['library-query','input']]){
@@ -2621,11 +2641,15 @@ function closePhotoEditor(){
 }
 function photoDetector(){
   if(!detectorPromise){
-    const assets='https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.21';
+    const standalone=location.protocol==='file:';
+    const assets=standalone?'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.21':'/photo-detection';
+    const model=standalone
+      ?'https://storage.googleapis.com/mediapipe-models/face_detector/blaze_face_short_range/float16/1/blaze_face_short_range.tflite'
+      :assets+'/blaze_face_short_range.tflite';
     detectorPromise=import(assets+'/vision_bundle.mjs').then(async ({FilesetResolver,FaceDetector})=>{
       const vision=await FilesetResolver.forVisionTasks(assets+'/wasm');
       return FaceDetector.createFromOptions(vision,{
-        baseOptions:{modelAssetPath:'https://storage.googleapis.com/mediapipe-models/face_detector/blaze_face_short_range/float16/latest/blaze_face_short_range.tflite'},
+        baseOptions:{modelAssetPath:model},
         runningMode:'IMAGE',minDetectionConfidence:.45
       });
     }).catch(error=>{detectorPromise=null;throw error;});
@@ -2634,16 +2658,64 @@ function photoDetector(){
 }
 async function detectPhotoFaces(image){
   let timeout;
+  let detector;
   try{
-    const detector=await Promise.race([photoDetector(),new Promise((_,reject)=>{
-      timeout=setTimeout(()=>reject(Error('Detection unavailable')),9000);
+    detector=await Promise.race([photoDetector(),new Promise((_,reject)=>{
+      timeout=setTimeout(()=>reject(Error('Detection unavailable')),20000);
     })]);
-    return detector.detect(image).detections.map(result=>result.boundingBox);
   }finally{clearTimeout(timeout);}
+  const faces=[];
+  function scan(canvas,offsetX,offsetY){
+    for(const {boundingBox} of detector.detect(canvas).detections){
+      if(!boundingBox)continue;
+      const {originX,originY,width,height}=boundingBox;
+      if(![originX,originY,width,height].every(Number.isFinite)||width<=0||height<=0)continue;
+      const box={left:originX+offsetX,top:originY+offsetY,right:originX+offsetX+width,bottom:originY+offsetY+height};
+      const match=faces.find(face=>{
+        const overlapWidth=Math.max(0,Math.min(face.right,box.right)-Math.max(face.left,box.left));
+        const overlapHeight=Math.max(0,Math.min(face.bottom,box.bottom)-Math.max(face.top,box.top));
+        const faceArea=(face.right-face.left)*(face.bottom-face.top);
+        return overlapWidth*overlapHeight>=.7*Math.min(faceArea,width*height);
+      });
+      if(match){
+        match.left=Math.min(match.left,box.left);
+        match.top=Math.min(match.top,box.top);
+        match.right=Math.max(match.right,box.right);
+        match.bottom=Math.max(match.bottom,box.bottom);
+      }else faces.push(box);
+    }
+  }
+  scan(image,0,0);
+  // Overlapping crops make faces in the background larger for the detector.
+  if(Math.max(image.width,image.height)>=700){
+    const tile=document.createElement('canvas');
+    const divisions=Math.min(image.width,image.height)>=1000?3:2;
+    const fraction=divisions===3?.45:.6;
+    tile.width=Math.ceil(image.width*fraction);
+    tile.height=Math.ceil(image.height*fraction);
+    const context=tile.getContext('2d');
+    for(let row=0;row<divisions;row++){
+      for(let column=0;column<divisions;column++){
+        const x=Math.round(column*(image.width-tile.width)/(divisions-1));
+        const y=Math.round(row*(image.height-tile.height)/(divisions-1));
+        context.drawImage(image,x,y,tile.width,tile.height,0,0,tile.width,tile.height);
+        scan(tile,x,y);
+      }
+    }
+  }
+  return faces;
 }
 Object.assign(en,{
-  '将一张照片拖到这里，或点击下方的选择文件。':'Drop one photo here or choose a file below.',
-  '请一次拖入一张照片。':'Drop one photo at a time.'
+  '添加有权提交的照片后，系统会在浏览器内自动检测并遮挡人脸。':'Add a photo you can share. Your browser will automatically detect and cover faces.',
+  '将照片拖到这里，或点击下方的选择文件。':'Drop a photo here or choose a file below.',
+  '请逐个拖入照片。':'Drop photos individually.',
+  '在预览图上拖出矩形，可补遮漏检的人脸、姓名牌等信息。':'Drag a rectangle on the preview to cover missed faces, name badges or other details.',
+  '正在自动检测并遮挡人脸…':'Automatically detecting and covering faces…',
+  '自动打码暂未完成。可重试，或在预览中手动补遮。':'Automatic masking could not finish. Retry or cover areas manually in the preview.',
+  '重试自动打码':'Retry automatic masking',
+  '我同意将处理后的照片提交给组织者复核。':'I agree to submit the processed photo for organizer review.',
+  '我已确认需要保护的信息已遮挡，同意提交给组织者复核。':'I confirm that identifying information has been covered and agree to submit the photo for organizer review.',
+  '请填写照片说明并确认提交。':'Enter a photo description and confirm submission.'
 });
 function mountPhotoEditor(holder,id){
   if(photoEditor?.holder===holder&&photoEditor.id===id)return;
@@ -2653,11 +2725,18 @@ function mountPhotoEditor(holder,id){
   const editor={holder,panel,id};
   photoEditor=editor;
   translateTree(holder);
+  panel.addEventListener('toggle',()=>{
+    if(panel.open)void photoDetector().catch(()=>{});
+  });
   const canvas=byId('photo-canvas');
   const box=byId('photo-preview');
   const photoForm=byId('photo-form');
   const confirm=byId('photo-confirm');
+  const undo=byId('undo-mask');
+  const retry=byId('retry-photo-detection');
+  const photoFile=byId('photo-file');
   const original=document.createElement('canvas');
+  let detectionImage;
   let automatic=[],manual=[],start=null,revision=0,ready=false,scanning=false;
   function redraw(){
     const context=canvas.getContext('2d');
@@ -2665,20 +2744,65 @@ function mountPhotoEditor(holder,id){
     context.fillStyle='#121212';
     for(const [x,y,w,h] of [...automatic,...manual])context.fillRect(x,y,w,h);
     confirm.checked=false;
+    undo.disabled=!manual.length;
   }
   function addMask(rect){
     manual.push(rect);
     redraw();
     setText('photo-status','已添加遮挡。');
   }
-  const photoFile=byId('photo-file');
+  async function scanPhoto(current){
+    scanning=true;
+    start=null;
+    if(document.activeElement===retry)photoFile.focus();
+    retry.hidden=true;
+    box.hidden=true;
+    setText('photo-status','正在自动检测并遮挡人脸…');
+    try{
+      const faces=await detectPhotoFaces(detectionImage);
+      if(photoEditor!==editor||current!==revision)return;
+      const scaleX=canvas.width/detectionImage.width;
+      const scaleY=canvas.height/detectionImage.height;
+      automatic=faces.map(({left,top,right,bottom})=>{
+        const width=right-left;
+        const height=bottom-top;
+        return [(left-width*.2)*scaleX,(top-height*.3)*scaleY,width*1.4*scaleX,height*1.6*scaleY];
+      });
+      detectionImage=null;
+      if(automatic.length){
+        byId('photo-status').textContent=language==='en'
+          ? 'Automatically covered '+automatic.length+' detected face(s). The organizer will review the submitted photo.'
+          : '已自动遮挡 '+automatic.length+' 处检测到的人脸。提交后由组织者复核。';
+      }else setText('photo-status','检测未圈出人脸，请检查图片并按需手动遮挡。');
+    }catch{
+      if(photoEditor!==editor||current!==revision)return;
+      retry.hidden=false;
+      setText('photo-status','自动打码暂未完成。可重试，或在预览中手动补遮。');
+    }finally{
+      if(photoEditor===editor&&current===revision){
+        setText('photo-confirm-label',automatic.length
+          ?'我同意将处理后的照片提交给组织者复核。'
+          :'我已确认需要保护的信息已遮挡，同意提交给组织者复核。');
+        redraw();
+        scanning=false;
+        box.hidden=false;
+      }
+    }
+  }
+  retry.onclick=()=>{
+    if(ready&&!scanning&&detectionImage)void scanPhoto(revision);
+  };
   async function previewPhoto(file){
     const current=++revision;
     ready=false;
     scanning=false;
     box.hidden=true;
+    retry.hidden=true;
+    detectionImage=null;
+    start=null;
     automatic=[];
     manual=[];
+    setText('photo-status','');
     if(!file)return;
     if(!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size>8_000_000){
       setText('photo-status','请选择小于 8 MB 的 JPG、PNG 或 WebP 图片。');
@@ -2690,38 +2814,21 @@ function mountPhotoEditor(holder,id){
       const ratio=Math.min(1,900/Math.max(bitmap.width,bitmap.height));
       original.width=canvas.width=Math.max(1,Math.round(bitmap.width*ratio));
       original.height=canvas.height=Math.max(1,Math.round(bitmap.height*ratio));
-      const context=original.getContext('2d');
-      context.fillStyle='#ffffff';
-      context.fillRect(0,0,original.width,original.height);
-      context.drawImage(bitmap,0,0,original.width,original.height);
-      bitmap.close();
-      redraw();
-      ready=true;
-      scanning=true;
-      photoForm.querySelector('[type=submit]').disabled=true;
-      box.hidden=false;
-      setText('photo-status','正在本地检测人脸，请稍候。');
       try{
-        const faces=await detectPhotoFaces(original);
-        if(photoEditor!==editor||current!==revision)return;
-        automatic=faces.filter(Boolean).map(face=>{
-          const {originX:x,originY:y,width:w,height:h}=face;
-          return [x-w*.2,y-h*.3,w*1.4,h*1.6];
-        });
-        redraw();
-        if(automatic.length){
-          byId('photo-status').textContent=language==='en'
-            ? 'Covered '+automatic.length+' detected face(s). Please review the photo.'
-            : '已遮挡 '+automatic.length+' 处检测到的人脸，请检查整张照片。';
-        }else setText('photo-status','检测未圈出人脸，请检查图片并按需手动遮挡。');
-      }catch{
-        if(photoEditor===editor&&current===revision)setText('photo-status','暂无法自动检测，请手动遮挡并复核。');
+        const scanRatio=Math.min(1,1800/Math.max(bitmap.width,bitmap.height));
+        detectionImage=document.createElement('canvas');
+        detectionImage.width=Math.max(1,Math.round(bitmap.width*scanRatio));
+        detectionImage.height=Math.max(1,Math.round(bitmap.height*scanRatio));
+        const context=detectionImage.getContext('2d');
+        context.fillStyle='#ffffff';
+        context.fillRect(0,0,detectionImage.width,detectionImage.height);
+        context.drawImage(bitmap,0,0,detectionImage.width,detectionImage.height);
+        original.getContext('2d').drawImage(detectionImage,0,0,original.width,original.height);
       }finally{
-        if(photoEditor===editor&&current===revision){
-          scanning=false;
-          photoForm.querySelector('[type=submit]').disabled=false;
-        }
+        bitmap.close();
       }
+      ready=true;
+      await scanPhoto(current);
     }catch{
       if(photoEditor===editor&&current===revision)setText('photo-status','无法读取图片。');
     }
@@ -2730,7 +2837,7 @@ function mountPhotoEditor(holder,id){
   bindDocumentDrop(byId('photo-drop'),files=>{
     if(!files.length)return;
     if(files.length!==1){
-      setText('photo-status','请一次拖入一张照片。');
+      setText('photo-status','请逐个拖入照片。');
       return;
     }
     photoFile.files=files;
@@ -2756,10 +2863,7 @@ function mountPhotoEditor(holder,id){
     addMask([Math.min(x,startX),Math.min(y,startY),Math.abs(x-startX),Math.abs(y-startY)]);
   };
   canvas.onpointercancel=()=>{start=null;};
-  byId('add-mask').onclick=()=>{
-    addMask([Number(byId('mask-column').value)*canvas.width/3,Number(byId('mask-row').value)*canvas.height/3,canvas.width/3,canvas.height/3]);
-  };
-  byId('undo-mask').onclick=()=>{
+  undo.onclick=()=>{
     if(!manual.length)return;
     manual.pop();
     redraw();
@@ -2773,7 +2877,7 @@ function mountPhotoEditor(holder,id){
     if(!linked||!feedbackAvailability(linked).after)return;
     const description=byId('photo-alt').value.trim();
     if(!description||!confirm.checked){
-      setText('photo-status','请填写照片说明并确认已检查照片。');
+      setText('photo-status','请填写照片说明并确认提交。');
       (description?confirm:byId('photo-alt')).focus();
       return;
     }
@@ -2788,6 +2892,8 @@ function mountPhotoEditor(holder,id){
       return;
     }
     ready=false;
+    detectionImage=null;
+    retry.hidden=true;
     original.width=canvas.width=1;
     box.hidden=true;
     photoForm.reset();
