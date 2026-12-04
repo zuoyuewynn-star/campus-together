@@ -1,6 +1,9 @@
 **
 !Dockerfile
 !doubao-server.cjs
+!assets/
+!assets/photo-detection/
+!assets/photo-detection/**
 !outputs/
 !outputs/校园同行 Campus Together 竞赛原型.html
 !outputs/校园全景接入测试.html
