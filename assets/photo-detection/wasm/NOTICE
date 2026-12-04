@@ -1,0 +1,10 @@
+The files in this directory provide browser-based photo face detection.
+
+MediaPipe Tasks Vision 0.10.21
+https://registry.npmjs.org/@mediapipe/tasks-vision/-/tasks-vision-0.10.21.tgz
+
+MediaPipe BlazeFace Short Range model, float16, version 1
+https://storage.googleapis.com/mediapipe-models/face_detector/blaze_face_short_range/float16/1/blaze_face_short_range.tflite
+
+These upstream files are distributed under the Apache License, Version 2.0.
+See LICENSE.
