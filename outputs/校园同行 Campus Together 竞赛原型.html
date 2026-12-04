@@ -1442,9 +1442,13 @@ function showLibrarySection(section){
 function renderLibraryView(){
   byId('public-library').dataset.section=librarySection||'';
   const fromReview=role==='organizer'&&['report','resources'].includes(librarySection)&&libraryReturnFocus?.closest('#checklist');
-  byId('leave-library').hidden=!fromReview&&role!=='participant'&&Boolean(librarySection);
-  setText('leave-library',fromReview?'返回检查页':role==='participant'?'返回参与者页面':'返回');
-  byId('library-back').hidden=!librarySection||Boolean(fromReview);
+  const reportReturn=librarySection==='report'&&{
+    organizer:'返回组织者页面',
+    participant:'返回参与者页面'
+  }[role];
+  byId('leave-library').hidden=!reportReturn&&!fromReview&&role!=='participant'&&Boolean(librarySection);
+  setText('leave-library',reportReturn||(fromReview?'返回检查页':role==='participant'?'返回参与者页面':'返回'));
+  byId('library-back').hidden=!librarySection||Boolean(fromReview&&!reportReturn);
   byId('library-entrance').hidden=Boolean(librarySection);
   byId('library-details').hidden=!librarySection;
   byId('library-query-options').hidden=librarySection!=='query';
@@ -1490,14 +1494,17 @@ byId('attended-report-link').onclick=()=>openPublicLibrary('report');
 byId('organizer-report-link').onclick=()=>openPublicLibrary('report');
 byId('leave-library').onclick=()=>{
   libraryOpen=false;
+  const participantReportHome=role==='participant'&&librarySection==='report';
   const openedFromReport=libraryReturnFocus===byId('attended-report-link');
-  const returnToAttendance=addingAttendedEvent||openedFromReport;
+  const returnToAttendance=!participantReportHome&&(addingAttendedEvent||openedFromReport);
   addingAttendedEvent=false;
   if(role==='participant')participantView=returnToAttendance?'feedback':'lookup';
   renderRole(false);
-  if(role==='participant')byId(openedFromReport?'attended-report-link':returnToAttendance?'add-attended-event':'participant-library-link').focus();
+  if(participantReportHome)byId('lookup-title').focus();
+  else if(role==='participant')byId(openedFromReport?'attended-report-link':returnToAttendance?'add-attended-event':'participant-library-link').focus();
   else if(libraryReturnFocus instanceof HTMLElement&&libraryReturnFocus.isConnected)libraryReturnFocus.focus();
 };
+en['返回组织者页面']='Back to organizer workspace';
 en['返回参与者页面']='Back to participant page';
 en['返回检查页']='Back to the review';
 en['发现校园无障碍资源有故障、库存不足，或云库未收录所需资源时，可以在这里上报。']='Report broken accessibility equipment, low stock, or resources missing from the library.';
@@ -4715,16 +4722,27 @@ function evidenceLine(parent,label,value){
 function hasPhysicalAccessDetail(text){
   return /校巴|公交站|下车点|步道|通行路线|到达路线|入口|出入口|台阶|坡道|门槛|门宽|电梯|楼层|轮椅|助行|预留座位|座位通道|出口通道|无障碍洗手间|shuttle|bus stop|accessible route|arrival route|entrance|step.free|stairs|ramp|threshold|doorway|lift\b|elevator|wheelchair|reserved seat|exit route|accessible restroom/i.test(text);
 }
-function renderReviewPriorities(priorities){
+function physicalAccessClue(text){
+  return /换场|改(?:场地|教室|到|至|用)|更换场地|改换场地|层楼|阶梯|入口|出入口|台阶|楼梯|上楼|坡道|门槛|门宽|电梯|轮椅|助行|无障碍|预留座位|座位通道|出口通道|跨楼层|换楼|tiered|room change|change of venue|(?:venue|room) (?:changed|moved)|stairs|entrance|ramp|threshold|doorway|lift\b|elevator|wheelchair|step.free|accessible route|reserved seat|exit route|accessible restroom/i.test(text);
+}
+function reviewSourceExcerpt(value,source,maxLength){
+  const quote=typeof value==='string'?value.trim():'';
+  return quote&&quote.length<=maxLength&&source.includes(quote)?quote:'';
+}
+function reviewEvidenceText(evidence){
+  return language==='en'?'Source excerpt “'+evidence+'”':'材料依据「'+evidence+'」';
+}
+function renderReviewPriorities(priorities,source=''){
   const list=byId('review-priorities-list');
   list.replaceChildren();
   const seen=new Set();
   for(const item of Array.isArray(priorities)?priorities.slice(0,3):[]){
     const action=typeof item?.action==='string'?item.action.trim().slice(0,100):'';
     const reason=typeof item?.reason==='string'?item.reason.trim().slice(0,140):'';
-    if(!action||!reason||seen.has(action)||!Number.isInteger(item.index)||!dimensions[item.index])continue;
+    const evidence=reviewSourceExcerpt(item?.evidence,source,120);
+    if(!action||!reason||!evidence||seen.has(action)||!Number.isInteger(item.index)||!dimensions[item.index])continue;
     if(item.index===0){
-      if(!hasPhysicalAccessDetail(action))continue;
+      if(!hasPhysicalAccessDetail(action)||!physicalAccessClue(evidence))continue;
       const event=data();
       if(hasConfirmedVenue(event)&&hasStaleVenueWording(action+' '+reason))continue;
     }
@@ -4740,6 +4758,8 @@ function renderReviewPriorities(priorities){
     };
     const detail=element('p',reason,row);
     detail.className='help';
+    const basis=element('p',reviewEvidenceText(evidence),row);
+    basis.className='help';
   }
   byId('review-priorities').hidden=!list.childElementCount;
 }
@@ -4750,10 +4770,12 @@ function renderEvidence(){
     if(!box)return;
     box.replaceChildren();
     const initial=byId('review-initial-'+index);
-    const candidate=finding.preliminary||(finding.fromAI&&(finding.support||finding.limitation));
-    const preliminary=index===0&&!hasPhysicalAccessDetail(candidate||'')?'':candidate;
+    const preliminary=finding.preliminary;
     initial.hidden=!preliminary;
-    initial.textContent=preliminary?t('AI 初评（可核对）')+' · '+preliminary:'';
+    initial.textContent=preliminary?t('AI 初评（可核对）')+' '+preliminary:'';
+    if(preliminary&&finding.preliminaryEvidence&&finding.preliminaryEvidence!==finding.support&&finding.preliminaryEvidence!==finding.limitation){
+      initial.append(document.createElement('br'),reviewEvidenceText(finding.preliminaryEvidence));
+    }
     const hasEvidence=Boolean(finding.support||finding.limitation);
     const guidance=byId('guidance-'+index);
     guidance.hidden=false;
@@ -4861,7 +4883,7 @@ async function runAIReview(){
       }
       found=result.findings;
       mitigation=result.mitigation;
-      if(revision===analysisRevision&&reviewed)renderReviewPriorities(result.priorities);
+      if(revision===analysisRevision&&reviewed)renderReviewPriorities(result.priorities,source);
       if(revision===analysisRevision&&reviewed&&typeof result.surroundings==='string'&&result.surroundings.trim()){
         const panel=byId('impact-ai-assessment');
         panel.hidden=false;
@@ -4891,9 +4913,8 @@ async function runAIReview(){
     const result=scanEvidence(source);
     for(const item of found){
       if(!Number.isInteger(item?.index)||!result[item.index])continue;
-      const quote=value=>typeof value==='string'&&value.trim()&&value.length<=180&&source.includes(value)?value:'';
-      const support=quote(item.support);
-      const limitation=quote(item.limitation);
+      const support=reviewSourceExcerpt(item.support,source,180);
+      const limitation=reviewSourceExcerpt(item.limitation,source,180);
       if(support||limitation){
         // Use the source-grounded wording whenever the model omits a fact already found locally.
         const fallback=result[item.index];
@@ -4903,17 +4924,20 @@ async function runAIReview(){
           ? item.draft.trim().slice(0,200):'';
         result[item.index]={support:bothSupport,limitation:bothLimit,draft};
       }
-      result[item.index].fromAI=true;
       for(const key of ['supportDraft','limitationDraft']){
         const draft=typeof item[key]==='string'?item[key].trim().slice(0,180):'';
         if(/【[^】]+】|\[[^\]]+\]/.test(draft))result[item.index][key]=draft;
       }
       if(typeof item.preliminary==='string'){
         const preliminary=item.preliminary.trim().slice(0,240);
-        if(item.index===0&&hasConfirmedVenue(data())&&hasStaleVenueWording(preliminary)){
-          result[item.index].preliminary='';
-        }else{
+        const evidence=reviewSourceExcerpt(item.preliminaryEvidence,source,120);
+        const physicalMatch=item.index!==0||(
+          hasPhysicalAccessDetail(preliminary)&&physicalAccessClue(evidence)&&
+          (!hasConfirmedVenue(data())||!hasStaleVenueWording(preliminary))
+        );
+        if(preliminary&&evidence&&physicalMatch){
           result[item.index].preliminary=preliminary;
+          result[item.index].preliminaryEvidence=evidence;
         }
       }
     }
