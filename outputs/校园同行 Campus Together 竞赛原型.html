@@ -498,6 +498,160 @@ header .nav{align-items:center}
   [data-theme="milk-frog"] .milk-frog-scene::after{background:linear-gradient(90deg,transparent 0%,#223b2c55 30%,#223b2c20 88%)}
 }
 </style>
+<style id="workspace-layout">
+#main{--workspace-width:48rem}
+header > .bar{max-inline-size:51rem;padding-block:clamp(12px,2vw,18px)}
+footer{inline-size:min(48rem,calc(100% - 30px));padding-inline:0}
+#main > :is(.hero,#portals,#organizer,#participant,#public-library,#admin,#shared-event-view){
+  max-inline-size:var(--workspace-width);margin-inline:auto
+}
+#main > .hero{margin-block-end:24px;padding:clamp(20px,3.5vw,32px);border-radius:12px}
+#main > .hero h1,.workspace-heading{
+  font-size:clamp(1.65rem,3.3vw,2.1rem);line-height:1.2;overflow-wrap:anywhere
+}
+#main > .hero h1{margin-block-end:6px}
+#main > .hero p{max-inline-size:none}
+#main > .hero p:empty{display:none}
+#main:has(> :is(#organizer,#participant):not([hidden])) > .hero{
+  margin-block-end:clamp(14px,2.5vw,22px);padding:4px 0 0;
+  background:none;border:0;border-radius:0;color:var(--ink)
+}
+#main:has(> :is(#organizer,#participant):not([hidden])) > .hero .hero-copy{
+  max-inline-size:none;text-shadow:none
+}
+#main:has(> :is(#organizer,#participant):not([hidden])) > .hero p{color:var(--muted)}
+#main:has(> :is(#organizer,#participant):not([hidden])) > .hero .milk-frog-scene,
+#main:has(> :is(#public-library,#admin):not([hidden])) > .hero{display:none}
+#portals .portal-card{
+  border-radius:12px;box-shadow:none;gap:10px;padding:clamp(16px,3vw,24px)
+}
+#portals .portal-card p{color:var(--muted)}
+#role-access .actions{align-items:stretch}
+:is(#organizer-nav,.participant-nav){
+  display:grid;grid-template-columns:repeat(var(--workspace-columns,3),minmax(0,1fr));
+  gap:4px 8px;margin:0 0 16px;border-block-end:1px solid var(--line)
+}
+#organizer-nav{--workspace-columns:4}
+:is(#organizer-nav,.participant-nav) button{
+  min-block-size:44px;min-inline-size:0;padding:.55em .65em;
+  border:1px solid transparent;border-block-end:3px solid transparent;border-radius:8px 8px 0 0;
+  background:transparent;color:var(--ink);overflow-wrap:anywhere
+}
+:is(#organizer-nav,.participant-nav) button[aria-pressed="true"]{
+  border-block-end-color:var(--accent);background:var(--pale);color:var(--accent)
+}
+@media(hover:hover){
+  :is(#organizer-nav,.participant-nav) button:enabled:hover{
+    background:var(--pale);color:var(--accent);border-block-end-color:var(--accent)
+  }
+}
+:root:is([data-mode="reader"],[data-mode="easy"]) :is(#organizer-nav,.participant-nav) button{
+  min-block-size:56px
+}
+#organizer-check{max-inline-size:none}
+#main :is(#role-access,#organizer-check > .card,#organizer-feedback,#organizer-library,#participant-content,#public-library,#admin,#shared-event-view){
+  border-radius:12px;box-shadow:none
+}
+#organizer-check .easy-steps{color:var(--muted);margin-block-end:8px}
+#organizer-check #details-title,#organizer-check #review-title{margin-block-end:14px}
+#organizer-check #document-drop{
+  background:var(--pale);border:1px solid var(--line);border-inline-start:3px solid var(--accent);
+  border-radius:8px;padding:12px 16px;margin-block:0 18px
+}
+#organizer-check #document-title{min-block-size:28px}
+:root:is([data-mode="reader"],[data-mode="easy"]) #organizer-check #document-title{min-block-size:44px}
+#organizer-check #event-form > fieldset.item{
+  background:transparent;border:0;border-block-start:1px solid var(--line);border-radius:0;
+  padding:10px 0 0;margin-inline:0
+}
+#organizer-check #event-form > fieldset.item > legend{padding-inline:0 8px;font-weight:700}
+#review-panel #review-priorities{
+  border-radius:8px;border-inline-start:3px solid var(--accent);background:var(--pale);
+  padding:clamp(14px,2.4vw,20px)
+}
+#review-panel #review-priorities-title{margin:0}
+#review-panel #review-priorities-list{margin-block-start:4px}
+#review-panel #review-priorities-list li{padding-block:4px}
+#review-panel #review-priorities .priority-action{min-block-size:44px}
+:root:is([data-mode="reader"],[data-mode="easy"]) #review-panel #review-priorities .priority-action{min-block-size:56px}
+#review-panel .review-overview{margin-block:14px 18px}
+#review-panel #review-budget:not([data-over="true"]){
+  border:0;border-block-end:1px solid var(--line);border-radius:0;padding:8px 0
+}
+#review-panel #review-progress{background:var(--surface);border-radius:8px}
+#review-panel .review-flow-details{margin-block-start:10px}
+#review-panel .review-flow-details > summary{min-block-size:44px;padding-block:9px;line-height:26px}
+#review-panel .review-flow{
+  display:block;margin:0;padding:0 0 0 1.45em;background:none;border-radius:0
+}
+#review-panel .review-flow li{
+  list-style-position:outside;background:none;border:0;border-radius:0;padding:0 0 10px
+}
+#main :is(.library-header,.profile-header){
+  display:flex;flex-wrap:wrap;justify-content:space-between;
+  background:none;border-block-end:1px solid var(--line);
+  align-items:baseline;gap:12px 18px;padding-block-end:14px;margin-block-end:16px
+}
+#main :is(.library-header,.profile-header) > .workspace-heading{margin:0}
+#organizer-library #library-upload,
+#organizer-library #archive-text,
+#organizer-library #archive-editor > section{
+  border:0;border-block-start:1px solid var(--line);border-radius:0;
+  background:none;padding:16px 0 0
+}
+#organizer-library #archive-manager{border-radius:8px}
+#organizer-library #library-upload-title,
+#participant-content :is(#lookup-title,#attended-title,#participant-replies-title),
+#admin :is(#admin-resource-title,#admin-ticket-title){margin-block-end:12px}
+#participant-content #participant-activity-library{margin-block-start:16px}
+#participant-content .published,#shared-event-body .published{border-radius:8px}
+.profile-facts{margin:0 0 18px}
+.profile-facts > div{
+  display:grid;grid-template-columns:minmax(6.5rem,24%) minmax(0,1fr);gap:4px 16px;
+  padding-block:9px;border-block-end:1px solid var(--line)
+}
+.profile-facts > div:last-child{border-block-end:0}
+.profile-facts dt{font-weight:700;color:var(--muted)}
+.profile-facts dd{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
+@media(max-width:430px){
+  .profile-facts > div{grid-template-columns:minmax(0,1fr)}
+}
+#public-library .library-search-fields{
+  background:none;border:0;border-block-end:1px solid var(--line);
+  border-radius:0;padding:0 0 16px;margin-block:10px 16px
+}
+#public-library #library-query-options button{
+  background:var(--surface);color:var(--accent);border-color:var(--edge)
+}
+#public-library #library-query-options button:enabled:hover{
+  background:var(--pale);color:var(--accent);border-color:var(--accent)
+}
+#public-library :is(#library-entrance,#library-query-options) button{min-block-size:54px}
+#public-library #library-results > .item{padding-block:10px}
+#public-library #library-results > .item > summary{min-block-size:44px}
+#admin #admin-storage-note{color:var(--muted)}
+#admin .library-header #admin-back-actions{margin:0}
+#admin #admin-entry{display:flex;gap:8px}
+#admin #admin-entry button{min-block-size:44px}
+:root:is([data-mode="reader"],[data-mode="easy"]) #admin #admin-entry button{min-block-size:56px}
+#admin #tickets .ticket-card{border-radius:8px;background:var(--surface);border-inline-start:3px solid var(--accent)}
+#admin .admin-location-line{
+  padding:12px 0 0;border:0;border-block-start:1px solid var(--line);border-radius:0
+}
+#date-calendar,#emergency-contacts,.display-settings > summary{border-radius:10px}
+#emergency-contacts .emergency-header{border-block-end:1px solid var(--line);padding-block-end:12px}
+#report-form .report-basics{display:grid;gap:14px;margin-block-end:18px}
+#report-form .report-basics .field{margin:0}
+@media(min-width:640px){
+  :root[data-mode="standard"] #report-form .report-basics{grid-template-columns:repeat(2,minmax(0,1fr))}
+  :root[data-mode="standard"] #library-search #event-filters:not([hidden]){
+    display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:14px
+  }
+}
+@media(max-width:660px){
+  #organizer-nav{--workspace-columns:2}
+}
+</style>
 </head>
 <body>
 <a class="skip" href="#main">跳到主要内容</a>
@@ -510,13 +664,15 @@ header .nav{align-items:center}
 <main id="main" tabindex="-1">
 <section class="hero"><div class="hero-copy"><h1 id="title">校园同行</h1><p id="subtitle">校园活动无障碍指南与规划工具</p></div><span class="milk-frog-scene" aria-hidden="true"></span></section>
 <section id="shared-event-view" class="card" aria-labelledby="shared-event-title" hidden>
+<div class="profile-header">
+<h1 id="shared-event-title" class="workspace-heading" tabindex="-1">活动档案</h1>
 <button id="close-shared-event" type="button" class="return-action">返回系统</button>
-<h2 id="shared-event-title" tabindex="-1">活动档案</h2>
+</div>
 <p id="shared-event-status" role="status"></p>
 <div id="shared-event-body"></div>
 </section>
 <section id="portals" aria-labelledby="portal-title">
-<h2 id="portal-title" tabindex="-1">从这里开始</h2>
+<h2 id="portal-title" tabindex="-1">选择角色</h2>
 <div class="role-grid" id="role-choices">
 <article class="card portal-card"><h2>组织者</h2><p>活动无障碍检查、活动反馈、活动收录与回顾、上报资源问题。</p><button type="button" data-role="organizer">进入组织者端口</button></article>
 <article class="card portal-card"><h2>参与者</h2><p>查找活动档案、活动反馈与评价、反馈与报障消息收件箱。</p><button type="button" data-role="participant">进入参与者端口</button></article>
@@ -528,8 +684,8 @@ header .nav{align-items:center}
 <h2 id="role-access-title" tabindex="-1">登录／注册</h2>
 <p class="help" id="campus-access-status">校园统一身份认证尚未接通。当前可使用演示账号。</p>
 <div class="actions">
-<button type="button" class="primary" disabled aria-describedby="campus-access-status">校园账号登录／注册</button>
-<button type="button" id="enter-demo">进入演示账号</button>
+<button type="button" id="enter-demo" class="primary">进入演示账号</button>
+<button type="button" disabled aria-describedby="campus-access-status">校园账号登录／注册</button>
 
 </div>
 </section>
@@ -661,19 +817,22 @@ header .nav{align-items:center}
 </form>
 <section class="card" id="review-panel" aria-labelledby="review-title">
 <div class="easy-steps"><button id="back-details" type="button" class="return-action">返回活动信息</button><span>第 2 步，共 2 步</span></div>
-<h2 id="review-title" tabindex="-1">无障碍检查</h2>
+<h2 id="review-title" tabindex="-1">检查与整改</h2>
+<section id="review-priorities" class="item" aria-labelledby="review-priorities-title" hidden>
+<h3 id="review-priorities-title">优先处理</h3>
+<ol id="review-priorities-list"></ol>
+</section>
 <div class="review-overview">
+<div id="review-budget" class="budget-banner" role="status"></div>
+<details class="review-flow-details">
+<summary>检查流程</summary>
 <ol class="review-flow" aria-label="复核流程">
 <li><strong>检查支持与限制</strong><span>根据活动资料核对无障碍支持与限制。</span></li>
 <li><strong>匹配资源与方案</strong><span>支持不足时，按剩余预算找资源或替代方案。</span></li>
 <li><strong>确认并公开</strong><span>确认支持与限制后发布档案，再收集参与者需求和建议。</span></li>
 </ol>
-<div id="review-budget" class="budget-banner" role="status"></div>
+</details>
 </div>
-<section id="review-priorities" class="item" aria-labelledby="review-priorities-title" hidden>
-<h3 id="review-priorities-title">优先处理</h3>
-<ol id="review-priorities-list"></ol>
-</section>
 <section id="review-progress" class="review-progress" aria-labelledby="review-progress-title" hidden>
 <div class="review-progress-header"><h3 id="review-progress-title">检查进度</h3><span id="ai-review-ring" class="ai-review-ring" aria-hidden="true" hidden></span></div>
 <p id="review-progress-count" class="status" role="status"></p>
@@ -797,12 +956,13 @@ header .nav{align-items:center}
 </details>
 </section>
 </section>
-<section id="participant" class="card" hidden aria-labelledby="lookup-title">
+<section id="participant" hidden aria-labelledby="lookup-title">
 <nav class="organizer-nav participant-nav" aria-label="参与者功能">
 <button type="button" id="participant-lookup-tab" aria-pressed="true" aria-controls="lookup">查找活动档案</button>
 <button type="button" id="participant-feedback-tab" aria-pressed="false" aria-controls="participant-activity">我的活动反馈</button>
 <button type="button" id="participant-replies-tab" aria-pressed="false" aria-controls="participant-replies"><span>消息收件箱</span><span id="participant-reply-badge" class="unread-badge" hidden></span></button>
 </nav>
+<div id="participant-content" class="card">
 <div id="participant-activity">
 <div class="feedback-lookup">
 <h2 id="lookup-title" tabindex="-1">查找活动档案</h2>
@@ -869,7 +1029,7 @@ header .nav{align-items:center}
 </section>
 <div id="participant-activity-library" class="participant-library-entry">
 <div id="participant-photo-editor"></div>
-<button id="participant-library-link" type="button" class="library-shortcut" aria-describedby="participant-library-help">打开开放云库</button>
+<button id="participant-library-link" type="button" class="primary library-shortcut" aria-describedby="participant-library-help">打开开放云库</button>
 <p id="participant-library-help" class="help">可查找云库收录的过往校园活动。</p>
 </div>
 
@@ -884,10 +1044,12 @@ header .nav{align-items:center}
 <div id="participant-reply-body"></div>
 </article>
 </section>
+</div>
 </section>
 <section id="public-library" class="card workspace-panel" hidden aria-labelledby="public-library-title">
 <header class="library-header">
-<h2 id="public-library-title" tabindex="-1">开放云库</h2>
+<h1 id="public-library-title" class="workspace-heading" tabindex="-1">开放云库</h1>
+<h1 id="report-title" class="workspace-heading" tabindex="-1" hidden>上报资源问题</h1>
 <div class="library-header-actions">
 <button id="library-back" type="button" class="return-action" hidden>返回云库首页</button>
 <button id="leave-library" type="button" class="return-action">返回</button>
@@ -895,7 +1057,7 @@ header .nav{align-items:center}
 </header>
 <div id="library-entrance" class="role-grid">
 <button class="primary" id="library-query-entry" type="button">查询校园活动与资源</button>
-<button class="primary" id="library-report-entry" type="button">上报资源问题</button>
+<button id="library-report-entry" type="button">上报资源问题</button>
 </div>
 <div id="library-details" hidden>
 <h3 id="library-section-title" tabindex="-1">校园活动</h3>
@@ -926,23 +1088,27 @@ header .nav{align-items:center}
 <div id="library-results"></div>
 </form>
 <form id="report-form" aria-labelledby="report-title">
-<h3 id="report-title" tabindex="-1">上报资源问题</h3>
 <p id="report-reply-guide" class="help"></p>
+<div class="report-basics">
 <label class="field">上报身份<select id="report-identity" required>
 <option value="">请选择</option>
 <option value="participant">活动参与者</option><option value="organizer">活动组织者</option>
 <option value="admin">资源管理员</option><option value="staff">校园工作人员</option><option value="other">其他</option>
 </select></label>
 <label class="field">资源类别<select id="report-resource-category" required></select></label>
+</div>
 <label id="report-resource-field" class="field" hidden>具体资源<select id="report-resource" required disabled></select></label>
 <label class="field">问题说明<textarea id="issue-text" required maxlength="200"></textarea></label>
-<button type="submit">提交报障</button>
+<button class="primary" type="submit">提交报障</button>
 <p id="report-status" role="status" class="status"></p>
 </form>
 </div>
 </section>
 <section id="admin" class="card" hidden aria-labelledby="admin-title">
-<h2 id="admin-title" tabindex="-1">资源管理员工作区</h2>
+<header class="library-header">
+<h1 id="admin-title" class="workspace-heading" tabindex="-1">资源管理员工作区</h1>
+<div id="admin-back-actions" class="library-header-actions" hidden><button id="admin-back" class="return-action" type="button">返回管理员入口</button></div>
+</header>
 <p id="admin-storage-note" class="help">资源更新和报障工单仅保存在当前浏览器。</p>
 <nav id="admin-entry" class="organizer-nav" aria-label="管理员功能">
 <button id="admin-resources-tab" type="button" aria-controls="admin-resource-panel">资源管理</button>
@@ -958,7 +1124,6 @@ header .nav{align-items:center}
 <p id="admin-library-remove-status" class="status" role="status"></p>
 </form>
 </details>
-<div id="admin-back-actions" class="actions" hidden><button id="admin-back" class="return-action" type="button">返回管理员入口</button></div>
 <section id="admin-resource-panel" aria-labelledby="admin-resource-title" hidden>
 <h3 id="admin-resource-title" tabindex="-1">资源管理</h3>
 <details class="disclosure" id="add-resource">
@@ -1440,9 +1605,14 @@ function showLibrarySection(section){
   else byId(previous==='report'?'library-report-entry':'library-query-entry').focus();
 }
 function renderLibraryView(){
-  byId('public-library').dataset.section=librarySection||'';
+  const library=byId('public-library');
+  const reporting=librarySection==='report';
+  library.dataset.section=librarySection||'';
+  library.setAttribute('aria-labelledby',reporting?'report-title':'public-library-title');
+  byId('public-library-title').hidden=reporting;
+  byId('report-title').hidden=!reporting;
   const fromReview=role==='organizer'&&['report','resources'].includes(librarySection)&&libraryReturnFocus?.closest('#checklist');
-  const reportReturn=librarySection==='report'&&{
+  const reportReturn=reporting&&{
     organizer:'返回组织者页面',
     participant:'返回参与者页面'
   }[role];
@@ -1454,8 +1624,8 @@ function renderLibraryView(){
   byId('library-query-options').hidden=librarySection!=='query';
   const searching=['events','resources'].includes(librarySection);
   byId('library-search').hidden=!searching;
-  byId('library-section-title').hidden=librarySection==='report';
-  byId('report-form').hidden=librarySection!=='report';
+  byId('library-section-title').hidden=reporting;
+  byId('report-form').hidden=!reporting;
   renderCampusNotices();
   if(!librarySection)return;
   const headings={query:'查询',events:addingAttendedEvent?'添加已参加的活动':'校园活动',resources:'校园资源',report:'上报资源问题'};
@@ -1476,7 +1646,7 @@ function renderLibraryView(){
   }
   if(librarySection==='events'&&sharedLibraryMode==='enabled')void searchSharedLibrary('events');
 }
-Object.assign(en,{'查询校园活动与资源':'Search campus events and resources','查询校园活动':'Search campus events','查询校园资源':'Search campus resources','返回云库查询页面':'Back to Hub search','上报资源问题':'Report a resource issue'});
+Object.assign(en,{'查询校园活动与资源':'Search campus events and resources','查询校园活动':'Search campus events','查询校园资源':'Search campus resources','返回云库查询页面':'Back to Hub search','上报资源问题':'Report a resource issue','检查流程':'Review steps','检查与整改':'Review and address barriers'});
 byId('library-query-entry').onclick=()=>showLibrarySection('query');
 byId('library-report-entry').onclick=()=>showLibrarySection('report');
 byId('library-events').onclick=()=>showLibrarySection('events');
@@ -1732,6 +1902,7 @@ function updateFeedbackBadge(items=accessibleFeedback()){
 }
 
 const workspaceHeadings={check:'details-title',feedback:'feedback-title',library:'library-title'};
+Object.assign(en,{'选择角色':'Choose a role','组织者工作区':'Organizer workspace'});
 function syncLibraryUploadActions(){
   const id=byId('library-event').value;
   const collected=libraryEvents.some(event=>event.id===id);
@@ -1741,6 +1912,11 @@ function syncLibraryUploadActions(){
   byId('withdraw-selected-event').disabled=busy||!id;
 }
 function renderOrganizerWorkspace(moveFocus){
+  if(role==='organizer'&&!libraryOpen){
+    const onCheck=organizerWorkspace==='check';
+    setText('title',onCheck?'活动无障碍检查':'组织者工作区');
+    setText('subtitle',onCheck?'录入活动，核对参与条件，再发布便于查阅的活动档案。':'');
+  }
   for(const button of document.querySelectorAll('[data-workspace]')){
     const name=button.dataset.workspace;
     const active=name===organizerWorkspace;
@@ -5493,10 +5669,19 @@ function display(event){
   appendPublicArchive(article,event.id);
 }
 function appendEventProfileDetails(parent,event,selectedSupport){
-  for(const [label,value] of [['编号',event.id],['时间',displaySchedule(event)],['地点',event.place],['形式',event.format],['主办方',event.host],['路线',event.route],['参与方式',event.agenda]]){
-    element('p',t(label)+' · '+((['形式','主办方'].includes(label))?(value?t(label==='主办方'?(identifyHost(value)||value):value):t('待核验')):value||t('待核验')),parent).className='detail';
+  const facts=element('dl','',parent);
+  facts.className='profile-facts';
+  const entries=[
+    ['编号',event.id],['时间',displaySchedule(event)],['地点',event.place],
+    ['形式',event.format&&t(event.format)],['主办方',event.host&&t(identifyHost(event.host)||event.host)],
+    ['路线',event.route],['参与方式',event.agenda]
+  ];
+  if(event.formatDetail)entries.push(['具体活动形式',event.formatDetail]);
+  for(const [label,value] of entries){
+    const row=element('div','',facts);
+    element('dt',label,row);
+    element('dd','',row).textContent=value||t('待核验');
   }
-  if(event.formatDetail)element('p',t('具体活动形式')+' · '+event.formatDetail,parent).className='detail';
   appendEventPublicWording(parent,event,selectedSupport);
   appendImpactNotice(parent,event);
 }
