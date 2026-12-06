@@ -281,10 +281,15 @@ main{padding-top:24px;padding-bottom:36px}
 }
 .ticket-disclosure summary{padding-block:8px;min-block-size:44px;cursor:pointer}
 .ticket-disclosure summary .ticket-summary-text{display:block;margin-block-start:5px;color:var(--muted);font-size:.9em;font-weight:400}
+.ticket-impact{display:inline-flex;align-items:center;gap:.4em;margin-inline-start:8px;padding:2px 8px;border:1px solid var(--focus);border-radius:6px;background:var(--surface);color:var(--ink);font-size:.9em;vertical-align:middle}
+.ticket-impact-icon{display:inline-grid;place-items:center;flex:none;inline-size:1.25em;block-size:1.25em;border-radius:50%;background:var(--focus);color:var(--surface);font-weight:700;line-height:1}
+#ticket-issue-filter{max-inline-size:24rem}
 .ticket-disclosure .ticket-detail{margin-block-start:18px}
 .ticket-disclosure .ticket-detail h4{margin:0 0 6px;font-size:1em;color:var(--ink)}
 .ticket-disclosure .ticket-detail p{margin:0;white-space:pre-wrap}
-.ticket-disclosure .ticket-previous-reply{padding:12px 14px;border-inline-start:3px solid var(--edge);border-radius:6px;background:var(--surface)}
+.ticket-disclosure .ticket-previous-reply{padding:12px 14px;border-inline-start:3px solid var(--edge);border-radius:6px;background:var(--pale)}
+.ticket-disclosure .ticket-reply-toggle{margin-block-start:12px;min-block-size:44px}
+.ticket-disclosure .ticket-reply-status:empty{margin:0;min-block-size:0}
 .ticket-disclosure .reply-form{margin-block-start:22px;padding-block-start:20px}
 .ticket-disclosure textarea,.ticket-disclosure .reply-form button{background:var(--surface)}
 .library-search-fields{background:var(--pale);border:1px solid var(--line);border-radius:12px;padding:clamp(14px,3vw,24px);margin-block:12px 18px}
@@ -531,7 +536,7 @@ footer{inline-size:min(48rem,calc(100% - 30px));padding-inline:0}
   display:grid;grid-template-columns:repeat(var(--workspace-columns,3),minmax(0,1fr));
   gap:4px 8px;margin:0 0 16px;border-block-end:1px solid var(--line)
 }
-#organizer-nav{--workspace-columns:4}
+#organizer-nav{grid-template-columns:repeat(auto-fit,minmax(min(100%,9.5rem),1fr))}
 :is(#organizer-nav,.participant-nav) button{
   min-block-size:44px;min-inline-size:0;padding:.55em .65em;
   border:1px solid transparent;border-block-end:3px solid transparent;border-radius:8px 8px 0 0;
@@ -549,7 +554,7 @@ footer{inline-size:min(48rem,calc(100% - 30px));padding-inline:0}
   min-block-size:56px
 }
 #organizer-check{max-inline-size:none}
-#main :is(#role-access,#organizer-check > .card,#organizer-feedback,#organizer-library,#participant-content,#public-library,#admin,#shared-event-view){
+#main :is(#role-access,#organizer-check > .card,#organizer-feedback,#organizer-library,#organizer-replies,#participant-content,#public-library,#admin,#shared-event-view){
   border-radius:12px;box-shadow:none
 }
 #organizer-check .easy-steps{color:var(--muted);margin-block-end:8px}
@@ -601,10 +606,12 @@ footer{inline-size:min(48rem,calc(100% - 30px));padding-inline:0}
 }
 #organizer-library #archive-manager{border-radius:8px}
 #organizer-library #library-upload-title,
-#participant-content :is(#lookup-title,#attended-title,#participant-replies-title),
+#participant-content :is(#lookup-title,#attended-title),
+#reply-inbox-title,
 #admin :is(#admin-resource-title,#admin-ticket-title){margin-block-end:12px}
 #participant-content #participant-activity-library{margin-block-start:16px}
-#participant-content .published,#shared-event-body .published{border-radius:8px}
+#participant-content .published,#reply-inbox .published,#shared-event-body .published{border-radius:8px}
+#reply-inbox-back{margin-block-end:12px}
 .profile-facts{margin:0 0 18px}
 .profile-facts > div{
   display:grid;grid-template-columns:minmax(6.5rem,24%) minmax(0,1fr);gap:4px 16px;
@@ -631,10 +638,51 @@ footer{inline-size:min(48rem,calc(100% - 30px));padding-inline:0}
 #public-library #library-results > .item > summary{min-block-size:44px}
 #admin #admin-storage-note{color:var(--muted)}
 #admin .library-header #admin-back-actions{margin:0}
-#admin #admin-entry{display:flex;gap:8px}
-#admin #admin-entry button{min-block-size:44px}
+#admin #admin-entry{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,17rem),1fr));
+  gap:12px;
+}
+#admin #admin-entry button{
+  display:grid;
+  align-content:center;
+  gap:6px;
+  min-block-size:44px;
+  min-inline-size:0;
+  padding:12px 16px;
+  text-align:start;
+}
+#admin #admin-entry #admin-tickets-tab{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  flex-wrap:wrap;
+  gap:6px 12px;
+}
+#admin-ticket-counts{
+  display:flex;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:4px 10px;
+  min-inline-size:0;
+  line-height:1.35;
+}
+#admin-ticket-count{margin:0;font-weight:600}
+#admin-ticket-impact{
+  display:inline-flex;
+  align-items:center;
+  gap:5px;
+  color:inherit;
+  font-size:.8em;
+  font-weight:600;
+}
 :root:is([data-mode="reader"],[data-mode="easy"]) #admin #admin-entry button{min-block-size:56px}
+:root:is([data-mode="reader"],[data-mode="easy"]) :is(#admin-ticket-impact,#admin-ticket-count){font-size:.95em}
+@media(forced-colors:active){
+  #admin-ticket-impact .ticket-impact-icon{border:1px solid currentColor}
+}
 #admin #tickets .ticket-card{border-radius:8px;background:var(--surface);border-inline-start:3px solid var(--accent)}
+#admin #tickets .ticket-card[data-current-impact]{border-inline-start-color:var(--focus)}
 #admin .admin-location-line{
   padding:12px 0 0;border:0;border-block-start:1px solid var(--line);border-radius:0
 }
@@ -671,6 +719,7 @@ footer{inline-size:min(48rem,calc(100% - 30px));padding-inline:0}
 #photo-description-suggestion{margin-block:0 8px}
 #report-form .report-basics{display:grid;gap:14px;margin-block-end:18px}
 #report-form .report-basics .field{margin:0}
+#report-form #issue-text{font-weight:400}
 @media(min-width:640px){
   :root[data-mode="standard"] #report-form .report-basics{grid-template-columns:repeat(2,minmax(0,1fr))}
   :root[data-mode="standard"] #library-search #event-filters:not([hidden]){
@@ -678,7 +727,7 @@ footer{inline-size:min(48rem,calc(100% - 30px));padding-inline:0}
   }
 }
 @media(max-width:660px){
-  #organizer-nav{--workspace-columns:2}
+  #organizer-replies-tab{grid-column:1/-1}
 }
 </style>
 </head>
@@ -725,6 +774,7 @@ footer{inline-size:min(48rem,calc(100% - 30px));padding-inline:0}
 <button type="button" data-workspace="feedback" aria-controls="organizer-feedback" aria-pressed="false"><span>活动反馈</span><span id="feedback-badge" class="unread-badge" hidden></span></button>
 <button type="button" id="organizer-report-link" aria-controls="public-library">资源问题上报</button>
 <button type="button" data-workspace="library" aria-controls="organizer-library" aria-pressed="false">活动收录与回顾</button>
+<button type="button" id="organizer-replies-tab" data-workspace="replies" aria-controls="organizer-replies" aria-pressed="false"><span>消息收件箱</span><span id="organizer-reply-badge" class="unread-badge" hidden></span></button>
 </nav>
 <section id="organizer-check" class="grid" aria-labelledby="details-title" data-step="details">
 <form class="card" id="event-form" aria-labelledby="details-title">
@@ -987,6 +1037,7 @@ footer{inline-size:min(48rem,calc(100% - 30px));padding-inline:0}
 </div>
 </details>
 </section>
+<div id="organizer-replies" class="card workspace-panel" hidden></div>
 </section>
 <section id="participant" hidden aria-labelledby="lookup-title">
 <nav class="organizer-nav participant-nav" aria-label="参与者功能">
@@ -1012,12 +1063,15 @@ footer{inline-size:min(48rem,calc(100% - 30px));padding-inline:0}
 <h4 id="before-feedback-title">开始前建议与需求</h4>
 <p id="before-feedback-note" class="help"></p>
 <form id="before-feedback" hidden aria-labelledby="before-feedback-title">
-<p id="before-feedback-help" class="help">请从无障碍参与的角度写：哪个环节可能有障碍，增加什么支持能帮助你参与？例如，能否提供字幕或无台阶路线。请勿填写姓名、诊断或联系方式。</p>
-<p id="before-coordination-help" class="help">如果希望组织者提前准备或私下确认安排，请写明需要什么支持、如何交接，或陪同者是否需要一起入场。无需说明个人身份或原因。</p>
+<p id="before-feedback-help" class="help">请你从无障碍参与的角度填写：哪个环节可能有障碍，增加什么支持能帮助你参与？例如，能否提供字幕或无台阶路线。无需填写姓名、诊断或联系方式。</p>
 <label class="field">建议增加或改进的支持<textarea id="before-suggestion" maxlength="500" aria-describedby="before-feedback-help"></textarea></label>
 <label class="field">支持类别（可选）<select id="before-support-category" aria-controls="before-support-options"><option value="">请选择支持类别</option></select></label>
 <div id="before-support-options" role="group" aria-label="可参考的进阶支持"></div>
-<label class="field">你需要的无障碍支持<textarea id="before-needs" maxlength="500" aria-describedby="before-feedback-help before-coordination-help"></textarea></label>
+<div class="field">
+<label for="before-needs">你需要的无障碍支持</label>
+<p id="before-coordination-help" class="help">如果你有需要的无障碍支持，且希望组织者提前准备或私下确认安排，请写明需要什么支持、如何交接，或陪同者是否需要一起入场。无需说明个人身份或原因。</p>
+<textarea id="before-needs" maxlength="500" aria-describedby="before-coordination-help"></textarea>
+</div>
 <button type="submit">提交给组织者</button>
 <p id="before-feedback-status" role="status" class="status"></p>
 </form>
@@ -1066,16 +1120,18 @@ footer{inline-size:min(48rem,calc(100% - 30px));padding-inline:0}
 </div>
 
 </div>
-<section id="participant-replies" hidden aria-labelledby="participant-replies-title">
-<h2 id="participant-replies-title" tabindex="-1">消息收件箱</h2>
+<div id="participant-replies" hidden>
+<section id="reply-inbox" aria-labelledby="reply-inbox-title">
+<h2 id="reply-inbox-title" tabindex="-1">消息收件箱</h2>
 <p id="reply-inbox-count" class="help" role="status"></p>
-<div id="participant-reply-list"></div>
-<article id="participant-reply-message" hidden class="published">
-<button id="participant-reply-back" type="button" class="return-action">返回收件箱</button>
-<h3 id="participant-reply-title" tabindex="-1"></h3>
-<div id="participant-reply-body"></div>
+<div id="reply-inbox-list"></div>
+<article id="reply-inbox-message" hidden class="published">
+<button id="reply-inbox-back" type="button" class="return-action">返回收件箱</button>
+<h3 id="reply-inbox-message-title" tabindex="-1"></h3>
+<div id="reply-inbox-body"></div>
 </article>
 </section>
+</div>
 </div>
 </section>
 <section id="public-library" class="card workspace-panel" hidden aria-labelledby="public-library-title">
@@ -1130,9 +1186,19 @@ footer{inline-size:min(48rem,calc(100% - 30px));padding-inline:0}
 <label class="field">资源类别<select id="report-resource-category" required></select></label>
 </div>
 <label id="report-resource-field" class="field" hidden>具体资源<select id="report-resource" required disabled></select></label>
+<div class="report-basics">
+<label class="field">问题类型<select id="report-issue-type" required><option value="">请选择</option></select></label>
+<label class="field">是否正在影响通行或参加活动（选填）<select id="report-current-impact">
+<option value="">请选择</option>
+<option value="yes">是，正在影响</option>
+<option value="no">否，暂未影响</option>
+<option value="unknown">不确定</option>
+</select></label>
+</div>
 <label class="field">问题说明<textarea id="issue-text" required maxlength="200"></textarea></label>
 <button class="primary" type="submit">提交报障</button>
 <p id="report-status" role="status" class="status"></p>
+<button id="report-inbox-link" type="button" hidden>打开消息收件箱</button>
 </form>
 </div>
 </section>
@@ -1144,7 +1210,13 @@ footer{inline-size:min(48rem,calc(100% - 30px));padding-inline:0}
 <p id="admin-storage-note" class="help">资源更新和报障工单仅保存在当前浏览器。</p>
 <nav id="admin-entry" class="organizer-nav" aria-label="管理员功能">
 <button id="admin-resources-tab" type="button" aria-controls="admin-resource-panel">资源管理</button>
-<button id="admin-tickets-tab" type="button" aria-controls="admin-ticket-panel"><span>报障工单</span><span id="admin-ticket-count" class="unread-badge" hidden></span></button>
+<button id="admin-tickets-tab" type="button" aria-controls="admin-ticket-panel">
+<span>报障工单</span>
+<span id="admin-ticket-counts" hidden>
+<span id="admin-ticket-impact" hidden><span class="ticket-impact-icon" aria-hidden="true">!</span><span id="admin-ticket-impact-count"></span></span>
+<span id="admin-ticket-count" class="unread-badge" hidden></span>
+</span>
+</button>
 <span id="admin-ticket-count-label" class="sr-only" role="status"></span>
 </nav>
 <details id="admin-library-moderation" class="disclosure" hidden>
@@ -1175,6 +1247,8 @@ footer{inline-size:min(48rem,calc(100% - 30px));padding-inline:0}
 </section>
 <section id="admin-ticket-panel" aria-labelledby="admin-ticket-title" hidden>
 <h3 id="admin-ticket-title" tabindex="-1">资源报障工单</h3>
+<p id="admin-ticket-order" class="help">正在影响通行或参加活动的工单优先。同等影响下，按下拉列表中的问题类型顺序排列，同类型先处理较早上报的工单。</p>
+<label class="field">按问题类型筛选<select id="ticket-issue-filter" aria-describedby="admin-ticket-order"><option value="">所有问题类型</option></select></label>
 <p id="admin-ticket-status" role="status" class="status"></p>
 <div id="tickets">
 <div id="active-tickets"></div>
@@ -1483,7 +1557,7 @@ Object.assign(en,{"反馈收件箱": "Feedback inbox", "全部反馈类别": "Al
 Object.assign(en,{'其他已收录活动形式':'Other listed event formats','其他已收录主办方':'Other listed hosts'});
 Object.assign(en,{'辩论':'Debate','创意工作坊':'Creative workshop'});
 Object.assign(en,{"新增活动回顾与现场照片": "Add event recap and photos", "选择云库活动": "Choose a library event", "公开内容": "Public archive content", "主办方回顾": "Organizer recap", "已授权公开的反馈素材": "Feedback approved for public summarization", "参与者反馈摘要": "Participant feedback summary", "请归纳已授权反馈中的无障碍经验：有效的支持、仍有的障碍和改进建议。去除可能识别参与者的细节。": "Summarize accessibility themes from opted-in feedback: what worked, remaining barriers, and changes for next time. Leave out identifying details.", "保存公开内容": "Save public content", "照片审核": "Photo review", "同意组织者将我的反馈用于匿名公开摘要": "Allow the organizer to use my feedback in an anonymous public summary", "提交现场照片": "Submit an event photo", "照片预览与遮挡": "Photo preview and redaction", "照片文件": "Photo file", "照片遮挡预览": "Redacted photo preview", "左侧": "Left", "右侧": "Right", "中间": "Middle", "上方": "Top", "下方": "Bottom", "撤销手动画的最后一块": "Undo last manual mask", "照片说明与替代文字": "Photo description and alt text", "我已检查照片，遮挡了需要保护的身份信息，并同意提交此版本供组织者复核。": "I checked the photo, covered any identifying details that need protection, and agree to submit this version for organizer review.", "提交处理后的照片": "Submit redacted photo", "活动回顾、反馈与照片": "Event recap, feedback, and photos", "现场照片": "Event photos", "请先收录活动，活动结束后即可维护档案。": "Add an event to the library. Its archive can be updated after it ends.", "活动结束后可维护现场资料。": "Event materials can be added after the event ends.", "暂无参与者同意公开摘要的反馈。": "No participant has opted into a public summary.", "暂不能保存公开反馈摘要，请等待参与者授权。": "Wait for participant consent before saving a public feedback summary.", "公开内容已保存。": "Public content saved.", "本浏览器存储空间不足，未保存。": "Browser storage is full. The changes were not saved.", "暂无待审核照片。": "No photos awaiting review.", "通过并发布": "Approve and publish", "拒绝投稿": "Reject submission", "移除公开照片": "Remove public photo", "照片已发布。": "Photo published.", "照片已移除。": "Photo removed.", "照片已提交，等待组织者审核。": "Photo submitted for organizer review.", "请选择小于 8 MB 的 JPG、PNG 或 WebP 图片。": "Choose a JPG, PNG, or WebP image under 8 MB.", "无法读取图片。": "Could not read the image.", "检测未圈出人脸，请检查图片并按需手动遮挡。": "No faces were detected. Review the photo and add masks where needed.", "请填写照片说明并确认已检查照片。": "Describe the photo and confirm you have reviewed it.", "等待审核": "Awaiting review", "已公开": "Public", "已添加遮挡。": "Mask added.", "已撤销最后一块手动遮挡。": "Last manual mask removed.", "已达到本场活动的照片演示上限。": "This event has reached its demo photo limit."});
-Object.assign(en,{"请从无障碍参与的角度写：哪个环节可能有障碍，增加什么支持能帮助你参与？例如，能否提供字幕或无台阶路线。请勿填写姓名、诊断或联系方式。": "Focus on accessibility: where might you encounter a barrier, and what would help you take part? For example, ask about captions or a step-free route. Leave out names, diagnoses and contact details.", "请从无障碍体验的角度写：哪些支持实际有效？哪些环节仍有障碍？下次可以怎样改？请勿填写个人资料。": "Focus on accessibility: what support helped, what barriers remained, and what should change next time? Leave out personal details.", "请从无障碍角度回顾：实际提供了哪些支持，哪些有效，哪些需要改进？例如对照原计划，说明字幕、路线或互动安排是否落实。": "Review accessibility: what support was delivered, what worked, and what needs to improve? For example, compare captions, routes, or participation arrangements with your original plan."});
+Object.assign(en,{"请你从无障碍参与的角度填写：哪个环节可能有障碍，增加什么支持能帮助你参与？例如，能否提供字幕或无台阶路线。无需填写姓名、诊断或联系方式。": "Think about accessibility when you fill this in. Where might you encounter a barrier, and what additional support would help you take part? For example, ask about captions or a step-free route. You do not need to provide your name, diagnosis, or contact details.", "请从无障碍体验的角度写：哪些支持实际有效？哪些环节仍有障碍？下次可以怎样改？请勿填写个人资料。": "Focus on accessibility: what support helped, what barriers remained, and what should change next time? Leave out personal details.", "请从无障碍角度回顾：实际提供了哪些支持，哪些有效，哪些需要改进？例如对照原计划，说明字幕、路线或互动安排是否落实。": "Review accessibility: what support was delivered, what worked, and what needs to improve? For example, compare captions, routes, or participation arrangements with your original plan."});
 Object.assign(en,{"参与者功能": "Participant tools", "选择要反馈的活动": "Choose an event for feedback", "先输入活动编号。查看档案中的无障碍支持后，即可提交活动前建议或活动后反馈。": "Enter the event ID. Review its accessibility support, then send pre-event suggestions or post-event feedback.", "为此活动提交反馈": "Give feedback on this event"});
 Object.assign(en,{"周边影响与提前提醒": "Impact on nearby students and advance notices", "考虑未参加活动的同学。扩声、低频振动、强光、闪烁或投影外溢，会不会影响附近的学习、休息或通行？": "Consider students who are not attending. Could amplified sound, vibration, bright or flashing lights, or projected light affect nearby study, rest, or travel?", "减缓后是否仍有周边影响": "Will any impact remain after mitigation?", "待评估": "Assessment pending", "预计无明显影响": "No significant impact expected", "仍有影响，需提前提醒": "Impact remains; advance notice needed", "计划采取的减缓措施": "Planned mitigation", "例如降低音量、调整扬声器或灯光朝向、关闭频闪，或避开自习及休息时段。": "For example, lower sound levels, redirect speakers or lights, disable strobes, or avoid study and rest hours.", "受影响区域": "Affected areas", "预计影响时段": "Expected impact period", "可填写比活动时段更准确的时间，例如彩排或设备测试时段。留空时使用活动时段。": "Specify a narrower or different period, such as rehearsal or equipment testing. Leave blank to use the event time.", "提前提醒内容": "Advance notice text", "说明仍会出现的刺激或干扰、频率或持续时间，以及可避开的时段或路线。提醒会显示在活动档案中。": "Describe the remaining effects, when or how long they may occur, and any times or routes people can avoid. The notice appears in the event profile.", "同时加入校园提醒（仅当前浏览器）": "Also post to campus notices in the Accessibility Hub", "校园活动提前提醒": "Campus event notices", "请填写计划采取的减缓措施。": "Describe your planned mitigation.", "请填写受影响区域。": "Enter the affected areas.", "请填写提前提醒内容。": "Enter the advance notice text.", "已加入校园活动提前提醒。": "Added to campus event notices.", "校园提醒未保存，请稍后重试。": "The campus notice could not be saved. Try again."});
 Object.assign(en,{"道路和公共空间": "Roads and public spaces", "临时封闭或限行部分道路、出入口或无障碍通道": "Temporary closure or restricted access on roads, entrances, or accessible routes", "占用公共空间（如广场、走廊、公共休息区）": "Public space occupied (such as plazas, corridors, or shared lounges)", "评估教室以外的布置、排队、人流围挡及撤场，尽量保留连续可通行的路线和公众可用空间。": "Check setup, queues, barriers and teardown outside the booked room. Keep continuous accessible routes and usable shared space where possible.", "无障碍绕行路线或替代空间": "Accessible detour or alternative space", "说明从哪里绕行、可用的入口或替代空间，以及如何查看现场指引。若暂时没有替代方案，请明确说明。": "Describe the detour, usable entrance or alternative space, and how to find signs on site. If no alternative is available, state that clearly.", "有道路封闭或公共空间占用时，请发布提前提醒。": "Post an advance notice when roads are closed or public spaces are occupied.", "请说明无障碍绕行路线、替代空间或暂无替代方案。": "Describe an accessible detour or alternative space, or state if there is no alternative.", "影响类型": "Type of disruption", "道路临时封闭或限行": "Temporary road closure or access restriction", "公共空间占用": "Public space occupation"});
@@ -1677,12 +1751,12 @@ function renderLibraryView(){
   const headings={query:'查询',events:addingAttendedEvent?'添加已参加的活动':'校园活动',resources:'校园资源',report:'上报资源问题'};
   setText('library-section-title',headings[librarySection]);
   setText('library-back',searching?'返回云库查询页面':'返回云库首页');
-  setText('report-reply-guide',role==='participant'
-    ?'管理员的答复会发到你的消息收件箱。'
-    :'如需接收管理员答复，请使用参与者演示账号上报。');
+  setText('report-reply-guide',ticketInboxRoles.includes(role)
+    ?'管理员在同一浏览器处理后，答复会出现在你的消息收件箱。切换演示角色或刷新页面后仍可查看。'
+    :'如需接收管理员答复，请使用组织者或参与者演示账号上报。');
   if(librarySection==='report'&&sharedLibraryMode==='enabled'){
     void refreshSharedResources().catch(()=>{
-      if(libraryOpen&&librarySection==='report')setText('report-status','云库暂无法连接，请稍后重试。');
+      if(libraryOpen&&librarySection==='report'&&!byId('report-status').textContent)setText('report-status','云库暂无法连接，请稍后重试。');
     });
   }
   if(searching)renderLibrary();
@@ -1732,6 +1806,11 @@ const accounts={
   participant:{name:'参与者',user:'participant.demo'},
   admin:{name:'资源管理员',user:'admin.demo'}
 };
+const ticketInboxRoles=['organizer','participant'];
+function ticketInboxRole(ticket){
+  const account=ticket.reporterAccount??ticket.participant;
+  return ticketInboxRoles.find(name=>accounts[name].user===account);
+}
 const originalResources=[
   {id:'elevator',code:'RS-001',name:'教学楼直升电梯',dimension:0},
   {id:'property-wheelchair',code:'RS-003',name:'轮椅',propertyLoan:true,dimension:0},
@@ -1812,7 +1891,22 @@ function applyResourceChanges(){
 }
 applyResourceChanges();
 let adminView=null;
-const tickets=readDemo('cac-tickets',[]);
+let adminTicketsDirty=false;
+const issueTicketsKey='cac-tickets';
+function readIssueTickets(){
+  const saved=readDemo(issueTicketsKey,[]);
+  return Array.isArray(saved)?saved:[];
+}
+function changeIssueTickets(change){
+  const save=()=>{
+    const saved=JSON.parse(localStorage.getItem(issueTicketsKey)??'[]');
+    if(!Array.isArray(saved))throw Error('Invalid saved tickets');
+    const result=change(saved);
+    if(result!==null)localStorage.setItem(issueTicketsKey,JSON.stringify(saved));
+    return result;
+  };
+  return navigator.locks?navigator.locks.request(issueTicketsKey,save):save();
+}
 const ownEventIds=readDemo('cac-organizer-event-ids',[]);
 try{
   for(const key of Object.keys(localStorage)){
@@ -1925,7 +2019,8 @@ Object.assign(en,{
 const feedbackEntries=readDemo('cac-event-feedback',[]);
 const attendedEvents=readDemo('cac-attended-events',[]);
 let accessReplies=readDemo('cac-access-replies',{});
-const seenReplies=new Set(readDemo('cac-access-replies-read',[]));
+const seenRepliesKey='cac-access-replies-read';
+const seenReplies=new Set(readDemo(seenRepliesKey,[]));
 let openedReply=null;
 let eventArchives=readDemo('cac-public-archives',{});
 let campusNotices=readDemo('cac-campus-notices',[]);
@@ -1947,7 +2042,7 @@ function updateFeedbackBadge(items=accessibleFeedback()){
   return count;
 }
 
-const workspaceHeadings={check:'details-title',feedback:'feedback-title',library:'library-title'};
+const workspaceHeadings={check:'details-title',feedback:'feedback-title',library:'library-title',replies:'reply-inbox-title'};
 Object.assign(en,{'选择角色':'Choose a role','组织者工作区':'Organizer workspace'});
 function syncLibraryUploadActions(){
   const id=byId('library-event').value;
@@ -1970,6 +2065,7 @@ function renderOrganizerWorkspace(moveFocus){
     byId('organizer-'+name).hidden=!active;
   }
   updateFeedbackBadge();
+  renderReplyInbox();
   if(organizerWorkspace==='feedback'){
     updateFeedbackSection();
   }
@@ -1993,6 +2089,7 @@ for(const button of document.querySelectorAll('[data-workspace]')){
     if(role!=='organizer')return;
     organizerWorkspace=button.dataset.workspace;
     if(organizerWorkspace==='feedback')openFeedbackId=null;
+    if(organizerWorkspace==='replies')openedReply=null;
     renderOrganizerWorkspace(true);
     if(organizerWorkspace==='library'&&sharedLibraryMode==='enabled'){
       void refreshSharedLibrary().then(()=>{
@@ -2045,8 +2142,10 @@ Object.assign(en,{
   '我的原始上报':'My original report',
   '我的原始反馈':'My original feedback',
   '回复仅发送给提交这条反馈的演示账号。':'The reply goes to the demo account that submitted this feedback.',
-  '管理员的答复会发到你的消息收件箱。':'The administrator’s reply will appear in your message inbox.',
-  '如需接收管理员答复，请使用参与者演示账号上报。':'To receive a reply, report using the participant demo account.',
+  '管理员在同一浏览器处理后，答复会出现在你的消息收件箱。切换演示角色或刷新页面后仍可查看。':'When an administrator responds in the same browser, the reply will appear in your message inbox. You can still read it after switching demo roles or refreshing the page.',
+  '打开消息收件箱':'Open message inbox',
+  '工单编号':'Ticket number',
+  '如需接收管理员答复，请使用组织者或参与者演示账号上报。':'To receive a reply, report using an organizer or participant demo account.',
   '登录演示账号后可查询校园活动和资源、上报资源问题。':'Sign in with a demo account to find campus events and resources or report an issue.',
   '登录并打开云库':'Sign in to open the resource hub',
   '查询校园活动和资源、上报资源问题。':'Find events and resources or report an issue.'
@@ -2095,39 +2194,43 @@ function appendReplyForm(body,message){
     setText(status.id,'答复已发送至参与者的收件箱。');
   };
 }
-function participantReplies(){
-  const participant=accounts.participant.user;
-  const activity=feedbackEntries
-    .filter(entry=>entry.participant===participant)
+function inboxReplies(inboxRole){
+  const account=accounts[inboxRole].user;
+  const activity=inboxRole==='participant'?feedbackEntries
+    .filter(entry=>entry.participant===account)
     .map(entry=>({entry,reply:accessReplies[entry.messageId]}))
-    .filter(({reply})=>reply?.participant===participant);
-  const reports=tickets.flatMap((ticket,index)=>ticket.participant===participant
+    .filter(({reply})=>reply?.participant===account):[];
+  const reports=readIssueTickets().flatMap((ticket,index)=>ticketInboxRole(ticket)===inboxRole
     ?[...(ticket.replies||(ticket.reply?[ticket.reply]:[]))].reverse().map(reply=>({
       entry:{id:ticketNumber(index),note:ticket.note},reply,report:true
     })):[]);
   return [...activity,...reports]
     .sort((first,second)=>second.reply.createdAt-first.reply.createdAt);
 }
-function renderParticipantReplies(){
-  if(role!=='participant')return;
-  const messages=participantReplies();
+function renderReplyInbox(){
+  if(!ticketInboxRoles.includes(role))return;
+  const messages=inboxReplies(role);
   const unread=messages.filter(({reply})=>!seenReplies.has(reply.id)).length;
-  const badge=byId('participant-reply-badge');
+  const badge=byId(role+'-reply-badge');
   badge.hidden=!unread;
   badge.textContent=language==='en'?unread+' unread':unread+' 封未读';
-  if(participantView!=='replies')return;
+  if(libraryOpen||(role==='organizer'?organizerWorkspace:participantView)!=='replies')return;
+  const inbox=byId('reply-inbox');
+  const workspace=byId(role+'-replies');
+  if(inbox.parentElement!==workspace)workspace.append(inbox);
   byId('reply-inbox-count').textContent=language==='en'
     ? messages.length+' total · '+unread+' unread':'共 '+messages.length+' 封 · '+unread+' 封未读';
   const open=messages.find(({reply})=>reply.id===openedReply);
-  const panel=byId('participant-reply-message');
-  const list=byId('participant-reply-list');
+  const panel=byId('reply-inbox-message');
+  const list=byId('reply-inbox-list');
+  const heading=byId('reply-inbox-message-title');
+  const body=byId('reply-inbox-body');
   panel.hidden=!open;
   list.hidden=Boolean(open);
+  body.replaceChildren();
   if(open){
     const {entry,reply,report}=open;
-    byId('participant-reply-title').textContent=report?t('资源上报答复')+' · '+entry.id:reply.eventName;
-    const body=byId('participant-reply-body');
-    body.replaceChildren();
+    heading.textContent=report?t('资源上报答复')+' · '+entry.id:reply.eventName;
     element('p',[t(reply.state),inboxTime(reply)].filter(Boolean).join(' · '),body).className='help';
     for(const [label,content] of [
       [report?'管理员答复':'组织者答复',reply.text],
@@ -2143,9 +2246,12 @@ function renderParticipantReplies(){
     }
     return;
   }
+  heading.textContent='';
+  const focusedReply=list.contains(document.activeElement)?document.activeElement.id:'';
   list.replaceChildren();
   if(!messages.length){
     element('p','还没有收到答复。',list);
+    if(focusedReply)byId('reply-inbox-title').focus();
     return;
   }
   const rows=element('ul','',list);
@@ -2153,7 +2259,7 @@ function renderParticipantReplies(){
   for(const {entry,reply,report} of messages){
     const row=element('li','',rows);
     const button=element('button','',row);
-    button.id='participant-reply-'+reply.id;
+    button.id='reply-inbox-entry-'+reply.id;
     button.type='button';
     button.className='inbox-row';
     button.dataset.unread=String(!seenReplies.has(reply.id));
@@ -2165,17 +2271,18 @@ function renderParticipantReplies(){
     button.onclick=()=>{
       openedReply=reply.id;
       seenReplies.add(reply.id);
-      remember('cac-access-replies-read',JSON.stringify([...seenReplies]));
-      renderParticipantReplies();
-      byId('participant-reply-title').focus();
+      remember(seenRepliesKey,JSON.stringify([...new Set([...readDemo(seenRepliesKey,[]),...seenReplies])]));
+      renderReplyInbox();
+      byId('reply-inbox-message-title').focus();
     };
   }
+  if(focusedReply)(byId(focusedReply)||byId('reply-inbox-title')).focus();
 }
-byId('participant-reply-back').onclick=()=>{
+byId('reply-inbox-back').onclick=()=>{
   const previous=openedReply;
   openedReply=null;
-  renderParticipantReplies();
-  (byId('participant-reply-'+previous)||byId('participant-replies-title')).focus();
+  renderReplyInbox();
+  (byId('reply-inbox-entry-'+previous)||byId('reply-inbox-title')).focus();
 };
 
 function inboxCategory(phase){
@@ -3463,7 +3570,7 @@ function renderRole(moveFocus){
   }else if(role==='organizer'||role==='participant'){
     lookupMode(role==='participant');
     if(role==='organizer') renderOrganizerWorkspace(moveFocus);
-    if(role==='participant'&&moveFocus) byId('lookup-title').focus();
+    if(role==='participant'&&moveFocus)byId(participantView==='replies'?'reply-inbox-title':'lookup-title').focus();
   }else if(role==='admin'){
     setText('title','资源管理员工作区');
     setText('subtitle','维护资源状态、处理报障。');
@@ -3499,9 +3606,9 @@ byId('enter-demo').onclick=()=>{
   if(!selectedRoleButton)return;
   role=selectedRoleButton.dataset.role;
   showRoleAccess(null);
-  if(role==='participant'){participantView='lookup';openedReply=null;}
+  if(role==='participant'&&participantView!=='replies')participantView='lookup';
   if(role==='admin')adminView=null;
-  if(role==='organizer'){
+  if(role==='organizer'&&organizerWorkspace!=='replies'){
     organizerWorkspace='check';
     byId('organizer-check').dataset.step='details';
   }
@@ -3516,8 +3623,9 @@ byId('enter-demo').onclick=()=>{
 byId('logout').onclick=()=>{
   role=null;
   openedReply=null;
-  byId('participant-reply-list').replaceChildren();
-  byId('participant-reply-body').replaceChildren();
+  byId('reply-inbox-list').replaceChildren();
+  byId('reply-inbox-body').replaceChildren();
+  byId('reply-inbox-message-title').textContent='';
   closePhotoEditor();
   archiveEditorId=null;
   byId('report-form').reset();
@@ -3527,6 +3635,7 @@ byId('logout').onclick=()=>{
   refreshReportResources();
   display(null);
   byId('report-status').textContent='';
+  byId('report-inbox-link').hidden=true;
   renderRole(true);
 };
 function refreshReportResources(){
@@ -3544,6 +3653,45 @@ function refreshReportResources(){
   if(previous==='unlisted'||matches.some(resource=>resource.id===previous))select.value=previous;
 }
 Object.assign(en,{'具体资源':'Specific resource'});
+const ticketIssueTypes=new Map([
+  ['fault','故障或损坏'],
+  ['lost','遗失'],
+  ['unavailable','现场没有可用资源'],
+  ['access','领取或使用受阻'],
+  ['information','资源信息有误'],
+  ['purchase','建议购置或增配'],
+  ['other','其他']
+]);
+const ticketIssuePriority=['access','unavailable','fault','lost','information','purchase','other','unclassified'];
+Object.assign(en,{
+  '问题类型':'Issue type',
+  '故障或损坏':'Malfunction or damage',
+  '遗失':'Lost or missing',
+  '现场没有可用资源':'No resource available on site',
+  '领取或使用受阻':'Difficulty collecting or using the resource',
+  '资源信息有误':'Incorrect resource information',
+  '建议购置或增配':'Suggestion to purchase or expand supply',
+  '是否正在影响通行或参加活动（选填）':'Is this currently affecting access or participation? (optional)',
+  '是，正在影响':'Yes, currently affected',
+  '否，暂未影响':'No, not currently affected',
+  '不确定':'Unsure',
+  '按问题类型筛选':'Filter by issue type',
+  '所有问题类型':'All issue types',
+  '未分类（旧工单）':'Unclassified (older tickets)',
+  '未分类':'Unclassified',
+  '正在影响通行或参加活动的工单优先。同等影响下，按下拉列表中的问题类型顺序排列，同类型先处理较早上报的工单。':'Reports affecting access or participation come first. Within each impact group, tickets follow the issue type order in the menu, with the oldest report first within each type.',
+  '上报时正在影响通行或参加活动':'Affected access or participation when reported',
+  '上报时正在影响通行或参加活动。':'Access or participation was affected when reported.',
+  '上报时暂未影响通行或参加活动。':'Access or participation was not affected when reported.',
+  '上报人不确定是否影响通行或参加活动。':'The reporter was unsure whether access or participation was affected.',
+  '该类型暂无待处理工单。':'No active tickets match this issue type.'
+});
+const reportIssueType=byId('report-issue-type');
+const ticketIssueFilter=byId('ticket-issue-filter');
+for(const [key,label] of ticketIssueTypes)element('option',label,reportIssueType).value=key;
+for(const key of ticketIssuePriority){
+  element('option',ticketIssueTypes.get(key)||'未分类（旧工单）',ticketIssueFilter).value=key;
+}
 const reportCategory=byId('report-resource-category');
 element('option','请选择',reportCategory).value='';
 dimensions.forEach(([name],index)=>{element('option',name,reportCategory).value=String(index);});
@@ -3552,9 +3700,11 @@ reportCategory.onchange=()=>{
   refreshReportResources();
 };
 refreshReportResources();
-byId('report-form').onsubmit=event=>{
+byId('report-form').onsubmit=async event=>{
   event.preventDefault();
-  if(!role||!libraryOpen||librarySection!=='report'||!byId('report-form').reportValidity())return;
+  const form=event.currentTarget;
+  const submit=form.querySelector('button[type=submit]');
+  if(!role||!libraryOpen||librarySection!=='report'||submit.disabled||!form.reportValidity())return;
   const note=byId('issue-text').value.trim();
   if(!note){
     setText('report-status','请填写问题说明。');
@@ -3562,39 +3712,95 @@ byId('report-form').onsubmit=event=>{
     return;
   }
   const resource=byId('report-resource').value;
-  const ticket={resource,resourceName:resources.find(item=>item.id===resource)?.name,dimension:Number(reportCategory.value),note,reportedBy:byId('report-identity').value,done:false};
-  if(role==='participant')ticket.participant=accounts.participant.user;
-  try{localStorage.setItem('cac-tickets',JSON.stringify([...tickets,ticket]));}
-  catch{setText('report-status','本浏览器存储空间不足，未保存。');return;}
-  tickets.push(ticket);
-  event.currentTarget.reset();
+  const ticket={
+    resource,resourceName:resources.find(item=>item.id===resource)?.name,dimension:Number(reportCategory.value),
+    issueType:reportIssueType.value,currentImpact:byId('report-current-impact').value,
+    note,reportedBy:byId('report-identity').value,done:false
+  };
+  const reportingRole=role;
+  const hasInbox=ticketInboxRoles.includes(reportingRole);
+  if(hasInbox)ticket.reporterAccount=accounts[reportingRole].user;
+  let index;
+  byId('report-inbox-link').hidden=true;
+  submit.disabled=true;
+  try{index=await changeIssueTickets(saved=>saved.push(ticket)-1);}
+  catch{setText('report-status','此浏览器暂无法保存工单，请重试。');return;}
+  finally{submit.disabled=false;}
+  if(role!==reportingRole||!libraryOpen||librarySection!=='report')return;
+  form.reset();
   refreshReportResources();
   setText('report-status','报障已提交。');
+  const status=byId('report-status');
+  status.append(' ');
+  element('span','工单编号',status);
+  status.append(' '+ticketNumber(index));
+  byId('report-inbox-link').hidden=!hasInbox;
+};
+byId('report-inbox-link').onclick=()=>{
+  if(!ticketInboxRoles.includes(role))return;
+  libraryOpen=false;
+  librarySection=null;
+  libraryReturnFocus=null;
+  addingAttendedEvent=false;
+  openedReply=null;
+  if(role==='organizer')organizerWorkspace='replies';
+  else participantView='replies';
+  renderRole(true);
 };
 function ticketNumber(index){return 'CAC-TICKET-'+String(index+1).padStart(3,'0');}
 function participantFeedbackText(entry){
   const fields=entry.phase==='after'?['experience','improvement']:['needs','suggestion'];
   return fields.map(field=>entry[field]).filter(Boolean).join('\n');
 }
-Object.assign(en,{'待回复':'Awaiting reply','处理答复':'Resolution response','发送处理答复':'Send resolution response','已记录处理答复。该上报没有关联的参与者收件箱。':'Response recorded. This report has no linked participant inbox.'});
-function updateTicketCount(){
+Object.assign(en,{
+  '待回复':'Awaiting reply','处理答复':'Resolution response','发送处理答复':'Send resolution response',
+  '给组织者的答复':'Reply to the organizer',
+  '答复已发送至组织者的收件箱。':'Reply sent to the organizer inbox.',
+  '已记录处理答复。该上报没有关联的收件箱。':'Response recorded. This report has no linked inbox.',
+  '工单已处理。该上报没有关联的收件箱。':'Ticket resolved. This report has no linked inbox.',
+  '此浏览器暂无法保存工单，请重试。':'This browser could not save the ticket. Try again.',
+  '找不到原工单，答复未发送。':'The original ticket could not be found. The reply was not sent.'
+});
+function ticketState(ticket){
+  return ticket.reply?.text?.trim()?(ticket.reply.state||'已处理'):'待回复';
+}
+function updateTicketCount(tickets=readIssueTickets()){
   const count=tickets.filter(ticket=>!ticket.reply?.text?.trim()).length;
   const badge=byId('admin-ticket-count');
   badge.hidden=count===0;
   const message=language==='en'?count+' awaiting reply':count+' 条待回复';
   badge.textContent=message;
+  const impactCount=tickets.filter(ticket=>ticket.currentImpact==='yes'&&ticketState(ticket)!=='已处理').length;
+  const impactMessage=language==='en'?impactCount+' affecting access or participation':impactCount+' 条已影响通行或参加活动';
+  byId('admin-ticket-counts').hidden=count===0&&impactCount===0;
+  byId('admin-ticket-impact').hidden=impactCount===0;
+  byId('admin-ticket-impact-count').textContent=impactCount?(language==='en'?impactCount+' high priority':impactCount+' 条高重要性'):'';
   const announcement=byId('admin-ticket-count-label');
-  if(announcement.textContent!==message)announcement.textContent=message;
+  const total=impactCount?message+' · '+impactMessage:message;
+  if(announcement.textContent!==total)announcement.textContent=total;
 }
 const ticketReplyTemplates=[
   ['已收到，待核实','Received, checking','谢谢你的反馈。我们已收到，会先核实情况，有进展后再更新。','Thanks for reporting this. We’ll check what happened and share an update when we have one.'],
   ['正在处理','Working on it','我们正在协调处理这个问题，有进展后会更新。','We’re working on this and will share an update when we have one.'],
-  ['暂时无法提供','Currently unavailable','谢谢你提出这个需求。我们暂时无法提供这项支持。','Thanks for raising this need. We’re currently unable to provide this support.'],
-  ['已处理','Resolved','谢谢你的反馈。你上报的资源问题已处理。','Thanks for reporting this. The resource issue you reported has been resolved.']
+  ['暂时无法提供','Currently unavailable','谢谢你和我们说明情况。很抱歉，这项支持目前还没办法安排到位。如果找到其他可行的办法，我们会通过这张工单告诉你。','Thanks for letting us know what you need. We’re sorry we can’t arrange this support right now. If we find another way to help, we’ll let you know here.']
 ];
-Object.assign(en,{'快捷答复':'Quick replies','选择答复模板':'Choose a reply template','发送后工单状态':'Ticket status after sending','处理中':'In progress'});
+const resolvedTicketReply='谢谢你的反馈。你上报的资源问题已处理。如果现场仍有使用困难，请再次上报，并说明发生问题的位置或环节。';
+Object.assign(en,{
+  '快捷答复':'Quick replies',
+  '选择答复模板':'Choose a reply template',
+  '发送后工单状态':'Ticket status after sending',
+  '处理中':'In progress',
+  '新增回复':'Add reply',
+  '收起回复编辑':'Collapse reply editor',
+  '发送答复并结单':'Send reply and close ticket',
+  '保存处理结果并结单':'Save outcome and close ticket',
+  '可补充具体处理结果和后续使用方式。':'Add what was done and how the resource can now be used, if applicable.',
+  [resolvedTicketReply]:'Thanks for reporting this. We’ve resolved the issue you reported. If you still have difficulty using the resource, please report where or when the problem occurs.'
+});
 function appendTicketReply(row,ticket,index,updateSummary){
-  const hasInbox=ticket.participant===accounts.participant.user;
+  const inboxRole=ticketInboxRole(ticket);
+  const replyLabels={organizer:'给组织者的答复',participant:'给参与者的答复'};
+  const replyConfirmations={organizer:'答复已发送至组织者的收件箱。',participant:'答复已发送至参与者的收件箱。'};
   const previousReply=element('div','',row);
   previousReply.className='ticket-detail ticket-previous-reply';
   element('h4','最近一次处理答复',previousReply);
@@ -3604,8 +3810,25 @@ function appendTicketReply(row,ticket,index,updateSummary){
     replyText.textContent=ticket.reply?.text||'';
   };
   showPreviousReply();
+  const toggle=element('button','',row);
+  toggle.type='button';
+  toggle.className='ticket-reply-toggle';
+  toggle.hidden=previousReply.hidden;
   const form=element('form','',row);
   form.className='reply-form';
+  form.id='ticket-reply-form-'+index;
+  toggle.setAttribute('aria-controls',form.id);
+  function setReplyExpanded(expanded){
+    form.hidden=!expanded;
+    toggle.setAttribute('aria-expanded',String(expanded));
+    toggle.textContent=t(expanded?'收起回复编辑':'新增回复');
+  }
+  setReplyExpanded(toggle.hidden);
+  const stateLabel=element('label','发送后工单状态',form);
+  stateLabel.className='field';
+  const state=element('select','',stateLabel);
+  for(const value of ['处理中','已处理'])element('option',value,state).value=value;
+  state.value=ticket.reply?.state==='已处理'?'已处理':'处理中';
   const templateLabel=element('label','快捷答复',form);
   templateLabel.className='field';
   const template=element('select','',templateLabel);
@@ -3613,49 +3836,90 @@ function appendTicketReply(row,ticket,index,updateSummary){
   ticketReplyTemplates.forEach(([zh,english],i)=>{
     element('option',language==='en'?english:zh,template).value=String(i);
   });
-  const stateLabel=element('label','发送后工单状态',form);
-  stateLabel.className='field';
-  const state=element('select','',stateLabel);
-  for(const value of ['处理中','已处理'])element('option',value,state).value=value;
-  state.value=ticket.reply?.state==='已处理'?'已处理':'处理中';
-  const label=element('label',hasInbox?'给参与者的答复':'处理答复',form);
+  const label=element('label',replyLabels[inboxRole]||'处理答复',form);
   label.className='field';
   const text=element('textarea','',label);
   text.maxLength=500;
   text.required=true;
+  const resolvedHint=element('p','可补充具体处理结果和后续使用方式。',form);
+  resolvedHint.className='help';
+  resolvedHint.id='ticket-resolved-hint-'+index;
+  const submit=element('button','',form);
+  submit.type='submit';
+  const drafts=new Map();
+  let draftState=state.value;
+  function renderDraft(){
+    const resolved=draftState==='已处理';
+    const draft=drafts.get(draftState);
+    templateLabel.hidden=resolved;
+    resolvedHint.hidden=!resolved;
+    if(resolved)text.setAttribute('aria-describedby',resolvedHint.id);
+    else text.removeAttribute('aria-describedby');
+    template.value=draft?.template??'';
+    text.value=draft?.text??(resolved?t(resolvedTicketReply):'');
+    submit.textContent=t(resolved?(inboxRole?'发送答复并结单':'保存处理结果并结单'):'发送处理答复');
+  }
+  state.onchange=()=>{
+    drafts.set(draftState,{template:template.value,text:text.value});
+    draftState=state.value;
+    renderDraft();
+  };
   template.onchange=()=>{
     if(template.value==='')return;
-    const index=Number(template.value);
-    text.value=ticketReplyTemplates[index][language==='en'?3:2];
-    state.value=index===ticketReplyTemplates.length-1?'已处理':'处理中';
+    text.value=ticketReplyTemplates[Number(template.value)][language==='en'?3:2];
     text.focus();
   };
-  const submit=element('button','发送处理答复',form);
-  submit.type='submit';
-  const status=element('p','',form);
+  renderDraft();
+  const status=element('p','',row);
   status.id='ticket-reply-status-'+index;
-  status.className='status';
+  status.className='status ticket-reply-status';
   status.setAttribute('role','status');
-  form.onsubmit=event=>{
+  toggle.onclick=()=>{
+    const expanded=form.hidden;
+    setReplyExpanded(expanded);
+    if(expanded)status.textContent='';
+  };
+  form.onsubmit=async event=>{
     event.preventDefault();
-    if(role!=='admin')return;
-    const content=text.value.trim();
+    if(role!=='admin'||form.hidden||submit.disabled)return;
+    const submittedText=text.value;
+    const content=submittedText.trim();
     if(!content){
       setText(status.id,'请至少填写一项内容。');
       text.focus();
       return;
     }
     const reply={id:crypto.randomUUID(),text:content,state:state.value,createdAt:Date.now()};
-    const updated={...ticket,reply,replies:[...(ticket.replies||(ticket.reply?[ticket.reply]:[])),reply],done:reply.state==='已处理'};
-    try{localStorage.setItem('cac-tickets',JSON.stringify(tickets.map(item=>item===ticket?updated:item)));}
-    catch{setText(status.id,'本浏览器存储空间不足，未保存。');return;}
+    let updated;
+    submit.disabled=true;
+    try{
+      updated=await changeIssueTickets(saved=>{
+        const current=saved[index];
+        if(!current)return null;
+        const replies=current.replies||(current.reply?[current.reply]:[]);
+        const next={...current,reply,replies:[...replies,reply],done:reply.state==='已处理'};
+        saved[index]=next;
+        return next;
+      });
+    }catch{status.textContent=t('此浏览器暂无法保存工单，请重试。');return;}
+    finally{submit.disabled=false;}
+    if(!updated){status.textContent=t('找不到原工单，答复未发送。');return;}
     Object.assign(ticket,updated);
     showPreviousReply();
-    template.value='';
-    text.value='';
+    if(draftState===reply.state&&text.value===submittedText){
+      drafts.delete(reply.state);
+      renderDraft();
+    }else if(drafts.get(reply.state)?.text===submittedText){
+      drafts.delete(reply.state);
+    }
     updateTicketCount();
-    setText(status.id,hasInbox?'答复已发送至参与者的收件箱。':'已记录处理答复。该上报没有关联的参与者收件箱。');
+    toggle.hidden=false;
+    setReplyExpanded(false);
+    status.textContent=t(replyConfirmations[inboxRole]||'已记录处理答复。该上报没有关联的收件箱。');
+    if(!row.isConnected||role!=='admin')return;
     updateSummary(true);
+    if(row.open&&!row.closest('[hidden]'))toggle.focus();
+    if(reply.state==='已处理'&&!inboxRole)setText('admin-ticket-status','工单已处理。该上报没有关联的收件箱。');
   };
 }
 function filterAdminResources(){
@@ -3689,6 +3953,7 @@ byId('admin-back').onclick=()=>{
 for(const view of ['resources','tickets']){
   byId('admin-'+view+'-tab').onclick=()=>{
     adminView=view;
+    if(view==='tickets'&&adminTicketsDirty)renderAdminTickets();
     renderAdminView(true);
   };
 }
@@ -4052,57 +4317,102 @@ function renderAdminResources(){
 }
 Object.assign(en,{'已处理工单':'Resolved tickets','暂无待处理工单。':'No active tickets.','最近一次处理答复':'Latest response'});
 function updateResolvedTickets(){
-  const count=byId('resolved-tickets-list').childElementCount;
+  const count=byId('resolved-tickets-list').querySelectorAll('article:not([hidden])').length;
   byId('resolved-tickets').hidden=count===0;
   byId('resolved-tickets-title').textContent=t('已处理工单')+(language==='en'?' ('+count+')':'（'+count+' 条）');
   const active=byId('active-tickets');
   const notice=byId('active-tickets-empty');
-  notice.hidden=Boolean(active.querySelector('article'));
-  notice.textContent=t(tickets.length?'暂无待处理工单。':'暂无报障。');
+  notice.hidden=Boolean(active.querySelector('article:not([hidden])'));
+  setText(notice.id,ticketIssueFilter.value?'该类型暂无待处理工单。':byId('tickets').querySelector('article')?'暂无待处理工单。':'暂无报障。');
+}
+function filterAdminTickets(){
+  for(const row of byId('tickets').querySelectorAll('.ticket-card')){
+    row.hidden=Boolean(ticketIssueFilter.value&&row.dataset.issueType!==ticketIssueFilter.value);
+  }
+  updateResolvedTickets();
+}
+ticketIssueFilter.addEventListener('change',filterAdminTickets);
+function compareActiveTickets(a,b){
+  return Number(b.hasAttribute('data-current-impact'))-Number(a.hasAttribute('data-current-impact'))||
+    ticketIssuePriority.indexOf(a.dataset.issueType)-ticketIssuePriority.indexOf(b.dataset.issueType)||
+    Number(a.dataset.ticketIndex)-Number(b.dataset.ticketIndex);
 }
 function renderAdminTickets(){
-  updateTicketCount();
+  const tickets=readIssueTickets();
+  adminTicketsDirty=false;
+  updateTicketCount(tickets);
   const listTickets=byId('active-tickets');
   listTickets.replaceChildren();
-  element('p','',listTickets).id='active-tickets-empty';
+  const empty=element('p','',listTickets);
+  empty.id='active-tickets-empty';
+  empty.setAttribute('role','status');
   const resolved=byId('resolved-tickets-list');
   resolved.replaceChildren();
   byId('resolved-tickets').open=false;
   tickets.forEach((ticket,index)=>{
-    const row=element('article','',listTickets);
+    const row=document.createElement('article');
     row.className='ticket-card';
+    const issueLabel=ticketIssueTypes.get(ticket.issueType);
+    row.dataset.issueType=issueLabel?ticket.issueType:'unclassified';
+    row.dataset.ticketIndex=String(index);
     const details=element('details','',row);
     details.className='ticket-disclosure';
     const trigger=element('summary','',details);
     element('strong',ticketNumber(index),trigger);
+    const affected=ticket.currentImpact==='yes';
+    let impactBadge;
+    if(affected){
+      impactBadge=element('strong','',trigger);
+      impactBadge.className='ticket-impact';
+      const icon=element('span','!',impactBadge);
+      icon.className='ticket-impact-icon';
+      icon.setAttribute('aria-hidden','true');
+      element('span','上报时正在影响通行或参加活动',impactBadge);
+    }
     const identities={participant:'活动参与者',organizer:'活动组织者',admin:'资源管理员',staff:'校园工作人员',other:'其他'};
     const resourceName=ticket.resourceName||resourceCatalog.find(resource=>resource.id===ticket.resource)?.name||
       (ticket.resource==='captions'?'会场字幕设备':'云库未收录的资源');
     const summary=element('span','',trigger);
     summary.className='ticket-summary-text';
-    const updateSummary=(submitted=false)=>{
-      const state=ticket.reply?.text?.trim()?(ticket.reply.state||'已处理'):'待回复';
-      summary.textContent=[resourceName,identities[ticket.reportedBy],state].filter(Boolean).map(t).join(' · ');
-      const target=state==='已处理'?resolved:listTickets;
-      if(row.parentElement===target)return;
-      target.append(row);
-      if(submitted){
-        updateResolvedTickets();
-        if(target===resolved){
-          details.open=false;
-          byId('resolved-tickets-title').focus();
-          setText('admin-ticket-status','工单已处理并移入已处理工单。');
-        }
-      }
-    };
-    updateSummary();
     const report=element('div','',details);
     report.className='ticket-detail';
     element('h4','问题说明',report);
     element('p',ticket.note,report);
+    const pastImpact=affected?element('p','上报时正在影响通行或参加活动。',report):null;
+    if(pastImpact)pastImpact.className='help';
+    if(ticket.currentImpact==='no')element('p','上报时暂未影响通行或参加活动。',report).className='help';
+    if(ticket.currentImpact==='unknown')element('p','上报人不确定是否影响通行或参加活动。',report).className='help';
+    const updateSummary=(submitted=false)=>{
+      const state=ticketState(ticket);
+      const isResolved=state==='已处理';
+      summary.textContent=[issueLabel||'未分类',resourceName,identities[ticket.reportedBy],state].filter(Boolean).map(t).join(' · ');
+      row.toggleAttribute('data-current-impact',affected&&!isResolved);
+      if(affected){
+        impactBadge.hidden=isResolved;
+        pastImpact.hidden=!isResolved;
+      }
+      const target=isResolved?resolved:listTickets;
+      if(row.parentElement===target)return;
+      const next=submitted&&!isResolved
+        ?[...listTickets.querySelectorAll('.ticket-card')].find(card=>compareActiveTickets(row,card)<0)||null
+        :null;
+      target.insertBefore(row,next);
+      if(submitted){
+        updateResolvedTickets();
+        if(isResolved){
+          details.open=false;
+          byId('resolved-tickets-title').focus();
+          setText('admin-ticket-status','工单已处理并移入已处理工单。');
+        }else{
+          trigger.focus();
+        }
+      }
+    };
+    updateSummary();
     appendTicketReply(details,ticket,index,updateSummary);
   });
-  updateResolvedTickets();
+  listTickets.append(...[...listTickets.querySelectorAll('.ticket-card')].sort(compareActiveTickets));
+  filterAdminTickets();
 }
 function renderAdmin(){
   renderAdminTickets();
@@ -4118,12 +4428,27 @@ function renderAdmin(){
     if(role==='admin')setText('admin-status','云库暂无法连接，请稍后重试。');
   });
 }
+window.addEventListener('storage',event=>{
+  if(event.storageArea!==localStorage)return;
+  const ticketsChanged=event.key===issueTicketsKey||event.key===null;
+  const readStatusChanged=event.key===seenRepliesKey||event.key===null;
+  if(readStatusChanged){
+    seenReplies.clear();
+    for(const id of readDemo(seenRepliesKey,[]))seenReplies.add(id);
+  }
+  if(ticketsChanged||readStatusChanged)renderReplyInbox();
+  if(role==='admin'&&ticketsChanged){
+    adminTicketsDirty=true;
+    if(adminView==='tickets'&&!byId('tickets').querySelector('details[open]'))renderAdminTickets();
+    else updateTicketCount();
+  }
+});
 function setParticipantView(view){
   if(role!=='participant')return;
   participantView=view;
   lookupMode(true);
   renderParticipantFeedback(profileEvent);
-  const headings={lookup:'lookup-title',feedback:'attended-title','event-feedback':'participant-feedback-title',replies:'participant-replies-title'};
+  const headings={lookup:'lookup-title',feedback:'attended-title','event-feedback':'participant-feedback-title',replies:'reply-inbox-title'};
   byId(headings[view]).focus();
 }
 byId('participant-lookup-tab').onclick=()=>setParticipantView('lookup');
@@ -4145,10 +4470,10 @@ function lookupMode(isParticipant){
     byId('participant-activity').classList.toggle('feedback-list-view',feedback);
     byId('participant-activity').hidden=replies;
     byId('participant-replies').hidden=!replies;
-    byId('participant').setAttribute('aria-labelledby',replies?'participant-replies-title':feedback?'attended-title':'lookup-title');
+    byId('participant').setAttribute('aria-labelledby',replies?'reply-inbox-title':feedback?'attended-title':'lookup-title');
     byId('participant-replies-tab').setAttribute('aria-pressed',String(replies));
     byId('participant-lookup-tab').setAttribute('aria-pressed',String(!feedback&&!replies));
-    renderParticipantReplies();
+    renderReplyInbox();
     byId('participant-feedback-tab').setAttribute('aria-pressed',String(feedback));
     setText('participant-library-help',feedback||participantView==='event-feedback'
       ?'可查找云库收录的所有校园无障碍资源，也可上报校园资源故障或不足。'
@@ -5387,7 +5712,7 @@ Object.assign(en,{
   '如何获得支持（选填，公开）':'How to access support (optional, public)',
   '说明能否直接使用。若需预约，写清渠道、截止时间、现场领取或接应方式，以及陪同者是否需要登记。请勿填写个人身份或需求。':'Say whether support is available on arrival. If booking is required, give the channel, deadline, collection or meeting point, and any companion registration requirements. Do not include individual identities or needs.',
   '例如：字幕开场前已准备好，所有观众都可直接观看。':'For example, captions will be ready before the performance and available to all audience members.',
-  '如果希望组织者提前准备或私下确认安排，请写明需要什么支持、如何交接，或陪同者是否需要一起入场。无需说明个人身份或原因。':'If you want the organizer to prepare support in advance or coordinate privately, describe the support, how you would like to receive it, or whether you need a companion to enter with you. You do not need to share your identity or reasons.'
+  '如果你有需要的无障碍支持，且希望组织者提前准备或私下确认安排，请写明需要什么支持、如何交接，或陪同者是否需要一起入场。无需说明个人身份或原因。':'If you need accessibility support and want the organizer to prepare it in advance or confirm arrangements privately, describe what support you need, how you would like to receive it, or whether a companion needs to enter with you. You do not need to share your identity or explain why.'
 });
 function appendSupportAccess(parent,check){
   if(check.status!=='已确认措施'||!check.access)return;
