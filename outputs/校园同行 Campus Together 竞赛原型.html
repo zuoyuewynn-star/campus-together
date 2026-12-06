@@ -82,11 +82,27 @@ html[data-size="larger"] .grid,html[data-size="largest"] .grid{grid-template-col
 @media(max-width:480px){.drop-area dl{grid-template-columns:1fr}.drop-area dd{margin-bottom:6px}}
 .inbox-filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(13rem,100%),1fr));gap:0 14px}
 .unread-badge{display:inline-block;margin-inline-start:8px;padding:2px 8px;border-radius:1rem;background:var(--pale);color:var(--ink);font-size:.8em}
-.inbox-list{list-style:none;margin:0;padding:0;display:grid;gap:9px}
-.inbox-row{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:start;gap:4px 12px;width:100%;text-align:start;border-color:var(--line);padding:13px 15px;overflow-wrap:anywhere}
-.inbox-row[data-unread="true"]{background:var(--pale);border-color:var(--edge)}
-.inbox-row span:nth-child(2){font-size:.85em}
-.inbox-row span:nth-child(3){grid-column:1/-1;color:var(--muted);font-size:.88em;font-weight:500}
+.inbox-list{list-style:none;margin:0;padding:0;border-block-end:1px solid var(--line)}
+.inbox-row{
+  display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:start;gap:5px 12px;
+  width:100%;text-align:start;border:0;border-block-start:1px solid var(--line);border-radius:0;
+  padding:14px 8px;overflow-wrap:anywhere
+}
+.inbox-row[data-unread="true"]{background:var(--pale)}
+.inbox-row > .message-read-state{font-size:.85em}
+.metadata-line{
+  display:flex;flex-wrap:wrap;gap:4px 16px;min-inline-size:0;
+  color:var(--muted);font-size:.88em;font-weight:500;overflow-wrap:anywhere
+}
+.metadata-line > span{min-inline-size:0}
+.support-check-list{list-style:none;margin:1rem 0;padding:0}
+.support-check-list > li{border-block-start:1px solid var(--line);padding-block:.65rem;overflow-wrap:anywhere}
+.support-check-list > li > .metadata-line{margin-block:.2rem 0}
+.inbox-row > .metadata-line{grid-column:1/-1}
+.inbox-row:enabled:hover > .metadata-line{color:inherit}
+.message-section{border-block-start:1px solid var(--line);margin-block:16px 0;padding-block-start:14px}
+.message-section h4{margin:0 0 5px}
+.message-section p{margin:0}
 #feedback-message h3{margin-top:20px}
 #archive-manager,#photo-review-title,.photo-disclosure,.archive-public{margin-top:20px}
 label.check-label{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:start;gap:10px;margin:12px 0;cursor:pointer}
@@ -138,8 +154,8 @@ label.check-label input[type=checkbox]{inline-size:1em;block-size:1em;min-inline
 .review-evidence{margin-block:10px 16px;overflow-wrap:anywhere}
 #checklist > details > summary{overflow-wrap:anywhere}
 .review-evidence p{margin-block:8px}
-.review-initial,.impact-initial{background:var(--pale);border-radius:8px;padding:10px 12px}
-.review-route{margin-block:12px 18px;padding:12px 16px;border:1px solid var(--line);border-radius:10px;background:var(--pale)}
+.review-initial,.impact-initial{background:var(--pale);border-inline-start:2px solid var(--accent);padding:9px 12px}
+.review-route{margin-block:12px 18px;padding-block-start:12px;border-block-start:1px solid var(--line)}
 .review-route h4,.review-route p{margin-block:0 8px}
 .review-route-map{display:grid;grid-template-columns:minmax(0,1fr) minmax(24px,.65fr) minmax(0,1fr);align-items:center;gap:8px;margin:12px 0;text-align:center}
 .review-route-stop{padding:8px;background:var(--surface);border-radius:8px;overflow-wrap:anywhere}
@@ -157,9 +173,9 @@ label.check-label input[type=checkbox]{inline-size:1em;block-size:1em;min-inline
 .review-wording .status{margin:0}
 .review-public-wording{display:grid;gap:8px;border-block-start:1px solid var(--line);padding-block-start:16px}
 .review-public-wording .help{margin:0;font-size:.9em}
-.budget-banner{display:flex;gap:10px 22px;flex-wrap:wrap;border:2px solid var(--edge);border-radius:10px;padding:12px 15px;color:var(--ink)}
-.budget-banner p{margin:0;color:var(--ink)}
-.budget-banner[data-over="true"]{border-style:double;border-width:4px}
+.budget-banner{display:flex;gap:8px 18px;flex-wrap:wrap;border-block-start:1px solid var(--line);padding:12px 0;color:var(--ink)}
+.budget-banner p{min-inline-size:0;margin:0;color:var(--ink);overflow-wrap:anywhere}
+.budget-banner[data-over="true"]{border-inline-start:3px solid var(--focus);padding-inline-start:10px}
 .budget-banner[data-over="true"] .budget-result{font-weight:800;text-decoration:underline;text-underline-offset:3px}
 .reply-form{margin-top:18px;border-top:1px solid var(--line);padding-top:14px}
 .brand-group{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
@@ -238,21 +254,20 @@ main{padding-top:24px;padding-bottom:36px}
 #resolved-tickets-list{margin-block-start:12px}
 #tickets .ticket-card{
   margin:0;
-  padding:clamp(16px,3vw,28px);
-  background:var(--pale);
-  border:1px solid var(--line);
-  border-radius:12px;
+  padding:10px 0;
+  border-block-start:1px solid var(--line);
   overflow-wrap:anywhere;
 }
 .ticket-disclosure summary{padding-block:8px;min-block-size:44px;cursor:pointer}
-.ticket-disclosure summary .ticket-summary-text{display:block;margin-block-start:5px;color:var(--muted);font-size:.9em;font-weight:400}
+.ticket-disclosure summary .ticket-summary-text{margin:5px 0 0}
+.ticket-summary-text .ticket-state{color:var(--ink);font-weight:700}
 .ticket-impact{display:inline-flex;align-items:center;gap:.4em;margin-inline-start:8px;padding:2px 8px;border:1px solid var(--focus);border-radius:6px;background:var(--surface);color:var(--ink);font-size:.9em;vertical-align:middle}
 .ticket-impact-icon{display:inline-grid;place-items:center;flex:none;inline-size:1.25em;block-size:1.25em;border-radius:50%;background:var(--focus);color:var(--surface);font-weight:700;line-height:1}
 #ticket-issue-filter{max-inline-size:24rem}
 .ticket-disclosure .ticket-detail{margin-block-start:18px}
 .ticket-disclosure .ticket-detail h4{margin:0 0 6px;font-size:1em;color:var(--ink)}
 .ticket-disclosure .ticket-detail p{margin:0;white-space:pre-wrap}
-.ticket-disclosure .ticket-previous-reply{padding:12px 14px;border-inline-start:3px solid var(--edge);border-radius:6px;background:var(--pale)}
+.ticket-disclosure .ticket-previous-reply{padding:10px 12px;border-inline-start:2px solid var(--edge);background:var(--pale)}
 .ticket-disclosure .ticket-reply-toggle{margin-block-start:12px;min-block-size:44px}
 .ticket-disclosure .ticket-reply-status:empty{margin:0;min-block-size:0}
 .ticket-disclosure .reply-form{margin-block-start:22px;padding-block-start:20px}
@@ -290,7 +305,7 @@ summary{cursor:pointer;color:var(--accent);font-weight:650;padding:7px 0}
 [data-mode="standard"] #event-draft-icon{display:block}
 #saved-event-drafts{margin-block:14px 0;padding-block:12px}
 #saved-event-drafts .help{margin:0}
-.review-progress{padding:clamp(14px,3vw,24px);margin:16px 0 20px;border:1px solid var(--line);border-radius:12px;background:var(--pale)}
+.review-progress{margin:14px 0 18px}
 .review-progress-header{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .review-progress-header h3{margin:0}
 .review-progress progress{display:block;width:100%;height:16px;accent-color:var(--accent)}
@@ -298,6 +313,8 @@ summary{cursor:pointer;color:var(--accent);font-weight:650;padding:7px 0}
 .review-progress-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr));gap:8px 20px;margin:0;padding:0;list-style:none}
 .review-progress-list li{display:flex;align-items:baseline;gap:8px;min-inline-size:0}
 .review-progress-list li > span:last-child{min-inline-size:0;overflow-wrap:anywhere}
+.review-progress-label{display:grid;gap:2px}
+.review-progress-label .review-status-text{font-size:.88em}
 .review-progress-list .review-source-step{color:var(--ink);grid-column:1/-1;padding-block-end:10px;margin-block-end:2px;border-block-end:1px solid var(--line);font-weight:700}
 .review-dot{width:.75em;height:.75em;flex:none;border:1px solid var(--edge);border-radius:50%;background:#f4cd54}
 .review-dot[data-tone="green"]{background:#2e9b61}
@@ -473,15 +490,6 @@ footer{inline-size:min(48rem,calc(100% - 30px));padding-inline:0}
 }
 #main > .hero h1{margin-block-end:6px}
 #main > .hero p{max-inline-size:none;white-space:pre-line}
-#main:has(> #portals:not([hidden])) > .hero p{
-  border-block-start:1px solid color-mix(in srgb,var(--hero-muted) 36%,transparent);
-  margin-block-start:clamp(12px,2vw,18px);
-  padding-block-start:clamp(12px,2vw,18px);
-  white-space:normal;
-}
-#subtitle .home-subtitle-line{display:block}
-#subtitle .home-subtitle-line + .home-subtitle-line{margin-block-start:.8em}
-#main > .hero #subtitle strong{font-weight:750;color:var(--hero-ink)}
 #main > .hero p:empty{display:none}
 #main:has(> :is(#organizer,#participant):not([hidden])) > .hero{
   margin-block-end:clamp(14px,2.5vw,22px);padding:4px 0 0;
@@ -492,14 +500,56 @@ footer{inline-size:min(48rem,calc(100% - 30px));padding-inline:0}
 }
 #main:has(> :is(#organizer,#participant):not([hidden])) > .hero p{color:var(--muted)}
 #main:has(> :is(#public-library,#admin):not([hidden])) > .hero{display:none}
-#role-choices > .role-grid{gap:clamp(18px,2.8vw,28px)}
+:root:not([data-shared-event]) body:has(#portals:not([hidden]) #role-choices:not([hidden])){
+  --home-width:57rem;
+  --home-gutter:clamp(15px,3vw,24px);
+  --home-outer-width:calc(var(--home-width) + 2 * var(--home-gutter))
+}
+:root:not([data-shared-event]) body:has(#portals:not([hidden]) #role-choices:not([hidden])) > header .bar{
+  max-inline-size:var(--home-outer-width);padding-inline:var(--home-gutter)
+}
+:root:not([data-shared-event]) body:has(#portals:not([hidden]) #role-choices:not([hidden])) > footer{
+  inline-size:min(var(--home-width),calc(100% - 2 * var(--home-gutter)))
+}
+:root:not([data-shared-event]) #main:has(> #portals:not([hidden]) #role-choices:not([hidden])){
+  --workspace-width:var(--home-width);
+  max-inline-size:var(--home-outer-width);padding-inline:var(--home-gutter)
+}
+#main:has(> #portals:not([hidden]) #role-choices:not([hidden])) > .hero{
+  background:none;border:0;border-radius:0;color:var(--ink);
+  padding:clamp(8px,2vw,24px) 0 0;margin-block-end:clamp(28px,4vw,44px)
+}
+#main:has(> #portals:not([hidden]) #role-choices:not([hidden])) > .hero h1{
+  font-size:clamp(2rem,4vw,2.9rem)
+}
+#main:has(> #portals:not([hidden]) #role-choices:not([hidden])) > .hero p{
+  color:var(--muted);border-block-start:1px solid var(--line);
+  margin-block-start:clamp(14px,2.3vw,22px);padding-block-start:clamp(16px,2.5vw,24px);
+  white-space:normal;line-height:1.75
+}
+#subtitle .home-subtitle-line{display:block;overflow-wrap:anywhere}
+#subtitle .home-subtitle-line + .home-subtitle-line{margin-block-start:1em}
+#subtitle .home-subtitle-line strong{font-weight:750;color:var(--ink);margin-inline-end:.4em}
+@media(min-width:720px){
+  #subtitle .home-subtitle-line{
+    display:grid;grid-template-columns:4.2em minmax(0,1fr);gap:clamp(14px,2vw,24px);align-items:baseline
+  }
+  :root[lang="en"] #subtitle .home-subtitle-line{grid-template-columns:6.8em minmax(0,1fr)}
+  #subtitle .home-subtitle-line strong{margin:0}
+  #subtitle .home-subtitle-line > span{text-wrap:balance}
+}
+#role-choices > .role-grid{
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,19rem),1fr));
+  gap:clamp(20px,3vw,32px)
+}
+:root[data-mode="easy"] #role-choices > .role-grid{grid-template-columns:minmax(0,1fr)}
 #portals .portal-card{
   background:var(--pale);border-block-start:3px solid var(--accent);border-radius:12px;
   box-shadow:none;gap:clamp(15px,2vw,20px);
-  padding:clamp(22px,3.5vw,30px) clamp(18px,3vw,26px)
+  padding:clamp(24px,3.8vw,34px) clamp(20px,3.4vw,32px)
 }
-#portals .portal-card p{color:var(--muted);white-space:pre-line;line-height:1.7}
-.portal-actions{display:flex;flex-wrap:wrap;gap:8px 16px;padding-block-start:16px;margin-block-start:16px;border-block-start:1px solid var(--line)}
+#portals .portal-card p{color:var(--muted);white-space:pre-line;line-height:1.7;text-wrap:pretty}
+.portal-actions{display:flex;flex-wrap:wrap;gap:8px 16px;padding-block-start:16px;margin-block-start:clamp(20px,3vw,28px);border-block-start:1px solid var(--line)}
 #portals .portal-actions button{min-block-size:44px}
 #portals button{max-inline-size:100%;overflow-wrap:anywhere}
 :root:is([data-mode="reader"],[data-mode="easy"]) #portals .portal-actions button{min-block-size:56px}
@@ -559,14 +609,15 @@ footer{inline-size:min(48rem,calc(100% - 30px));padding-inline:0}
 #review-panel #analysis-status{margin-block:8px 0}
 #review-panel #analysis-status:empty{min-block-size:0;margin:0}
 #review-panel #retry-analysis-actions{margin-block:10px 0}
-#review-panel #review-progress-tools{margin-block:16px 20px}
-#review-panel #review-progress-tools > summary{min-block-size:44px;box-sizing:border-box;padding-block:9px}
-#review-panel #review-budget:not([data-over="true"]){
-  border:0;border-block-end:1px solid var(--line);border-radius:0;padding:8px 0
-}
-#review-panel #review-progress{background:var(--surface);border-radius:8px}
+#review-panel #review-progress-tools{margin-block:24px}
+#review-panel #review-progress-tools-title{margin-block:0 10px;overflow-wrap:anywhere}
 #review-panel #review-checks-title{margin-block:16px 8px}
-#review-panel #publish-support{border:1px solid var(--line);background:var(--pale);border-radius:8px;padding:clamp(14px,2.4vw,20px);margin-block:18px}
+#review-panel :is(#checklist > details,#impact-check){
+  border:0;border-block-start:1px solid var(--line);border-radius:0;padding:0;margin:0;
+}
+#review-panel :is(#checklist > details,#impact-check) > summary{padding-block:12px;min-block-size:44px}
+#review-panel :is(#checklist > details,#impact-check)[open]{padding-block-end:14px}
+#review-panel #publish-support{border-block-start:1px solid var(--line);padding-block-start:16px;margin-block:18px}
 #main :is(.library-header,.profile-header){
   display:flex;flex-wrap:wrap;justify-content:space-between;
   background:none;border-block-end:1px solid var(--line);
@@ -579,7 +630,7 @@ footer{inline-size:min(48rem,calc(100% - 30px));padding-inline:0}
   border:0;border-block-start:1px solid var(--line);border-radius:0;
   background:none;padding:16px 0 0
 }
-#organizer-library #archive-manager{border-radius:8px}
+#organizer-library #archive-manager{border:0;border-block-start:1px solid var(--line);border-radius:0;padding-inline:0}
 #organizer-library #library-upload-title,
 #participant-content :is(#lookup-title,#attended-title),
 #reply-inbox-title,
@@ -616,16 +667,14 @@ footer{inline-size:min(48rem,calc(100% - 30px));padding-inline:0}
 .feedback-phase{
   min-inline-size:0;
   overflow-wrap:anywhere;
-  padding:clamp(12px,2.5vw,20px);
-  border:1px solid var(--line);
-  border-radius:10px;
-  background:var(--surface);
+  padding-block-start:14px;
+  border-block-start:1px solid var(--line);
 }
 .feedback-phase > h2{margin:0 0 8px;font-size:1.12em}
 .feedback-phase :is(p.help,textarea){font-weight:400}
 .feedback-phase .help{margin-block:0 12px}
 .feedback-phase > .help{margin-block-end:0}
-.feedback-options{margin-block:16px;padding:0 12px;border:1px solid var(--line);border-radius:8px}
+.feedback-options{margin-block:16px;padding:0;border:0;border-block-start:1px solid var(--line);border-radius:0}
 .feedback-options > summary{min-block-size:44px;padding-block:10px}
 .feedback-options[open] > summary{margin-block-end:10px}
 .feedback-category-choices{
@@ -653,11 +702,11 @@ footer{inline-size:min(48rem,calc(100% - 30px));padding-inline:0}
 #before-support-options input[type=checkbox]{accent-color:var(--accent)}
 #before-support-selection:not(:empty){margin-block:8px 12px}
 #before-support-selection:empty{margin:0}
-.feedback-phase-reply{margin-block:10px 14px;padding:12px;border-radius:8px;background:var(--pale)}
+.feedback-phase-reply{margin-block:10px 14px;padding:10px 12px;border-inline-start:2px solid var(--edge);background:var(--pale)}
 .feedback-phase-reply > h3{margin:0 0 6px;font-size:1em}
 .activity-reply-status{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;margin-block:0 10px}
 .activity-reply-status strong{padding:2px 8px;border:1px solid var(--edge);border-radius:6px;background:var(--surface);color:var(--ink)}
-#participant-content .published,#reply-inbox .published,#shared-event-body .published{border-radius:8px}
+#participant-content #profile,#reply-inbox-message{background:none;border-radius:0;padding:0}
 #reply-inbox-back{margin-block-end:12px}
 .profile-facts{margin:0 0 18px}
 .profile-facts > div{
@@ -684,7 +733,7 @@ footer{inline-size:min(48rem,calc(100% - 30px));padding-inline:0}
 #public-library #library-results > .item{padding-block:10px}
 #public-library #library-results > .item > summary{min-block-size:44px}
 #public-library #library-results > .library-resource-result{padding-block:18px}
-.resource-location{background:var(--pale);border:1px solid var(--line);border-radius:10px;margin:12px 0 0;padding:14px}
+.resource-location{border-block-start:1px solid var(--line);margin:10px 0 0;padding-block-start:8px}
 .resource-location > div{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,3fr);gap:4px 12px;padding-block:4px}
 .resource-location dt{font-weight:650;overflow-wrap:anywhere}
 .resource-location dd{margin:0;min-inline-size:0}
@@ -740,8 +789,7 @@ footer{inline-size:min(48rem,calc(100% - 30px));padding-inline:0}
 @media(forced-colors:active){
   #admin-ticket-impact .ticket-impact-icon{border:1px solid currentColor}
 }
-#admin #tickets .ticket-card{border-radius:8px;background:var(--surface);border-inline-start:3px solid var(--accent)}
-#admin #tickets .ticket-card[data-current-impact]{border-inline-start-color:var(--focus)}
+#admin #tickets .ticket-card[data-current-impact]{border-inline-start:2px solid var(--focus);padding-inline-start:10px}
 #admin .admin-location-line{
   padding:12px 0 0;border:0;border-block-start:1px solid var(--line);border-radius:0
 }
@@ -822,10 +870,9 @@ footer{inline-size:min(48rem,calc(100% - 30px));padding-inline:0}
 <section id="role-access" class="card" hidden aria-labelledby="role-access-title">
 <button type="button" id="back-roles" class="return-action">返回选择角色</button>
 <h2 id="role-access-title" tabindex="-1">登录／注册</h2>
-<p class="help" id="campus-access-status">校园统一身份认证尚未接通。当前可使用演示账号。</p>
 <div class="actions">
 <button type="button" id="enter-demo" class="primary">进入演示账号</button>
-<button type="button" disabled aria-describedby="campus-access-status">校园账号登录／注册</button>
+<button type="button" disabled>校园账号登录／注册</button>
 
 </div>
 </section>
@@ -908,8 +955,8 @@ footer{inline-size:min(48rem,calc(100% - 30px));padding-inline:0}
 </select></label>
 <label class="field">地点<input id="event-place" name="place" required maxlength="100" aria-describedby="campus-venue-help"></label>
 <p id="campus-venue-help" class="help">请填写活动地点，可补充入口、楼层或房间号。</p>
-<label class="field">活动预算（人民币，可选）<input id="event-budget" name="budget" type="text" inputmode="decimal" pattern="[0-9]+([.][0-9]+)?" maxlength="18" aria-describedby="budget-help"></label>
-<p id="budget-help" class="help">预算和预计支出仅供组织者规划。</p>
+<label class="field">活动总预算（人民币，可选）<input id="event-budget" name="budget" type="text" inputmode="decimal" pattern="[0-9]+([.][0-9]+)?" maxlength="18" aria-describedby="budget-help"></label>
+<p id="budget-help" class="help">上传或填写活动预算规划。系统会扣除预算明细中的已安排支出，以及检查页填写的无障碍措施预计费用，显示还剩多少或超出多少。金额仅在组织者页面显示。</p>
 <details class="drop-area disclosure" id="budget-import">
 <summary>导入预算案（可选）</summary>
 <p class="help" id="budget-import-help">拖拽或选择 Excel（.xlsx，读取第一张工作表）、CSV、PDF、Word（.docx）、TXT 或 Markdown 文件。PDF 须含可选中文字。</p>
@@ -924,7 +971,7 @@ footer{inline-size:min(48rem,calc(100% - 30px));padding-inline:0}
 <label class="field">到达路线和入口<textarea name="route" maxlength="350" placeholder="例如 从东门进入，乘直升电梯至二层。"></textarea></label>
 <label class="field">参与方式<textarea name="agenda" maxlength="350" placeholder="例如 现场发言，也可用文字提交问题。"></textarea></label>
 </details>
-<p id="doubao-disclosure" class="help" hidden>生成检查建议时，活动信息和策划案文字会发送给豆包复核。请使用虚构或匿名资料。</p>
+<p id="doubao-disclosure" class="help" hidden>生成检查建议时，活动信息和策划案文字会发送给豆包复核。请使用匿名资料。</p>
 <div id="event-entry-actions">
 <button class="primary" type="submit" formnovalidate>生成检查建议</button>
 <div class="actions">
@@ -955,16 +1002,15 @@ footer{inline-size:min(48rem,calc(100% - 30px));padding-inline:0}
 <button id="retry-doubao" type="button">重试豆包复核</button>
 </div>
 </section>
-<details id="review-progress-tools" class="disclosure">
-<summary>预算与检查进度</summary>
-<div id="review-budget" class="budget-banner" role="status"></div>
-<section id="review-progress" class="review-progress" aria-labelledby="review-progress-title" hidden>
-<h4 id="review-progress-title">检查进度</h4>
+<section id="review-progress-tools" aria-labelledby="review-progress-tools-title">
+<h3 id="review-progress-tools-title">检查进度与预算</h3>
+<div id="review-progress" class="review-progress" hidden>
 <p id="review-progress-count" class="status" role="status"></p>
-<progress id="review-progress-bar" aria-labelledby="review-progress-title" value="0" max="9"></progress>
+<progress id="review-progress-bar" aria-label="检查进度" value="0" max="9"></progress>
 <ul id="review-progress-list" class="review-progress-list"></ul>
+</div>
+<div id="review-budget" class="budget-banner" role="status"></div>
 </section>
-</details>
 <h3 id="review-checks-title">逐项核对</h3>
 <div id="checklist"><p>填写活动信息后生成检查项。</p></div>
 <div id="publish-controls" hidden>
@@ -1048,7 +1094,7 @@ footer{inline-size:min(48rem,calc(100% - 30px));padding-inline:0}
 
 <form id="library-upload" aria-labelledby="library-upload-title">
 <h3 id="library-upload-title" tabindex="-1">收录我的活动</h3>
-<p class="help">收录时仅共享已发布的活动档案。参与者反馈仅在活动反馈中查看。</p>
+<p class="help">收录后，参与者可在云库查到公开档案。</p>
 <label class="field">选择已发布活动<select id="library-event" required></select></label>
 <div class="library-upload-actions">
 <button type="submit">上传到云库</button>
@@ -1065,10 +1111,10 @@ footer{inline-size:min(48rem,calc(100% - 30px));padding-inline:0}
 <form id="archive-text" aria-labelledby="archive-text-title">
 <h3 id="archive-text-title">公开内容</h3>
 <label class="field">主办方回顾<textarea id="archive-recap" maxlength="1800" aria-describedby="recap-help"></textarea></label>
-<p id="recap-help" class="help">请从无障碍角度回顾：实际提供了哪些支持，哪些有效，哪些需要改进？例如对照原计划，说明字幕、路线或互动安排是否落实。</p>
+<p id="recap-help" class="help">写明实际提供的无障碍支持、哪些有效、下次怎样改进。</p>
 <details class="disclosure"><summary>已授权公开的反馈素材</summary><div id="archive-consented"></div></details>
 <label class="field">参与者反馈摘要<textarea id="archive-summary" maxlength="1400" aria-describedby="summary-help"></textarea></label>
-<p id="summary-help" class="help">请归纳已授权反馈中的无障碍经验：有效的支持、仍有的障碍和改进建议。去除可能识别参与者的细节。</p>
+<p id="summary-help" class="help">只汇总已授权的反馈，写明有效的支持和改进建议，去除可识别个人的细节。</p>
 <button type="submit">保存公开内容</button>
 <p id="archive-text-status" role="status" class="status"></p>
 </form>
@@ -1212,7 +1258,7 @@ footer{inline-size:min(48rem,calc(100% - 30px));padding-inline:0}
 <h2 id="reply-inbox-title" tabindex="-1">消息收件箱</h2>
 <p id="reply-inbox-count" class="help" role="status"></p>
 <div id="reply-inbox-list"></div>
-<article id="reply-inbox-message" hidden class="published">
+<article id="reply-inbox-message" hidden>
 <button id="reply-inbox-back" type="button" class="return-action">返回收件箱</button>
 <h3 id="reply-inbox-message-title" tabindex="-1"></h3>
 <div id="reply-inbox-body"></div>
@@ -1332,7 +1378,7 @@ footer{inline-size:min(48rem,calc(100% - 30px));padding-inline:0}
 </section>
 <section id="admin-ticket-panel" aria-labelledby="admin-ticket-title" hidden>
 <h3 id="admin-ticket-title" tabindex="-1">资源报障工单</h3>
-<p id="admin-ticket-order" class="help">正在影响通行或参加活动的工单优先。同等影响下，按下拉列表中的问题类型顺序排列，同类型先处理较早上报的工单。</p>
+<p id="admin-ticket-order" class="help">正在影响通行或参加活动的工单优先。同等影响下先按问题类型排序，同类中较早上报的排在前面。</p>
 <label class="field">按问题类型筛选<select id="ticket-issue-filter" aria-describedby="admin-ticket-order"><option value="">所有问题类型</option></select></label>
 <p id="admin-ticket-status" role="status" class="status"></p>
 <div id="tickets">
@@ -1674,7 +1720,7 @@ Object.assign(en,{"周边影响与提前提醒": "Impact on nearby students and 
 Object.assign(en,{"道路和公共空间": "Roads and public spaces", "临时封闭或限行部分道路、出入口或无障碍通道": "Temporary closure or restricted access on roads, entrances, or accessible routes", "占用公共空间（如广场、走廊、公共休息区）": "Public space occupied (such as plazas, corridors, or shared lounges)", "评估教室以外的布置、排队、人流围挡及撤场，尽量保留连续可通行的路线和公众可用空间。": "Check setup, queues, barriers and teardown outside the booked room. Keep continuous accessible routes and usable shared space where possible.", "无障碍绕行路线或替代空间": "Accessible detour or alternative space", "说明从哪里绕行、可用的入口或替代空间，以及如何查看现场指引。若暂时没有替代方案，请明确说明。": "Describe the detour, usable entrance or alternative space, and how to find signs on site. If no alternative is available, state that clearly.", "有道路封闭或公共空间占用时，请发布提前提醒。": "Post an advance notice when roads are closed or public spaces are occupied.", "请说明无障碍绕行路线、替代空间或暂无替代方案。": "Describe an accessible detour or alternative space, or state if there is no alternative.", "影响类型": "Type of disruption", "道路临时封闭或限行": "Temporary road closure or access restriction", "公共空间占用": "Public space occupation"});
 Object.assign(en,{"年": "Year", "月": "Month", "日": "Day", "打开日历": "Open calendar", "请输入有效的活动日期。": "Enter a valid event date."});
 Object.assign(en,{"选择活动日期": "Choose event date", "上个月": "Previous month", "下个月": "Next month", "取消": "Cancel", "请在日历中选择活动日期。": "Choose the event date from the calendar."});
-Object.assign(en,{"活动预算（人民币，可选）": "Event budget (CNY, optional)", "预算和预计支出仅供组织者规划。": "The budget and planned costs are for organizer planning.", "已确认措施": "Support confirmed", "已解决": "Resolved", "寻找解决方案": "Find a solution", "暂时无法解决": "Unable to resolve for now", "整改状态": "Resolution status", "该项预计支出（人民币）": "Planned cost for this item (CNY)", "找到方案后可填入整改说明，落实后再标记为已解决。": "Add the plan to the public details, and mark it resolved after it is in place.", "示例资源匹配": "Sample resource matches", "低成本替代方案": "Low-cost alternatives", "查看校园资源": "Browse campus resources", "采用此方案": "Use this option", "费用待核验": "Cost to verify", "示例报价": "Illustrative cost", "当前预算不足": "Over the remaining budget", "有些支持需要时间协调。即使暂时无法提供，提前说明已有的支持和当前限制，也能帮助参与者做好安排。如遇场地或设备问题，可以提交资源问题，便于后续跟进。": "Some accommodations take time to arrange. Sharing what is available and what is currently limited helps participants plan ahead. You can report venue or equipment issues for follow-up.", "请填写目前仍存在的限制。": "Describe the remaining limitation.", "请填写有效的预计支出。": "Enter a valid planned cost.", "直升电梯状态需现场核验。": "Verify elevator availability on site.", "核查字幕设备能否预约，以及是否覆盖问答。": "Check captioning equipment availability and whether it covers Q&A.", "更换到已有无台阶入口的场地，发布文字路线。": "Move to a venue with a step-free entrance and publish written directions.", "提前发文字材料，并允许书面提问。": "Share written materials in advance and accept questions in writing.", "印制少量大字指引和文字材料。": "Print a small batch of large-print signs and written materials.", "提前提供可放大的文字流程和地标说明。": "Share a magnifiable schedule and written landmark directions.", "发布简明议程，并用文字通知临时变动。": "Publish a simple agenda and communicate changes in writing.", "提供书面提问通道，并留出回答时间。": "Offer written questions and allow time to respond.", "减少强光和扩声，留出可自由进出的休息时段。": "Reduce bright lights and amplification, and allow breaks and re-entry.", "提供等价参与方式，明确拍摄同意和退出选择。": "Offer equivalent participation and clarify filming consent and opt-out options."});
+Object.assign(en,{"活动预算（人民币，可选）": "Event budget (CNY, optional)", "已确认措施": "Support confirmed", "已解决": "Resolved", "寻找解决方案": "Find a solution", "暂时无法解决": "Unable to resolve for now", "整改状态": "Resolution status", "该项预计支出（人民币）": "Planned cost for this item (CNY)", "找到方案后可填入整改说明，落实后再标记为已解决。": "Add the plan to the public details, and mark it resolved after it is in place.", "示例资源匹配": "Sample resource matches", "低成本替代方案": "Low-cost alternatives", "查看校园资源": "Browse campus resources", "采用此方案": "Use this option", "费用待核验": "Cost to verify", "示例报价": "Illustrative cost", "当前预算不足": "Over the remaining budget", "有些支持需要时间协调。即使暂时无法提供，提前说明已有的支持和当前限制，也能帮助参与者做好安排。如遇场地或设备问题，可以提交资源问题，便于后续跟进。": "Some accommodations take time to arrange. Sharing what is available and what is currently limited helps participants plan ahead. You can report venue or equipment issues for follow-up.", "请填写目前仍存在的限制。": "Describe the remaining limitation.", "请填写有效的预计支出。": "Enter a valid planned cost.", "直升电梯状态需现场核验。": "Verify elevator availability on site.", "核查字幕设备能否预约，以及是否覆盖问答。": "Check captioning equipment availability and whether it covers Q&A.", "更换到已有无台阶入口的场地，发布文字路线。": "Move to a venue with a step-free entrance and publish written directions.", "提前发文字材料，并允许书面提问。": "Share written materials in advance and accept questions in writing.", "印制少量大字指引和文字材料。": "Print a small batch of large-print signs and written materials.", "提前提供可放大的文字流程和地标说明。": "Share a magnifiable schedule and written landmark directions.", "发布简明议程，并用文字通知临时变动。": "Publish a simple agenda and communicate changes in writing.", "提供书面提问通道，并留出回答时间。": "Offer written questions and allow time to respond.", "减少强光和扩声，留出可自由进出的休息时段。": "Reduce bright lights and amplification, and allow breaks and re-entry.", "提供等价参与方式，明确拍摄同意和退出选择。": "Offer equivalent participation and clarify filming consent and opt-out options."});
 Object.assign(en,{"实际支持或当前限制": "Actual support or current limitation", "生成公开说明草稿": "Draft public wording", "参与者会看到这段文字。请核对实际提供的支持或仍存在的限制，确认后再发布。": "Participants will see this wording. Check the support actually provided or any remaining limitations before publishing.", "先写明实际提供的支持或当前限制，再生成草稿。": "Enter confirmed support or a current limitation before drafting.", "先选择「已解决」或「暂时无法解决」，再生成公开草稿。": "Choose Resolved or Unable to resolve before drafting public wording.", "草稿已生成，可以编辑。": "Draft generated. You can edit it."});
 Object.assign(en,{"用设备端 AI 复核": "Review with on-device AI", "已按本地规则检查。可展开各项查看依据和拟公开草稿。": "Local checks complete. Expand an item to review its evidence and draft wording.", "此设备暂无法使用内置 AI，已保留本地规则的检查结果。": "On-device AI is unavailable. The local checks are still available.", "正在使用设备端 AI 检查策划信息。": "On-device AI is reviewing the event information.", "设备端 AI 检查完成。请核对依据后采用。": "On-device AI review complete. Check the evidence before accepting a draft.", "材料中找到的支持": "Support documented in the event information", "材料中找到的限制": "Limitation documented in the event information", "材料未说明，请核实。": "The event information does not say. Please verify.", "拟公开草稿": "Proposed public wording", "采用草稿并确认": "Accept and confirm draft", "材料依据": "Evidence from the source", "已采用草稿，可编辑后发布。": "Draft accepted. You can edit it before publishing."});
 Object.assign(en,{'用于无障碍检查':'Use for accessibility review','未识别到表单字段，仍可用原文检查支持和限制。':'No form fields were found. The source text can still be reviewed for support and limitations.','策划案原文已加入检查依据。':'The event plan has been added as review evidence.'});
@@ -1769,7 +1815,6 @@ function applyMode(){
 }
 Object.assign(en,{
   '登录／注册':'Sign in or register',
-  '校园统一身份认证尚未接通。当前可使用演示账号。':'Campus single sign-on is pending. You can use a demo account.',
   '校园账号登录／注册':'Sign in or register with campus account',
   '进入演示账号':'Continue with demo account'
 });
@@ -2046,11 +2091,11 @@ function appendResourceLocations(card,resource,entries){
     }
     const propertyLoan=resource.propertyLoan;
     const hasLoan=propertyLoan||entry.loan;
-    const location=[entry.name,entry.pickup].filter(Boolean).join(' · ');
+    const location=[entry.name,entry.pickup].filter(Boolean).join('\n');
     addDetail(propertyLoan?'领取地点':'存放地点',location||t(propertyLoan?'请向物业确认':'未登记'));
     const stock=entry.status!=='库存待确认'&&Number.isSafeInteger(entry.quantity)?t('库存')+' '+entry.quantity:'';
-    addDetail(propertyLoan?'可借情况':'资源状态',[t(entry.status),stock].filter(Boolean).join(' · '));
-    if(entry.status==='停用'&&entry.reason)addDetail('停用原因',[t(entry.reason),entry.explanation].filter(Boolean).join(' · '));
+    addDetail(propertyLoan?'可借情况':'资源状态',[t(entry.status),stock].filter(Boolean).join('\n'));
+    if(entry.status==='停用'&&entry.reason)addDetail('停用原因',[t(entry.reason),entry.explanation].filter(Boolean).join('\n'));
     if(entry.hours||propertyLoan)addDetail('开放时间',entry.hours||t('请向物业确认'));
     if(hasLoan)addDetail(propertyLoan?'借用方式':'借用或使用方式',entry.loan||t(propertyLoanPath));
     const presetPhone=campusStoragePhones.get(entry.name);
@@ -2249,12 +2294,16 @@ Object.assign(en,{
   '可查询活动中的无障碍信息，支持在活动开始前提交建议与个人协助申请，活动结束后提交反馈与评价。':'Find event accessibility information. Before an event, send suggestions or request personal assistance. After the event, share feedback and rate your experience.',
   '查找活动与无障碍说明':'Find events and access details',
   '校园资源与管理':'Campus resources and administration',
+  '收录后，参与者可在云库查到公开档案。':'After collection, participants can find the public profile in the library.',
+  '写明实际提供的无障碍支持、哪些有效、下次怎样改进。':'Describe the support provided, what worked, and what to improve next time.',
+  '只汇总已授权的反馈，写明有效的支持和改进建议，去除可识别个人的细节。':'Summarize feedback shared with permission, highlighting effective support and suggested improvements. Remove identifying details.',
+  '正在影响通行或参加活动的工单优先。同等影响下先按问题类型排序，同类中较早上报的排在前面。':'Tickets currently affecting access or participation come first. Within each group, sort by issue type and show the oldest reports first within each type.',
   '资源管理员入口':'Resource administrator portal',
   '活动管理与消息':'Manage events and messages',
   '有未读':'Unread messages',
   '优先核对':'Check these first',
   '核对当前限制':'Check the reported limitation',
-  '预算与检查进度':'Budget and review progress',
+  '检查进度与预算':'Review progress and budget',
   '逐项核对':'Detailed checks',
   '无障碍公开说明':'Public accessibility details'
 });
@@ -2465,7 +2514,7 @@ function renderReplyInbox(){
   const workspace=byId(role+'-replies');
   if(inbox.parentElement!==workspace)workspace.append(inbox);
   byId('reply-inbox-count').textContent=language==='en'
-    ? messages.length+' total · '+unread+' unread':'共 '+messages.length+' 封 · '+unread+' 封未读';
+    ? messages.length+' total, '+unread+' unread':'共 '+messages.length+' 封，'+unread+' 封未读';
   const open=messages.find(({reply})=>reply.id===openedReply);
   const panel=byId('reply-inbox-message');
   const list=byId('reply-inbox-list');
@@ -2476,21 +2525,22 @@ function renderReplyInbox(){
   body.replaceChildren();
   if(open){
     const {entry,reply,report}=open;
-    heading.textContent=report?t('资源上报答复')+' · '+entry.id:reply.eventName;
+    heading.textContent=report?t('资源上报答复'):reply.eventName;
     if(!report)appendActivityReplyStatus(body,reply.state);
-    const metadata=[report?t(reply.state):'',inboxTime(reply)].filter(Boolean).join(' · ');
-    if(metadata)element('p',metadata,body).className='help';
+    appendMetadata(body,[report?t(reply.state):'',entry.id?t('编号')+' '+entry.id:'',inboxTime(reply)]);
     for(const [label,content] of [
       [report?'管理员答复':'组织者答复',reply.text],
       [report?'我的原始上报':entry.phase==='after'?'我的原始反馈':'我的原始需求',
         report?entry.note:participantFeedbackText(entry)]
     ]){
       if(!content)continue;
-      element('h4',label,body);
+      const block=element('section','',body);
+      block.className='message-section';
+      element('h4',label,block);
       const line=document.createElement('p');
       line.className='detail';
       line.textContent=content;
-      body.append(line);
+      block.append(line);
     }
     return;
   }
@@ -2512,13 +2562,25 @@ function renderReplyInbox(){
     button.className='inbox-row';
     button.dataset.unread=String(!seenReplies.has(reply.id));
     const title=document.createElement('span');
-    title.textContent=report?t('资源上报答复')+' · '+entry.id:reply.eventName;
+    title.textContent=report?t('资源上报答复'):reply.eventName;
     button.append(title);
-    element('span',seenReplies.has(reply.id)?'已读':'未读',button);
-    element('span',[t(report?'资源上报答复':'活动反馈答复'),t(report?reply.state:activityReplyState(reply.state)),entry.id,inboxTime(reply)].filter(Boolean).join(' · '),button);
+    if(!seenReplies.has(reply.id))element('span','未读',button).className='message-read-state';
+    appendMetadata(button,[t(report?reply.state:activityReplyState(reply.state)),entry.id,inboxTime(reply)],'span');
     button.onclick=()=>openInboxReply(reply);
   }
   if(focusedReply)(byId(focusedReply)||byId('reply-inbox-title')).focus();
+}
+function appendMetadata(parent,values,tag='p'){
+  const fields=values.filter(Boolean);
+  if(!fields.length)return;
+  const line=element(tag,'',parent);
+  line.className='metadata-line';
+  fields.forEach((value,index)=>{
+    if(index)line.append(' ');
+    const field=element('span','',line);
+    field.textContent=value;
+  });
+  return line;
 }
 byId('reply-inbox-back').onclick=()=>{
   const previous=openedReply;
@@ -2536,7 +2598,7 @@ function renderFeedback(){
   const count=byId('feedback-count');
   count.textContent=language==='en'
     ? all.length+' total · '+unread+' unread'
-    : '共 '+all.length+' 封 · '+unread+' 封未读';
+    : '共 '+all.length+' 封，'+unread+' 封未读';
   const eventId=byId('feedback-event').value;
   const phase=byId('feedback-phase').value;
   const rows=all.filter(item=>(!eventId||item.entry.id===eventId)&&(phase==='all'||item.phase===phase));
@@ -2548,7 +2610,7 @@ function renderFeedback(){
     const body=byId('feedback-message-body');
     body.replaceChildren();
     const {entry}=open;
-    element('p',[t(inboxCategory(open.phase)),open.event.id,inboxTime(entry)].filter(Boolean).join(' · '),body).className='help';
+    appendMetadata(body,[t(inboxCategory(open.phase)),open.event.id,inboxTime(entry)]);
     const supportCategories=Array.isArray(entry.supportCategories)
       ?entry.supportCategories:entry.supportCategory!==undefined?[entry.supportCategory]:[];
     const fields=open.phase==='before'
@@ -2559,17 +2621,19 @@ function renderFeedback(){
       : [['实际体验',entry.experience||entry.text],['下次改进建议',entry.improvement]];
     for(const [label,value,categoryLabel,categories] of fields){
       if(!value)continue;
-      element('h4',label,body);
+      const block=element('section','',body);
+      block.className='message-section';
+      element('h4',label,block);
       const labels=Array.isArray(categories)?categories.map(index=>dimensions[index]?.[0]).filter(Boolean).map(t):[];
       if(labels.length){
-        const categoryNote=element('p','',body);
+        const categoryNote=element('p','',block);
         categoryNote.className='help';
-        categoryNote.textContent=t(categoryLabel)+' · '+labels.join(language==='en'?', ':'、');
+        categoryNote.textContent=t(categoryLabel)+' '+labels.join(language==='en'?', ':'、');
       }
       const note=document.createElement('p');
       note.className='detail';
       note.textContent=value;
-      body.append(note);
+      block.append(note);
     }
     const referenceCategories=supportCategories.filter(index=>dimensions[index]&&advancedSupportOptions[index]);
     if(referenceCategories.length){
@@ -2602,8 +2666,8 @@ function renderFeedback(){
     const subject=document.createElement('span');
     subject.textContent=item.event.name;
     button.append(subject);
-    element('span',seenFeedback.has(item.key)?'已读':'未读',button);
-    element('span',[t(inboxCategory(item.phase)),item.event.id,inboxTime(item.entry)].filter(Boolean).join(' · '),button);
+    if(!seenFeedback.has(item.key))element('span','未读',button).className='message-read-state';
+    appendMetadata(button,[t(inboxCategory(item.phase)),item.event.id,inboxTime(item.entry)],'span');
     button.onclick=()=>{
       openFeedbackId=item.key;
       seenFeedback.add(item.key);
@@ -3000,13 +3064,16 @@ function updateLibraryOptions(events){
 }
 function appendSupportDetails(card,event,selectedSupport){
   const list=element('ul','',card);
+  list.className='support-check-list';
   const checks=event.checks||[];
   let confirmed=false;
   checks.forEach((check,index)=>{
     if(selectedSupport&&Number(selectedSupport)!==index)return;
     confirmed ||= check.status==='已确认措施'&&Boolean(check.detail.trim());
-    const line=t(dimensions[index][0])+' · '+t(check.status)+(check.detail?' · '+check.detail:'');
-    const row=element('li',line,list);
+    const row=element('li','',list);
+    element('strong',dimensions[index][0],row);
+    appendMetadata(row,[t(check.status)]);
+    if(check.detail)element('p',check.detail,row).className='detail';
     appendSupportAccess(row,check);
   });
   if(!checks.length)list.remove();
@@ -3072,7 +3139,7 @@ function renderLibrary(){
       element('summary',title,result);
     }else{
       element('h4',title,result);
-      element('p',details.filter(Boolean).join(' · '),result).className='detail';
+      appendMetadata(result,details);
     }
     const card=events?element('div','',result):result;
     if(events){
@@ -4059,7 +4126,9 @@ function renderHomeSubtitle(){
       emphasis.textContent=roleName;
       paragraph.append(emphasis);
     }
-    paragraph.append(line.slice(roleName.length));
+    const copy=document.createElement('span');
+    copy.textContent=line.slice(roleName.length);
+    paragraph.append(copy);
     subtitle.append(paragraph);
   }
 }
@@ -4902,8 +4971,11 @@ function renderAdminTickets(){
     const identities={participant:'活动参与者',organizer:'活动组织者',admin:'资源管理员',staff:'校园工作人员',other:'其他'};
     const resourceName=ticket.resourceName||resourceCatalog.find(resource=>resource.id===ticket.resource)?.name||
       (ticket.resource==='captions'?'会场字幕设备':'云库未收录的资源');
-    const summary=element('span','',trigger);
-    summary.className='ticket-summary-text';
+    const summary=appendMetadata(trigger,[t(issueLabel||'未分类'),t(resourceName),identities[ticket.reportedBy]&&t(identities[ticket.reportedBy])],'span');
+    summary.classList.add('ticket-summary-text');
+    const stateLabel=element('span','',summary);
+    stateLabel.className='ticket-state';
+    summary.prepend(stateLabel,' ');
     const report=element('div','',details);
     report.className='ticket-detail';
     element('h4','问题说明',report);
@@ -4915,7 +4987,7 @@ function renderAdminTickets(){
     const updateSummary=(submitted=false)=>{
       const state=ticketState(ticket);
       const isResolved=state==='已处理';
-      summary.textContent=[issueLabel||'未分类',resourceName,identities[ticket.reportedBy],state].filter(Boolean).map(t).join(' · ');
+      stateLabel.textContent=t(state);
       row.toggleAttribute('data-current-impact',affected&&!isResolved);
       if(affected){
         impactBadge.hidden=isResolved;
@@ -5642,6 +5714,8 @@ Object.assign(en,{
   '选择预算案文件':'Choose budget file',
   '拖拽或选择 Excel（.xlsx，读取第一张工作表）、CSV、PDF、Word（.docx）、TXT 或 Markdown 文件。PDF 须含可选中文字。':'Drop or choose an Excel (.xlsx, first worksheet), CSV, PDF, Word (.docx), TXT, or Markdown file. PDFs must contain selectable text.',
   '预算案支持 .xlsx、.csv、.pdf、.docx、.txt 和 .md 文件。':'Budget plans support .xlsx, .csv, .pdf, .docx, .txt, and .md files.',
+  '活动总预算（人民币，可选）':'Total event budget (CNY, optional)',
+  '上传或填写活动预算规划。系统会扣除预算明细中的已安排支出，以及检查页填写的无障碍措施预计费用，显示还剩多少或超出多少。金额仅在组织者页面显示。':'Upload an event budget plan or enter it manually. We subtract the costs already planned in your budget and the estimated costs for accessibility measures entered on the review page. You can then see how much is left or how far over budget you are. Only the organizer workspace shows these amounts.',
   '预算支出明细':'Budget line items',
   '正在读取预算案。':'Reading budget plan.',
   '没有识别到预算金额。可按「项目：金额」手动输入。':'No budget amounts were recognized. Enter items as “name: amount”.',
@@ -5792,8 +5866,9 @@ function renderReviewProgress(){
     dot.dataset.tone=attention?'red':supported?'green':'yellow';
     dot.setAttribute('aria-hidden','true');
     const caption=confirmed?'已解决':blocked?'暂时无法解决':alternative?'已选替代方案':attention?'需重点注意':supported?'材料提及支持，待确认':'待确认';
-    const label=element('span',t(name)+' · ',row);
+    const label=element('span','',row);
     label.className='review-progress-label';
+    element('span',name,label);
     element('span',caption,label).className='review-status-text';
   });
   const impact=readImpact();
@@ -5807,14 +5882,15 @@ function renderReviewProgress(){
   impactDot.dataset.tone=needsNotice?'red':noImpact?'green':'yellow';
   impactDot.setAttribute('aria-hidden','true');
   const impactStatus=noticeReady?'提醒已备妥':needsNotice?'待补充提醒':noImpact?'预计无明显影响':'待评估';
-  const impactLabel=element('span',t('周边影响与提前提醒')+' · ',impactRow);
+  const impactLabel=element('span','',impactRow);
   impactLabel.className='review-progress-label';
+  element('span','周边影响与提前提醒',impactLabel);
   element('span',impactStatus,impactLabel).className='review-status-text';
   const bar=byId('review-progress-bar');
   bar.max=total;
   bar.value=completed;
   const percent=new Intl.NumberFormat(language,{style:'percent',maximumFractionDigits:1}).format(completed/total);
-  const count=language==='en'?completed+' of '+total+' steps completed · '+percent:'已完成 '+completed+' / '+total+' 步 · '+percent;
+  const count=language==='en'?completed+' of '+total+' steps complete ('+percent+')':'已完成 '+completed+' / '+total+' 步（'+percent+'）';
   if(byId('review-progress-count').textContent!==count)byId('review-progress-count').textContent=count;
 }
 function refreshResolution(){
@@ -5826,7 +5902,6 @@ function refreshResolution(){
   const budget=byId('review-budget');
   budget.replaceChildren();
   const over=amount!==null&&used>amount;
-  if(over&&budget.dataset.over!=='true')byId('review-progress-tools').open=true;
   budget.dataset.over=String(over);
   const existing=existingBudgetCosts();
   const metrics=[['总预算',amount===null?t('未填写'):currency(amount)]];
@@ -5993,7 +6068,9 @@ function evidenceDraft(item){
 function evidenceLine(parent,label,value){
   const row=document.createElement('p');
   row.className='detail';
-  row.textContent=t(label)+' · '+value;
+  row.style.whiteSpace='pre-line';
+  element('strong',label,row);
+  row.append(' '+value);
   parent.append(row);
 }
 function hasPhysicalAccessDetail(text){
@@ -6047,7 +6124,9 @@ function renderReviewPriorities(priorities,source='',findings=[]){
     for(const [index,finding] of findings.entries()){
       const evidence=reviewSourceExcerpt(finding.limitation,source,180);
       if(!evidence||cited.has(evidence))continue;
-      addPriority(index,t('核对当前限制')+' · '+t(dimensions[index][0]),'',evidence);
+      const label=t('核对当前限制');
+      const category=t(dimensions[index][0]);
+      addPriority(index,language==='en'?`${label} (${category})`:`${label}（${category}）`,'',evidence);
       cited.add(evidence);
       if(cited.size===3)break;
     }
@@ -6068,10 +6147,6 @@ function renderEvidence(){
       initial.append(document.createElement('br'),reviewEvidenceText(finding.preliminaryEvidence));
     }
     const hasEvidence=Boolean(finding.support||finding.limitation);
-    if(!preliminary&&!hasEvidence&&finding.aiReviewed){
-      initial.hidden=false;
-      setText(initial.id,finding.applicability==='not_relevant'?'活动材料未提到与此类检查相关的环节。':'暂无可核对的 AI 初评。');
-    }
     const guidance=byId('guidance-'+index);
     guidance.hidden=false;
     box.hidden=!hasEvidence;
@@ -6127,7 +6202,7 @@ Object.assign(en,{
   '需重点注意':'Needs attention',
   '材料提及支持，待确认':'Support documented, to confirm',
   '已选替代方案':'Alternative selected',
-  '生成检查建议时，活动信息和策划案文字会发送给豆包复核。请使用虚构或匿名资料。':'Generating suggestions sends the event details and plan text to Doubao for review. Use fictional or anonymized data.',
+  '生成检查建议时，活动信息和策划案文字会发送给豆包复核。请使用匿名资料。':'Generating suggestions sends the event details and plan text to Doubao for review. Please use anonymized material.',
   '豆包尚未配置。可在启动窗口填写火山方舟 API Key 和模型 ID，当前可使用本地检查。':'Doubao is not configured. Enter your Ark API key and model ID in the launcher. Local review is available.',
   '豆包正在复核活动信息。':'Doubao is reviewing the event details.',
   '豆包复核完成。请核对依据后采用。':'Doubao review complete. Check the evidence before using its suggestions.',
@@ -6141,10 +6216,8 @@ Object.assign(en,{
   '豆包达到调用频率或额度限制。请检查方舟用量。':'Doubao reached its rate or quota limit. Check Ark usage.',
   '今日演示的豆包调用额度已用完，已保留本地检查结果。':'Today’s demo limit has been reached. Local results are still available.',
   '复核服务正在处理其他请求。可先查看本地检查结果，再重试。':'The review service is handling other requests. You can check the local results and try again.',
-  '活动材料未提到与此类检查相关的环节。':'The material does not describe a segment that calls for this check.',
-  '暂无可核对的 AI 初评。':'No AI assessment with supporting evidence is available for this category.',
-  '豆包已返回，暂无可核对的分类初评。可继续查看本地检查结果。':'Doubao returned no category assessment with supporting evidence. Local checks are available.',
-  '设备端 AI 已返回，暂无可核对的分类初评。可继续查看本地检查结果。':'On-device AI returned no category assessment with supporting evidence. Local checks are available.',
+  '豆包复核完成。可查看下方检查项。':'Doubao review complete. See the checks below.',
+  '设备端 AI 检查完成。可查看下方检查项。':'On-device AI review complete. See the checks below.',
   '未收到复核服务的响应。可先查看本地检查结果，再重试。':'The review service did not respond. You can check the local results and try again.',
   '补充活动环节或策划案正文后，AI 才能进行分类复核。当前显示本地检查项。':'Add activity details or an event plan to start AI review. Local checks are shown for now.',
   '豆包返回了无法读取的检查结果。当前显示本地规则的结果。':'The result returned by Doubao could not be read. Local checks are shown.',
@@ -6209,7 +6282,9 @@ async function runAIReview(){
       if(revision===analysisRevision&&reviewed&&typeof result.surroundings==='string'&&result.surroundings.trim()){
         const panel=byId('impact-ai-assessment');
         panel.hidden=false;
-        panel.textContent=t('AI 初评（可核对）')+' · '+result.surroundings.trim().slice(0,300);
+        panel.replaceChildren();
+        element('strong','AI 初评（可核对）',panel);
+        panel.append(' '+result.surroundings.trim().slice(0,300));
         const origin=byId('impact-level-origin');
         if(result.impactLevel==='none'&&impactLevel.value==='pending'&&!origin.value&&!impactRoad.checked&&!impactSpace.checked){
           impactLevel.value='none';
@@ -6264,7 +6339,6 @@ async function runAIReview(){
         result[item.index]={support:bothSupport,limitation:bothLimit,draft};
       }
       const finding=result[item.index];
-      finding.applicability=item.applicability;
       if(typeof item.preliminary==='string'){
         const preliminary=item.preliminary.trim().slice(0,240);
         const evidence=reviewSourceExcerpt(item.preliminaryEvidence,material,120);
@@ -6283,7 +6357,6 @@ async function runAIReview(){
       }
       if(support||limitation||finding.preliminary)usableFindings++;
     }
-    for(const finding of result)finding.aiReviewed=true;
     analysisResult=result;
     renderReviewPriorities(priorities,material,result);
     if(doubaoEnabled){
@@ -6300,7 +6373,7 @@ async function runAIReview(){
     renderEvidence();
     const status=usableFindings
       ? (doubaoEnabled?'豆包复核完成。请核对依据后采用。':'设备端 AI 检查完成。请核对依据后采用。')
-      : (doubaoEnabled?'豆包已返回，暂无可核对的分类初评。可继续查看本地检查结果。':'设备端 AI 已返回，暂无可核对的分类初评。可继续查看本地检查结果。');
+      : (doubaoEnabled?'豆包复核完成。可查看下方检查项。':'设备端 AI 检查完成。可查看下方检查项。');
     setText('analysis-status',status);
   }catch(error){
     if(revision===analysisRevision){
@@ -6346,14 +6419,10 @@ Object.assign(en,{
 });
 function appendSupportAccess(parent,check){
   if(check.status!=='已确认措施'||!check.access)return;
-  element('p',t('如何获得支持')+' · '+check.access,parent).className='detail';
+  evidenceLine(parent,t('如何获得支持'),check.access);
 }
 function appendEventSupportAccess(parent,event){
-  if(event.supportAccess){
-    const guide=element('p',t('如何获得支持')+' · '+event.supportAccess,parent);
-    guide.className='detail';
-    guide.style.whiteSpace='pre-line';
-  }
+  if(event.supportAccess)evidenceLine(parent,t('如何获得支持'),event.supportAccess);
 }
 function appendEventPublicWording(parent,event){
   const legacy=dimensions.flatMap(([name],index)=>{
@@ -7232,18 +7301,19 @@ function appendImpactNotice(parent,event){
   const impact=event.impact;
   if(impact?.level!=='notice')return;
   const panel=element('section','',parent);
-  panel.className='published impact-public';
+  panel.className='message-section impact-public';
   element('h4','周边影响与提前提醒',panel);
+  const facts=element('dl','',panel);
+  facts.className='profile-facts';
   const types=[impact.road&&t('道路临时封闭或限行'),impact.space&&t('公共空间占用')].filter(Boolean);
   for(const [label,value] of [
     ['影响类型',types.join(' / ')],['受影响区域',impact.area],['预计影响时段',impact.window||displaySchedule(event)],
     ['提前提醒内容',impact.notice],['减缓建议',impact.mitigation],['无障碍绕行路线或替代空间',impact.alternative]
   ]){
     if(!value)continue;
-    const line=document.createElement('p');
-    line.className='detail';
-    line.textContent=t(label)+' · '+value;
-    panel.append(line);
+    const row=element('div','',facts);
+    element('dt',label,row);
+    element('dd','',row).textContent=value;
   }
 }
 function renderCampusNotices(){
@@ -7254,8 +7324,9 @@ function renderCampusNotices(){
   for(const event of notices){
     const item=element('article','',parent);
     const title=document.createElement('h4');
-    title.textContent=event.name+' · '+event.id;
+    title.textContent=event.name;
     item.append(title);
+    appendMetadata(item,[event.id]);
     appendImpactNotice(item,event);
   }
 }
