@@ -428,8 +428,22 @@ summary{cursor:pointer;color:var(--accent);font-weight:650;padding:7px 0}
 .attended-heading{display:flex;align-items:baseline;justify-content:space-between;gap:8px 16px;flex-wrap:wrap;margin-block-end:12px}
 .attended-heading h2,.attended-heading .status{margin:0}
 .feedback-list-view #participant-activity-library{display:none}
-.attended-filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(10em,100%),1fr));gap:10px;background:var(--pale);padding:12px;border-radius:12px;margin-block-end:12px}
-.attended-filters .field{margin:0}
+.attended-tools{background:var(--pale);padding:clamp(12px,2.5vw,18px);border-radius:12px}
+.attended-search{display:grid;grid-template-columns:minmax(0,1fr);gap:6px}
+.attended-search label{font-weight:650}
+.attended-search-row{display:flex;gap:8px;flex-wrap:wrap}
+.attended-search-row input{flex:1 1 13em;width:auto;min-inline-size:0}
+.attended-search-row button{min-block-size:44px}
+.attended-tools details{margin-block-start:8px}
+.attended-tools summary{min-block-size:44px;padding-block:10px;color:var(--accent);cursor:pointer}
+.attended-filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(10em,100%),1fr));gap:10px}
+.attended-filters .field{grid-template-columns:minmax(0,1fr);margin:0}
+.attended-filters :is(input,select){min-inline-size:0}
+.attended-date-control{display:flex;flex-wrap:wrap;gap:8px}
+.attended-date-control input{flex:1 1 8em;width:auto;font-weight:400}
+.attended-date-control button{min-block-size:44px;min-inline-size:0;overflow-wrap:anywhere}
+#attended-date-error{margin:0}
+#attended-status{margin-block:12px 8px}
 .attended-table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px}
 .attended-table{width:100%;min-width:32rem;border-collapse:collapse;text-align:start}
 .attended-table th,.attended-table td{padding:12px 14px;border-block-end:1px solid var(--line);text-align:start;overflow-wrap:anywhere}
@@ -437,7 +451,7 @@ summary{cursor:pointer;color:var(--accent);font-weight:650;padding:7px 0}
 .attended-table tbody th{width:34%}
 .attended-table tbody td:last-child{width:1%;white-space:nowrap}
 .attended-table tbody tr:last-child>*{border-block-end:none}
-[data-mode="easy"] .attended-filters{grid-template-columns:1fr}
+[data-mode="easy"] :is(.attended-search-row,.attended-filters){display:grid;grid-template-columns:minmax(0,1fr)}
 .participant-library-entry .help{margin:8px 0 0}
 .attended-report-entry{border-block-start:1px solid var(--line);padding-block-start:20px}
 .status:empty{min-height:0;margin:0}
@@ -802,23 +816,6 @@ footer{inline-size:min(48rem,calc(100% - 30px));padding-inline:0}
 <span id="selected-event-date" class="sr-only"></span>
 </button>
 </div>
-<dialog id="date-calendar" aria-labelledby="calendar-title">
-<h3 id="calendar-title">选择活动日期</h3>
-<div class="calendar-months">
-<label class="field">年<select id="calendar-year"></select></label>
-<label class="field">月<select id="calendar-month"></select></label>
-</div>
-<div class="calendar-nav">
-<button id="calendar-prev" type="button">上个月</button>
-<button id="calendar-next" type="button">下个月</button>
-</div>
-<p id="calendar-period" class="help" role="status"></p>
-<div id="calendar-weekdays" class="calendar-grid" aria-hidden="true"></div>
-<div id="calendar-days" class="calendar-grid" role="group" aria-labelledby="calendar-period"></div>
-<p id="calendar-selection" class="help" role="status"></p>
-<button id="calendar-confirm" type="button" class="primary">确认日期</button>
-<button id="calendar-close" type="button" class="return-action">取消</button>
-</dialog>
 </div>
 <p class="help" id="time-zone">中国标准时间（UTC+8）</p>
 <div class="time-grid">
@@ -1094,16 +1091,34 @@ footer{inline-size:min(48rem,calc(100% - 30px));padding-inline:0}
 <h2 id="attended-title" tabindex="-1">已参加的活动</h2>
 <button id="add-attended-event" type="button">添加已参加的活动</button>
 </div>
-<p id="attended-status" class="status" role="status"></p>
-<div id="attended-filters" class="attended-filters" hidden>
-<label class="field">活动名称<input id="attended-name" type="search"></label>
-<label class="field">活动日期<input id="attended-date" type="date"></label>
-<label class="field">主办方<input id="attended-host" type="search"></label>
+<div id="attended-tools" class="attended-tools" hidden>
+<form id="attended-search" class="attended-search" role="search" aria-labelledby="attended-search-label">
+<label id="attended-search-label" for="attended-query">搜索已参加的活动</label>
+<div class="attended-search-row">
+<input id="attended-query" type="search" placeholder="活动名称、主办方或编号">
+<button type="submit" class="primary">搜索</button>
+</div>
+</form>
+<details>
+<summary>按日期筛选或排序</summary>
+<div class="attended-filters">
+<div class="field">
+<label for="attended-date">活动日期</label>
+<div class="attended-date-control">
+<input id="attended-date" type="text" inputmode="numeric" maxlength="8" placeholder="yyyymmdd" aria-describedby="attended-date-format attended-date-error">
+<button id="open-attended-date-picker" type="button" aria-haspopup="dialog" aria-controls="date-calendar">选择日期</button>
+</div>
+<span class="sr-only" id="attended-date-format">输入 8 位年月日，例如 20261206。</span>
+<p id="attended-date-error" class="help" role="status"></p>
+</div>
 <label class="field">排序方式<select id="attended-sort">
 <option value="date-desc">日期从新到旧</option><option value="date-asc">日期从旧到新</option>
 <option value="host">按主办方排序</option>
 </select></label>
 </div>
+</details>
+</div>
+<p id="attended-status" class="status" role="status"></p>
 <div id="attended-table-wrap" class="attended-table-wrap" role="region" aria-labelledby="attended-title" tabindex="0" hidden>
 <table class="attended-table"><thead><tr><th scope="col">活动名称</th><th scope="col">活动日期</th><th scope="col">主办方</th><th scope="col">操作</th></tr></thead>
 <tbody id="attended-rows"></tbody></table>
@@ -1259,6 +1274,23 @@ footer{inline-size:min(48rem,calc(100% - 30px));padding-inline:0}
 </div>
 </section>
 </section>
+<dialog id="date-calendar" aria-labelledby="calendar-title">
+<h3 id="calendar-title">选择活动日期</h3>
+<div class="calendar-months">
+<label class="field">年<select id="calendar-year"></select></label>
+<label class="field">月<select id="calendar-month"></select></label>
+</div>
+<div class="calendar-nav">
+<button id="calendar-prev" type="button">上个月</button>
+<button id="calendar-next" type="button">下个月</button>
+</div>
+<p id="calendar-period" class="help" role="status"></p>
+<div id="calendar-weekdays" class="calendar-grid" aria-hidden="true"></div>
+<div id="calendar-days" class="calendar-grid" role="group" aria-labelledby="calendar-period"></div>
+<p id="calendar-selection" class="help" role="status"></p>
+<button id="calendar-confirm" type="button" class="primary">确认日期</button>
+<button id="calendar-close" type="button" class="return-action">取消</button>
+</dialog>
 </main>
 <template id="photo-template">
 <details class="disclosure photo-disclosure">
@@ -2384,6 +2416,14 @@ Object.assign(en,{
   '标记为已参加':'Mark as attended',
   '已加入已参加的活动。':'Added to your attended events.',
   '你可以查询已结束的活动，再标记为已参加。':'Look up a past event and mark it as attended.',
+  '搜索已参加的活动':'Search attended events',
+  '活动名称、主办方或编号':'Event name, organizer, or ID',
+  '搜索':'Search',
+  '按日期筛选或排序':'Filter by date or sort',
+  '选择日期':'Choose date',
+  '选择筛选日期':'Choose a date to filter by',
+  '输入 8 位年月日，例如 20261206。':'Enter an eight-digit date in year, month, day order, for example 20261206.',
+  '请输入有效的 8 位日期，例如 20261206。':'Enter a valid eight-digit date, for example 20261206.',
   '排序方式':'Sort by',
   '日期从新到旧':'Newest date first',
   '日期从旧到新':'Oldest date first',
@@ -2397,19 +2437,32 @@ function attendanceDates(event){
 function attendanceHost(event){
   return event.host?t(identifyHost(event.host)||event.host):t('待核验');
 }
+let attendedQuery='';
+const attendedDateInput=byId('attended-date');
+let attendedDateFilter='';
+function updateAttendedDate(showError=false){
+  const value=attendedDateInput.value.trim();
+  const parts=/^(\d{4})(\d{2})(\d{2})$/.exec(value)?.slice(1);
+  const iso=parts?.join('-');
+  const date=parts&&parts[0]!=='0000'&&dateCode(calendarDate(...parts.map(Number)))===iso?iso:'';
+  const invalid=showError&&Boolean(value)&&!date;
+  if(invalid)attendedDateInput.setAttribute('aria-invalid','true');
+  else attendedDateInput.removeAttribute('aria-invalid');
+  setText('attended-date-error',invalid?'请输入有效的 8 位日期，例如 20261206。':'');
+  if(date!==attendedDateFilter){
+    attendedDateFilter=date;
+    renderAttendedEvents();
+  }
+}
 function renderAttendedEvents(){
   const visible=role==='participant'&&participantView==='feedback';
   byId('attended-events').hidden=!visible;
   if(!visible)return;
-  byId('attended-filters').hidden=!attendedEvents.length;
-  const name=byId('attended-name').value.trim().toLocaleLowerCase();
-  const date=byId('attended-date').value;
-  const host=byId('attended-host').value.trim().toLocaleLowerCase();
+  byId('attended-tools').hidden=!attendedEvents.length;
   const sort=byId('attended-sort').value;
   const rows=attendedEvents.filter(event=>
-    [event.name,event.id].some(value=>value.toLocaleLowerCase().includes(name))&&
-    (!date||attendanceDates(event).includes(date))&&
-    [attendanceHost(event),event.host||''].some(value=>value.toLocaleLowerCase().includes(host)));
+    (!attendedQuery||[event.name,event.id,attendanceHost(event),event.host].some(value=>value?.toLocaleLowerCase().includes(attendedQuery)))&&
+    (!attendedDateFilter||attendanceDates(event).includes(attendedDateFilter)));
   rows.sort((a,b)=>{
     const aDate=attendanceDates(a)[0];
     const bDate=attendanceDates(b)[0];
@@ -2444,9 +2497,24 @@ function renderAttendedEvents(){
     };
   }
 }
-for(const id of ['attended-name','attended-date','attended-host','attended-sort']){
-  byId(id).addEventListener('input',renderAttendedEvents);
-}
+byId('attended-search').onsubmit=event=>{
+  event.preventDefault();
+  attendedQuery=byId('attended-query').value.trim().toLocaleLowerCase();
+  renderAttendedEvents();
+};
+byId('attended-query').addEventListener('input',event=>{
+  if(event.target.value.trim()||!attendedQuery)return;
+  attendedQuery='';
+  renderAttendedEvents();
+});
+attendedDateInput.addEventListener('input',()=>updateAttendedDate());
+attendedDateInput.addEventListener('blur',()=>updateAttendedDate(true));
+attendedDateInput.addEventListener('keydown',event=>{
+  if(event.key!=='Enter'||event.isComposing)return;
+  event.preventDefault();
+  updateAttendedDate(true);
+});
+byId('attended-sort').addEventListener('input',renderAttendedEvents);
 function recordAttendance(event){
   if(attendedEvents.some(item=>item.id===event.id))return false;
   try{localStorage.setItem('cac-attended-events',JSON.stringify([...attendedEvents,event]));}
@@ -4810,10 +4878,12 @@ let extraActivityDates=[];
 function activityDates(){return [nativeDate.value,...extraActivityDates].filter(Boolean);}
 const dateCalendar=byId('date-calendar');
 const pickerButton=byId('open-date-picker');
+const attendedDatePicker=byId('open-attended-date-picker');
 const calendarYear=byId('calendar-year');
 const calendarMonth=byId('calendar-month');
 let calendarCursor=null;
 let calendarSelection=new Set();
+let calendarOpener=pickerButton;
 function calendarDate(year,month,day){
   const value=new Date(0);
   value.setUTCFullYear(year,month-1,day);
@@ -4879,11 +4949,13 @@ function moveCalendarMonth(year,month){
   calendarCursor=calendarDate(year,month,Math.min(calendarCursor.getUTCDate(),last));
 }
 function renderCalendar(focusDay=false){
+  const single=calendarOpener===attendedDatePicker;
   const selection=[...calendarSelection].sort().map(dateLabel).join(language==='en'?', ':'、');
+  setText('calendar-title',single?'选择筛选日期':'选择活动日期');
   byId('calendar-selection').textContent=language==='en'
-    ? 'Select or deselect any dates. Selected: '+(selection||'none')
-    : '可选择或取消任意日期。已选：'+(selection||'无');
-  byId('calendar-confirm').textContent=language==='en'?'Confirm dates':'确认日期';
+    ? (single?'Select one date. Selected: ':'Select or deselect any dates. Selected: ')+(selection||'none')
+    : (single?'可选择一个日期。已选：':'可选择或取消任意日期。已选：')+(selection||'无');
+  byId('calendar-confirm').textContent=language==='en'?(single?'Confirm date':'Confirm dates'):'确认日期';
   const year=calendarCursor.getUTCFullYear();
   const month=calendarCursor.getUTCMonth()+1;
   const day=calendarCursor.getUTCDate();
@@ -4928,25 +5000,34 @@ function renderCalendar(focusDay=false){
     const code=dateCode(date);
     button.setAttribute('aria-pressed',String(calendarSelection.has(code)));
     button.onclick=()=>{
-      if(!calendarSelection.delete(code))calendarSelection.add(code);
+      if(!calendarSelection.delete(code)){
+        if(single)calendarSelection.clear();
+        calendarSelection.add(code);
+      }
       calendarCursor=date;
       renderCalendar(true);
     };
   }
   if(focusDay)days.querySelector('[tabindex="0"]').focus();
 }
-pickerButton.onclick=()=>{
-  calendarSelection=new Set(activityDates());
-  const selected=nativeDate.value.split('-').map(Number);
-  const [year,month,day]=nativeDate.value?selected:new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Shanghai'}).format(new Date()).split('-').map(Number);
+function openDateCalendar(opener,dates){
+  calendarOpener=opener;
+  calendarSelection=new Set(dates);
+  const initial=dates[0]||new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Shanghai'}).format(new Date());
+  const [year,month,day]=initial.split('-').map(Number);
   calendarCursor=calendarDate(year,month,day);
   renderCalendar();
   dateCalendar.showModal();
   byId('calendar-days').querySelector('[tabindex="0"]').focus();
-};
+}
+pickerButton.onclick=()=>openDateCalendar(pickerButton,activityDates());
+attendedDatePicker.onclick=()=>openDateCalendar(attendedDatePicker,attendedDateFilter?[attendedDateFilter]:[]);
 byId('calendar-confirm').onclick=()=>{
   const dates=[...calendarSelection].sort();
-  if(dates.join()!==activityDates().join()){
+  if(calendarOpener===attendedDatePicker){
+    attendedDateInput.value=dates[0]?.replaceAll('-','')||'';
+    updateAttendedDate();
+  }else if(dates.join()!==activityDates().join()){
     setEventDate(dates);
     invalidateReview();
     saveEventDraft();
@@ -4955,7 +5036,7 @@ byId('calendar-confirm').onclick=()=>{
 };
 byId('calendar-close').onclick=()=>dateCalendar.close();
 dateCalendar.addEventListener('close',()=>{
-  if(document.activeElement===document.body||dateCalendar.contains(document.activeElement))pickerButton.focus();
+  if(document.activeElement===document.body||dateCalendar.contains(document.activeElement))calendarOpener.focus();
 });
 calendarYear.onchange=()=>{
   moveCalendarMonth(Number(calendarYear.value),calendarCursor.getUTCMonth()+1);
