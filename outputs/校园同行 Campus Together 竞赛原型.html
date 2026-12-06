@@ -140,13 +140,16 @@ label.check-label input[type=checkbox]{inline-size:1em;block-size:1em;min-inline
 #calendar-days button[aria-pressed="true"]{font-weight:800;box-shadow:inset 0 0 0 2px currentColor;text-decoration:underline}
 [data-mode="easy"] #calendar-days button{min-block-size:44px}
 .review-wording{display:grid;gap:16px;margin-block:16px}
-.review-resolution:not(:empty){display:grid;gap:14px;margin-block:18px 22px;color:var(--muted)}
+.review-resolution:not(:empty){
+  display:grid;grid-template-columns:minmax(0,1fr);gap:14px;margin-block:18px 22px;
+  color:var(--muted);overflow-wrap:anywhere
+}
 .review-resolution > :is(p,h4){margin:0}
 .review-resolution button{justify-self:start;max-inline-size:100%;overflow-wrap:anywhere}
 .review-blocked,.review-alternatives,.data-scope{background:var(--pale);padding:clamp(12px,2.5vw,18px);border-radius:8px}
-.review-alternatives{display:grid;gap:16px}
+.review-alternatives{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
 .review-alternatives h4,.review-alternatives :is(h5,p){margin:0}
-.review-alternatives .item{display:grid;gap:10px;padding-block-start:14px}
+.review-alternatives .item{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;padding-block-start:14px}
 .review-alternatives h5{font-size:1em;color:var(--ink);overflow-wrap:anywhere}
 .review-resolution[hidden]{display:none}
 .review-state-field,.review-cost-field{display:grid;gap:6px;font-weight:650}
@@ -157,6 +160,19 @@ label.check-label input[type=checkbox]{inline-size:1em;block-size:1em;min-inline
 .data-scope > h3{font-size:1em;color:var(--ink)}
 .data-scope pre{white-space:pre-wrap;overflow-wrap:anywhere;margin-block:10px 0;font:inherit;max-block-size:16rem;overflow:auto}
 .data-scope summary{color:var(--accent)}
+.data-details{margin-block:6px 14px;color:var(--muted);overflow-wrap:anywhere}
+.data-details > summary{width:fit-content;max-inline-size:100%;min-block-size:44px;padding-block:.45em;color:var(--accent);font-weight:650;cursor:pointer}
+.data-details > p{margin-block:4px 0}
+.data-details > a{display:inline-block;margin-block-start:8px}
+:root:is([data-mode="reader"],[data-mode="easy"]) .data-details > summary{min-block-size:56px}
+#doubao-data{padding:clamp(14px,2.5vw,22px);border:1px solid var(--line)}
+#doubao-data > h3{margin-block-end:8px}
+.doubao-data-part{border-block-start:1px solid var(--line);margin-block-start:16px;padding-block-start:14px}
+.doubao-data-part :is(h4,p){margin:0}
+.doubao-data-part h4{font-size:1em;color:var(--ink);margin-block-end:6px}
+#doubao-preview{margin-block:6px 10px}
+#doubao-preview > summary{width:fit-content;max-width:100%;min-block-size:44px;padding-block:10px;cursor:pointer}
+#doubao-data .check-label{margin-block:4px}
 #retry-library{margin-block:0 12px}
 #publish-support h3{margin-block:0 6px}
 #publish-wording-help{margin-block:0 10px}
@@ -170,9 +186,15 @@ label.check-label input[type=checkbox]{inline-size:1em;block-size:1em;min-inline
 #impact-check :is(p,label,input,select,textarea,legend,summary){font-size:1em}
 #checklist .review-item .field{margin-block:12px}
 .review-evidence{margin-block:10px 16px;overflow-wrap:anywhere}
-#checklist > details > summary{overflow-wrap:anywhere}
+.review-baseline{margin-block-end:18px}
+.review-baseline h4{font-size:1em;color:var(--ink);margin:0 0 8px}
+.review-baseline :is(ol,p){margin-block:0}
+.review-baseline ol{padding-inline-start:1.5em}
+.review-baseline li + li{margin-block-start:6px}
+.review-assessment{border-block-start:2px solid var(--line);padding-block-start:4px}
 .review-evidence p{margin-block:8px}
 .review-evidence .evidence-entry{margin-block:0;padding-block:12px;border-block-start:1px solid var(--line)}
+.review-assessment .evidence-entry:first-child{border-block-start:0}
 .review-evidence .evidence-entry > strong{display:block;margin-block-end:4px;color:var(--ink)}
 .review-evidence .evidence-entry > span{display:block}
 .review-evidence button{margin-block-start:4px}
@@ -530,29 +552,30 @@ footer{inline-size:min(48rem,calc(100% - 30px));padding-inline:0}
 }
 #main:has(> :is(#organizer,#participant):not([hidden])) > .hero p{color:var(--muted)}
 #main:has(> :is(#public-library,#admin):not([hidden])) > .hero{display:none}
-:root:not([data-shared-event]) body:has(#portals:not([hidden]) #role-choices:not([hidden])){
+:root:not([data-shared-event]):has(#portals:not([hidden])){scrollbar-gutter:stable}
+:root:not([data-shared-event]) body:has(#portals:not([hidden])){
   --home-width:48rem;
   --home-gutter:clamp(15px,3vw,24px);
   --home-outer-width:calc(var(--home-width) + 2 * var(--home-gutter))
 }
-:root:not([data-shared-event]) body:has(#portals:not([hidden]) #role-choices:not([hidden])) > header .bar{
+:root:not([data-shared-event]) body:has(#portals:not([hidden])) > header .bar{
   max-inline-size:var(--home-outer-width);padding-inline:var(--home-gutter)
 }
-:root:not([data-shared-event]) body:has(#portals:not([hidden]) #role-choices:not([hidden])) > footer{
+:root:not([data-shared-event]) body:has(#portals:not([hidden])) > footer{
   inline-size:min(var(--home-width),calc(100% - 2 * var(--home-gutter)))
 }
-:root:not([data-shared-event]) #main:has(> #portals:not([hidden]) #role-choices:not([hidden])){
+:root:not([data-shared-event]) #main:has(> #portals:not([hidden])){
   --workspace-width:var(--home-width);
   max-inline-size:var(--home-outer-width);padding-inline:var(--home-gutter)
 }
-#main:has(> #portals:not([hidden]) #role-choices:not([hidden])) > .hero{
+#main:has(> #portals:not([hidden])) > .hero{
   padding:clamp(20px,3.5vw,32px) clamp(18px,3.5vw,32px);
   margin-block-end:clamp(20px,3vw,24px)
 }
-#main:has(> #portals:not([hidden]) #role-choices:not([hidden])) > .hero h1{
+#main:has(> #portals:not([hidden])) > .hero h1{
   font-size:clamp(1.9rem,4vw,2.25rem)
 }
-#main:has(> #portals:not([hidden]) #role-choices:not([hidden])) > .hero p{
+#main:has(> #portals:not([hidden])) > .hero p{
   border-block-start:1px solid color-mix(in srgb,var(--hero-ink) 34%,transparent);
   margin-block-start:clamp(14px,2.3vw,20px);padding-block-start:clamp(14px,2.2vw,18px);
   white-space:normal;line-height:1.6
@@ -575,6 +598,7 @@ footer{inline-size:min(48rem,calc(100% - 30px));padding-inline:0}
 #portals .portal-actions button{min-block-size:44px}
 #portals button{max-inline-size:100%;overflow-wrap:anywhere}
 :root:is([data-mode="reader"],[data-mode="easy"]) #portals .portal-actions button{min-block-size:56px}
+#role-access-title{overflow-wrap:anywhere}
 #role-access .actions{align-items:stretch}
 :is(#organizer-nav,.participant-nav){
   display:grid;grid-template-columns:repeat(var(--workspace-columns,3),minmax(0,1fr));
@@ -647,10 +671,22 @@ footer{inline-size:min(48rem,calc(100% - 30px));padding-inline:0}
 #review-panel #review-progress-tools-title{margin-block:0 10px;overflow-wrap:anywhere}
 #review-panel #review-checks-title{margin-block:16px 8px}
 #review-panel :is(#checklist > details,#impact-check){
-  border:0;border-block-start:1px solid var(--line);border-radius:0;padding:0;margin:0;
+  --review-section-inset:clamp(10px,2.2vw,18px);
+  border:1px solid var(--line);border-radius:8px;padding:0;margin-block:0 10px;min-inline-size:0
 }
-#review-panel :is(#checklist > details,#impact-check) > summary{padding-block:12px;min-block-size:44px}
-#review-panel :is(#checklist > details,#impact-check)[open]{padding-block-end:14px}
+#review-panel :is(#checklist > details,#impact-check) > summary{
+  min-block-size:44px;padding:12px var(--review-section-inset);margin:0;
+  background:var(--pale);color:var(--accent);border-inline-start:3px solid var(--accent);border-radius:7px;
+  font-size:1.15em;font-weight:750;line-height:1.35;overflow-wrap:anywhere
+}
+#review-panel :is(#checklist > details,#impact-check)[open] > summary{
+  border-block-end:1px solid var(--line);border-end-start-radius:0;border-end-end-radius:0
+}
+#review-panel #checklist > details > .review-item{padding:14px var(--review-section-inset);border:0}
+#review-panel #impact-check[open]{padding-block-end:14px}
+#review-panel #impact-check[open] > summary{margin-block-end:14px}
+#review-panel #impact-check > :not(summary){margin-inline:var(--review-section-inset)}
+:root:is([data-mode="reader"],[data-mode="easy"]) #review-panel :is(#checklist > details,#impact-check) > summary{min-block-size:56px}
 #review-panel #publish-support{border-block-start:1px solid var(--line);padding-block-start:16px;margin-block:18px}
 #main :is(.library-header,.profile-header){
   display:flex;flex-wrap:wrap;justify-content:space-between;
@@ -883,8 +919,16 @@ footer{inline-size:min(48rem,calc(100% - 30px));padding-inline:0}
 <label id="warmth-setting" hidden>页面暖色程度<select id="color-warmth"><option value="gentle">轻微</option><option value="balanced">适中</option><option value="strong">偏暖</option></select></label>
 <label>文字大小<select id="text-size"><option value="normal">默认 100%</option><option value="large">较大 125%</option><option value="larger">很大 150%</option><option value="largest">最大 200%</option></select></label></div></details></div></header>
 <main id="main" tabindex="-1">
-<section class="hero"><div class="hero-copy"><h1 id="title">校园同行</h1><p id="subtitle">组织者可借助 AI 核查活动方案，识别潜在无障碍风险与对应的优化方向；核实后，随活动档案公示可提供的支持与现存局限。
-参与者可在报名或到场前查看路线、已提供的支持及尚存限制，并提交需求、建议与反馈。</p></div></section>
+<section class="hero">
+<div class="hero-copy">
+<h1 id="title">校园同行</h1>
+<p id="subtitle">
+<span class="home-subtitle-line"><strong>组织者</strong>可借助 AI 核查活动方案，识别潜在无障碍风险与对应的优化方向；核实后，随活动档案公示可提供的支持与现存局限。</span>
+<span class="home-subtitle-line"><strong>参与者</strong>可在报名或到场前查看路线、已提供的支持及尚存限制，并提交需求、建议与反馈。</span>
+<span class="home-subtitle-line"><strong>资源管理员</strong>可管理校园无障碍资源，接收资源问题上报，跟进处理进度并更新资源信息。</span>
+</p>
+</div>
+</section>
 <section id="shared-event-view" class="card" aria-labelledby="shared-event-title" hidden>
 <div class="profile-header">
 <h1 id="shared-event-title" class="workspace-heading" tabindex="-1">活动档案</h1>
@@ -897,8 +941,8 @@ footer{inline-size:min(48rem,calc(100% - 30px));padding-inline:0}
 <h2 class="sr-only" id="portal-title" tabindex="-1">选择角色</h2>
 <div id="role-choices">
 <div class="role-grid">
-<article class="card portal-card"><h2>组织活动</h2><p>导入策划案或填写活动信息，AI 将核查无障碍问题与改进方案。确认可提供的支持及尚存限制后，可连同活动档案一并发布。</p><button class="primary" type="button" data-role="organizer">检查活动无障碍</button></article>
-<article class="card portal-card"><h2>参加活动</h2><p>可查询活动中的无障碍信息，支持在活动开始前提交建议与个人协助申请，活动结束后提交反馈与评价。</p><button class="primary" type="button" data-role="participant">查找活动与无障碍说明</button></article>
+<article class="card portal-card"><h2>组织活动</h2><p>导入策划案或填写活动信息，借助 AI 检查无障碍安排。核实后可随活动档案发布。</p><button class="primary" type="button" data-role="organizer">检查活动无障碍</button></article>
+<article class="card portal-card"><h2>参加活动</h2><p>活动前可提建议或申请协助，活动结束后可提交反馈与评价。</p><button class="primary" type="button" data-role="participant">查找活动与无障碍说明</button></article>
 </div>
 <nav class="portal-actions" aria-label="校园资源与管理">
 <button type="button" id="home-library" class="library-shortcut">打开开放云库</button>
@@ -932,10 +976,14 @@ footer{inline-size:min(48rem,calc(100% - 30px));padding-inline:0}
 <form class="card" id="event-form" aria-labelledby="details-title">
 <div class="easy-steps"><span>第 1 步，共 2 步</span></div>
 <h2 id="details-title" tabindex="-1">活动信息</h2>
-<p class="data-scope">草稿和导入的文字保存在此浏览器，刷新后仍可继续。其他设备无法看到。可用「清空全部信息」删除当前草稿，在「草稿箱」逐一删除另存的副本。</p>
+<p class="help">草稿仅保存在此浏览器，刷新后可继续填写。</p>
+<details class="data-details">
+<summary>草稿保存与删除</summary>
+<p>草稿和导入的正文不会同步到其他设备。用「清空全部信息」清除当前内容，或在「草稿箱」逐个删除草稿副本。清除此网站的浏览器数据也会删除这些记录。</p>
+</details>
 <details class="drop-area disclosure" id="document-drop">
 <summary id="document-title">导入活动策划案</summary>
-<p id="document-help" class="help">拖拽或选择一个 PDF、Word（.docx）、TXT 或 Markdown 文件。PDF 须含可选中文字。</p>
+<p id="document-help" class="help">拖入或选择 PDF、Word（.docx）、TXT 或 Markdown。PDF 需有可选中的文字。</p>
 <label class="field">选择策划案文件<input id="document-file" type="file" accept=".pdf,.docx,.txt,.md,application/pdf" aria-describedby="document-help"></label>
 <button type="button" id="remove-plan-text" hidden>移除导入的策划案正文</button>
 <p id="document-status" class="status" role="status"></p>
@@ -994,12 +1042,12 @@ footer{inline-size:min(48rem,calc(100% - 30px));padding-inline:0}
 <option value="__custom_venue__">其他</option>
 </select></label>
 <label class="field">地点<input id="event-place" name="place" required maxlength="100" aria-describedby="campus-venue-help"></label>
-<p id="campus-venue-help" class="help">请填写活动地点，可补充入口、楼层或房间号。</p>
+<p id="campus-venue-help" class="help">可补充入口、楼层或房间号。</p>
 <label class="field">活动总预算（人民币，可选）<input id="event-budget" name="budget" type="text" inputmode="decimal" pattern="[0-9]+([.][0-9]+)?" maxlength="18" aria-describedby="budget-help"></label>
-<p id="budget-help" class="help">上传或填写活动预算规划。系统会扣除预算明细中的已安排支出，以及检查页填写的无障碍措施预计费用，显示还剩多少或超出多少。金额仅在组织者页面显示。</p>
+<p id="budget-help" class="help">系统从总预算扣除已安排支出和无障碍措施预计费用，显示余额或超支。金额仅在组织者页面显示。</p>
 <details class="drop-area disclosure" id="budget-import">
 <summary>导入预算案（可选）</summary>
-<p class="help" id="budget-import-help">拖拽或选择 Excel（.xlsx，读取第一张工作表）、CSV、PDF、Word（.docx）、TXT 或 Markdown 文件。PDF 须含可选中文字。</p>
+<p class="help" id="budget-import-help">支持 Excel（.xlsx，仅首张工作表）、CSV、PDF、Word（.docx）、TXT 和 Markdown。PDF 需有可选中的文字。</p>
 <label class="field">选择预算案文件<input id="budget-file" type="file" accept=".xlsx,.csv,.pdf,.docx,.txt,.md" aria-describedby="budget-import-help"></label>
 <label class="field">预算支出明细<textarea id="budget-lines" rows="4" maxlength="18000" placeholder="例如：场地：800&#10;物料：200"></textarea></label>
 <p id="budget-import-status" class="status" role="status"></p>
@@ -1013,13 +1061,24 @@ footer{inline-size:min(48rem,calc(100% - 30px));padding-inline:0}
 </details>
 <section id="doubao-data" class="data-scope" aria-labelledby="doubao-data-title" hidden>
 <h3 id="doubao-data-title">豆包复核与数据使用</h3>
-<p id="doubao-disclosure">使用豆包复核时，本站会将下方预览中的活动信息和策划案正文转交火山方舟的豆包模型生成检查建议。原始文件和独立填写的预算字段不会随请求发送。</p>
-<details id="doubao-preview"><summary>匿名化指引与发送内容预览</summary>
-<p>先从策划案和表单中移除姓名、学号、联系方式、诊断和个人协助记录。可用「主持人」等角色称呼替代姓名。发现敏感内容时，移除导入正文，或在本地匿名化后重新导入。</p>
+<p id="doubao-disclosure">勾选同意并生成检查建议时，预览中的活动信息和策划案正文会发送给火山方舟的豆包，用于无障碍复核。原文件和单独填写的预算字段不随请求发送。正文含预算时，请核对预览。</p>
+<div class="doubao-data-part">
+<h4>匿名化指引与发送前预览</h4>
+<p>发送前，请去掉姓名、学号、联系方式、诊断和个人协助记录。可用「主持人」等角色代替姓名。</p>
+<details id="doubao-preview"><summary>预览发送内容</summary>
 <pre id="doubao-source-preview" tabindex="0" aria-label="本次发送内容"></pre>
 </details>
-<p>清空草稿或移除正文只能删除此浏览器中的副本。已发送的内容由火山方舟依其服务条款处理，本站无法撤回或删除第三方副本。<a href="https://console.volcengine.com/ark/region%3Acn-beijing/docs/volcengine-ark-platform-terms">查看火山方舟服务条款</a></p>
-<label class="check-label"><input type="checkbox" id="allow-doubao" aria-describedby="doubao-disclosure"><span>我已核对内容，同意发送给豆包复核。留空可使用本地规则检查。</span></label>
+<details class="data-details">
+<summary>数据保存与删除</summary>
+<p>豆包按当前界面语言生成建议。清空草稿或移除正文只会删除此浏览器中的副本，无法撤回已发送的内容。火山方舟按服务条款处理收到的内容。</p>
+<a href="https://console.volcengine.com/ark/region%3Acn-beijing/docs/volcengine-ark-platform-terms">查看火山方舟服务条款</a>
+</details>
+</div>
+<div class="doubao-data-part">
+<h4>发送确认</h4>
+<label class="check-label"><input type="checkbox" id="allow-doubao" aria-describedby="doubao-disclosure doubao-local-option"><span>我已核对内容，同意将预览中的文字发送给豆包复核。</span></label>
+<p id="doubao-local-option">留空可继续使用本地规则检查。</p>
+</div>
 </section>
 <p id="doubao-availability" class="help" hidden></p>
 <div id="event-entry-actions">
@@ -1091,21 +1150,24 @@ footer{inline-size:min(48rem,calc(100% - 30px));padding-inline:0}
 </div>
 </fieldset>
 <input id="impact-window" type="hidden">
-<p class="help" id="impact-window-help">可选择彩排或设备测试等实际影响时段。四项均留空时使用活动时段。</p>
+<p class="help" id="impact-window-help">按实际影响时段填写，如彩排时间。全部留空则使用活动时段。</p>
 <div id="impact-access-fields" hidden>
 <label class="field">无障碍绕行路线或替代空间<textarea id="impact-alternative" maxlength="350" aria-describedby="impact-alternative-help"></textarea></label>
-<p id="impact-alternative-help" class="help">说明从哪里绕行、可用的入口或替代空间，以及如何查看现场指引。若暂时没有替代方案，请明确说明。</p>
+<p id="impact-alternative-help" class="help">写明绕行路线、可用入口或空间及现场指引。暂无替代方案时，请注明。</p>
 </div>
 <label class="field">提前提醒内容<textarea id="impact-notice" maxlength="350" aria-describedby="impact-notice-help"></textarea></label>
-<p class="help" id="impact-notice-help">说明仍会出现的刺激或干扰、频率或持续时间，以及可避开的时段或路线。提醒会显示在活动档案中。</p>
+<p class="help" id="impact-notice-help">写明影响、频率或时长，以及可避开的时段或路线。此提醒将随档案公开。</p>
 <label class="check-label"><input type="checkbox" id="campus-notice-checkbox">同时加入校园提醒（仅当前浏览器）</label>
 </div>
 </details>
 <div id="publish-support" class="item">
 <h3>无障碍公开说明</h3>
-<p class="data-scope">发布后，此浏览器保留活动档案和撤销入口。持有分享链接的人可打开公开内容。收录到共享云库后，访问者还可从云库搜索，直至从云库移除。</p>
-<p class="help">分享链接包含发布时的档案快照，已发出的链接在其他浏览器可能仍可打开。</p>
-<p id="publish-wording-help" class="help">已确认的支持和限制会汇总，并随活动档案一起发布。发布前可编辑，也可补充预约和到场方式。</p>
+<p id="publish-wording-help" class="help">核对支持和限制，按需补充预约和到场方式。这段说明随活动档案公开。</p>
+<p class="data-scope">持链接的人可查看公开档案。即使撤销发布，旧链接在其他浏览器仍可能显示发布时的内容。</p>
+<details class="data-details">
+<summary>发布、收录与撤销</summary>
+<p>发布与撤销记录保存在此浏览器。收录到共享云库后，其他设备可搜索档案。撤销本浏览器中的发布前，请先从云库移除已收录的活动。</p>
+</details>
 <div id="publish-wording-list" hidden></div>
 <label class="sr-only" for="event-support-access">公开说明</label>
 <input type="hidden" id="event-support-edited">
@@ -1124,7 +1186,7 @@ footer{inline-size:min(48rem,calc(100% - 30px));padding-inline:0}
 </section>
 <section id="organizer-feedback" class="card workspace-panel" hidden aria-labelledby="feedback-title">
 <h2 id="feedback-title" tabindex="-1">活动反馈</h2>
-<p class="data-scope">这里只显示在此浏览器保存的活动建议、协助申请、反馈和答复。刷新后仍可查看。联系真实组织者请使用活动公布的渠道。</p>
+<p class="data-scope">此处仅显示当前浏览器的建议、协助申请、反馈和答复。</p>
 <section id="feedback-inbox" aria-label="反馈收件箱">
 <p id="feedback-count" class="help" role="status"></p>
 <div class="inbox-filters">
@@ -1141,15 +1203,14 @@ footer{inline-size:min(48rem,calc(100% - 30px));padding-inline:0}
 </section>
 <section id="organizer-library" class="card workspace-panel" hidden aria-labelledby="library-title">
 <h2 id="library-title" tabindex="-1">活动收录与回顾</h2>
-<p id="organizer-library-storage" class="help">当前是本地演示，活动收录保存在这个浏览器。</p>
+<p id="organizer-library-storage" class="help">活动收录仅保存在此浏览器。</p>
 <button id="organizer-library-link" type="button" class="library-shortcut">打开开放云库</button>
 
 <form id="library-upload" aria-labelledby="library-upload-title">
 <h3 id="library-upload-title" tabindex="-1">收录我的活动</h3>
-<p class="help">收录后，参与者可在云库查到公开档案。</p>
 <label class="field">选择已发布活动<select id="library-event" required></select></label>
 <div class="library-upload-actions">
-<button type="submit">上传到云库</button>
+<button type="submit">收录到云库</button>
 <button id="remove-library-event" type="button">从云库移除</button>
 <button id="withdraw-selected-event" type="button">撤销发布</button>
 </div>
@@ -1163,10 +1224,10 @@ footer{inline-size:min(48rem,calc(100% - 30px));padding-inline:0}
 <form id="archive-text" aria-labelledby="archive-text-title">
 <h3 id="archive-text-title">公开内容</h3>
 <label class="field">主办方回顾<textarea id="archive-recap" maxlength="1800" aria-describedby="recap-help"></textarea></label>
-<p id="recap-help" class="help">写明实际提供的无障碍支持、哪些有效、下次怎样改进。</p>
+<p id="recap-help" class="help">记录提供了哪些支持、实际效果和改进建议。</p>
 <details class="disclosure"><summary>已授权公开的反馈素材</summary><div id="archive-consented"></div></details>
 <label class="field">参与者反馈摘要<textarea id="archive-summary" maxlength="1400" aria-describedby="summary-help"></textarea></label>
-<p id="summary-help" class="help">只汇总已授权的反馈，写明有效的支持和改进建议，去除可识别个人的细节。</p>
+<p id="summary-help" class="help">仅汇总已获授权的反馈，去除可识别个人的信息。</p>
 <button type="submit">保存公开内容</button>
 <p id="archive-text-status" role="status" class="status"></p>
 </form>
@@ -1208,20 +1269,23 @@ footer{inline-size:min(48rem,calc(100% - 30px));padding-inline:0}
 </div>
 <button id="participant-feedback-profile-link" type="button" class="return-action" aria-controls="profile">查看活动档案</button>
 </header>
-<p class="data-scope" id="participant-feedback-storage"></p>
+<p class="help" id="participant-feedback-storage"></p>
+<details class="data-details">
+<summary>谁能看到我的提交</summary>
+<p>其他设备不会收到建议、协助申请、反馈和答复。清除此网站的浏览器数据将删除本地记录。</p>
+</details>
 <section class="feedback-phase" aria-labelledby="before-feedback-title">
 <h2 id="before-feedback-title" tabindex="-1">活动开始前</h2>
 <p id="before-feedback-note" class="help"></p>
 <div id="before-feedback-reply" class="feedback-phase-reply" aria-live="polite" hidden></div>
 <form id="before-feedback" hidden aria-labelledby="before-feedback-title">
-<p class="help">可以只提建议、只申请个人协助，也可以两项都填。</p>
 <details class="disclosure feedback-options" id="before-suggestion-options">
 <summary id="before-suggestion-categories-title">建议涉及的类别（选填，可多选）</summary>
 <div id="before-suggestion-categories" class="feedback-category-choices" role="group" aria-labelledby="before-suggestion-categories-title"></div>
 </details>
 <div class="field">
 <label for="before-suggestion">给活动的改进建议</label>
-<p id="before-feedback-help" class="help">可以写自己遇到的障碍，也可以为其他参与者提建议。例如为视频配字幕，或在活动信息里补充无障碍通行路线。无需填写姓名、诊断或联系方式。</p>
+<p id="before-feedback-help" class="help">可为自己或他人提建议，如补充字幕或到场路线。请勿填写姓名、诊断或联系方式。</p>
 <textarea id="before-suggestion" maxlength="500" aria-describedby="before-feedback-help"></textarea>
 </div>
 <details class="disclosure feedback-options" id="before-personal-support">
@@ -1234,7 +1298,7 @@ footer{inline-size:min(48rem,calc(100% - 30px));padding-inline:0}
 <p id="before-support-selection" class="help" role="status"></p>
 <div class="field">
 <label for="before-needs">希望组织者为你安排的协助</label>
-<p id="before-coordination-help" class="help">如需组织者提前安排个人协助，请写明需要什么帮助，例如在校巴站接应并陪同入场，或为陪同者预留座位。需要见面时，请写清时间、地点和对接方式。可以留下便于对接的称呼，或约定由工作人员举活动牌。无需说明诊断或申请原因。</p>
+<p id="before-coordination-help" class="help">写明需要的协助，例如在校巴站接应或为陪同者留座。需交接时，写清时间、地点和识别方式，如约定称呼或活动牌。无需写诊断或申请原因。</p>
 <textarea id="before-needs" maxlength="500" aria-describedby="before-coordination-help"></textarea>
 </div>
 </details>
@@ -1247,10 +1311,10 @@ footer{inline-size:min(48rem,calc(100% - 30px));padding-inline:0}
 <p id="after-feedback-note" class="help"></p>
 <div id="after-feedback-reply" class="feedback-phase-reply" aria-live="polite" hidden></div>
 <form id="after-feedback" hidden aria-labelledby="after-feedback-title">
-<p id="after-feedback-help" class="help">请从无障碍体验的角度写：哪些支持实际有效？哪些环节仍有障碍？下次可以怎样改？请勿填写个人资料。</p>
+<p id="after-feedback-help" class="help">哪些支持有效？还有哪些障碍？请勿填写个人资料。</p>
 <label class="field">实际体验<textarea id="after-experience" maxlength="500" aria-describedby="after-feedback-help"></textarea></label>
 <label class="field">下次改进建议<textarea id="after-improvement" maxlength="500" aria-describedby="after-feedback-help"></textarea></label>
-<label class="check-label" id="after-public-consent-label"><input id="after-public-consent" type="checkbox">同意组织者将我的反馈用于匿名公开摘要</label>
+<label class="check-label" id="after-public-consent-label"><input id="after-public-consent" type="checkbox">同意将我的反馈匿名汇总后公开</label>
 <button id="after-feedback-submit" type="submit" class="primary">提交活动后反馈</button>
 <p id="after-feedback-status" role="status" class="status"></p>
 </form>
@@ -1295,7 +1359,7 @@ footer{inline-size:min(48rem,calc(100% - 30px));padding-inline:0}
 </div>
 <div class="participant-library-entry attended-report-entry">
 <button id="attended-report-link" type="button" aria-describedby="attended-report-help">上报资源问题</button>
-<p id="attended-report-help" class="help">发现校园无障碍资源有故障、库存不足，或云库未收录所需资源时，可以在这里上报。</p>
+<p id="attended-report-help" class="help">可上报资源故障、短缺或未收录的资源。</p>
 </div>
 </section>
 <div id="participant-activity-library" class="participant-library-entry">
@@ -1382,7 +1446,7 @@ footer{inline-size:min(48rem,calc(100% - 30px));padding-inline:0}
 </select></label>
 </div>
 <label class="field">问题说明<textarea id="issue-text" required maxlength="200"></textarea></label>
-<button class="primary" type="submit">提交报障</button>
+<button class="primary" type="submit">提交上报</button>
 <p id="report-status" role="status" class="status"></p>
 <button id="report-inbox-link" type="button" hidden>打开消息收件箱</button>
 </form>
@@ -1434,7 +1498,7 @@ footer{inline-size:min(48rem,calc(100% - 30px));padding-inline:0}
 </section>
 <section id="admin-ticket-panel" aria-labelledby="admin-ticket-title" hidden>
 <h3 id="admin-ticket-title" tabindex="-1">资源报障工单</h3>
-<p id="admin-ticket-order" class="help">正在影响通行或参加活动的工单优先。同等影响下先按问题类型排序，同类中较早上报的排在前面。</p>
+<p id="admin-ticket-order" class="help">优先处理影响通行或参与的工单，再按问题类型和上报时间排序。</p>
 <label class="field">按问题类型筛选<select id="ticket-issue-filter" aria-describedby="admin-ticket-order"><option value="">所有问题类型</option></select></label>
 <p id="admin-ticket-status" role="status" class="status"></p>
 <div id="tickets">
@@ -1469,9 +1533,9 @@ footer{inline-size:min(48rem,calc(100% - 30px));padding-inline:0}
 <summary>提交现场照片</summary>
 <form id="photo-form" aria-labelledby="photo-heading">
 <h3 id="photo-heading">照片预览与遮挡</h3>
-<p id="photo-privacy" class="help">为保护隐私，在添加有权提交的照片后，系统会自动检测并遮挡人脸。</p>
+<p id="photo-privacy" class="help">请添加有权提交的照片。为保护隐私，系统会在浏览器内自动检测并遮挡人脸，请检查是否漏遮。</p>
 <div class="drop-area" id="photo-drop">
-<p id="photo-drop-help" class="help">将照片拖到这里，或点击下方的选择文件。</p>
+<p id="photo-drop-help" class="help">拖入照片，或选择文件。</p>
 <label class="field">照片文件<input id="photo-file" type="file" accept="image/jpeg,image/png,image/webp" aria-describedby="photo-drop-help"></label>
 </div>
 <div class="photo-feedback">
@@ -1483,19 +1547,20 @@ footer{inline-size:min(48rem,calc(100% - 30px));padding-inline:0}
 <canvas id="photo-canvas" role="img" aria-label="照片遮挡预览"></canvas>
 <div id="photo-mask-outline" class="photo-mask-outline" aria-hidden="true" hidden></div>
 </div></div>
-<p class="help">在预览图上拖出矩形，可补遮漏检的人脸、姓名牌等信息。</p>
-<div class="actions"><button id="undo-mask" type="button" disabled>撤销手动画的最后一块</button></div>
+<p class="help">在预览图上拖出矩形，补遮人脸、姓名牌等信息。</p>
+<div class="actions"><button id="undo-mask" type="button" disabled>撤销上一次遮挡</button></div>
 <div class="photo-description-tools">
 <label class="field">照片说明与替代文字<textarea id="photo-alt" rows="3" maxlength="180"></textarea></label>
 <button id="draft-photo-description" type="button" aria-describedby="photo-description-help">生成说明草稿</button>
-<p id="photo-description-help" class="help">选择生成后，处理过的预览图会发送给豆包。草稿可在上方编辑。</p>
+<p id="photo-description-help" class="help">生成草稿会将遮挡后的预览图发送给豆包。请先检查遮挡。</p>
 <p id="photo-description-status" role="status" class="status"></p>
 <div id="photo-description-alternative" hidden>
 <p id="photo-description-suggestion"></p>
 <button id="use-photo-description" type="button">使用这段说明</button>
 </div>
 </div>
-<label class="check-label"><input id="photo-confirm" type="checkbox"><span id="photo-confirm-label">我同意将处理后的照片提交给组织者复核。</span></label>
+<label class="check-label"><input id="photo-confirm" type="checkbox"><span id="photo-confirm-label">我同意将处理后的照片提交给组织者审核。</span></label>
+<p class="help">待审核的照片只保存在此浏览器。通过审核后才会显示在活动回顾中。</p>
 <button class="primary" type="submit">提交处理后的照片</button>
 </div>
 </form>
@@ -1516,7 +1581,7 @@ footer{inline-size:min(48rem,calc(100% - 30px));padding-inline:0}
 <h3 id="emergency-detail-title" tabindex="-1"></h3>
 <dl id="emergency-facts"></dl>
 <div id="emergency-actions" class="actions"></div>
-<p class="help">电话由设备拨号和接听。邮件可收发文字，回复时间以校方为准。紧急情况请使用电话渠道。</p>
+<p class="help">紧急情况请拨电话。邮件回复时间以校方为准。</p>
 <p id="emergency-message-help" class="help">不便开口时，输入你想说的话，可以出示文字，也可以选择「朗读文字」播放语音。</p>
 <details id="emergency-message-tools" class="disclosure">
 <summary aria-describedby="emergency-message-help">文字沟通与朗读</summary>
@@ -1756,32 +1821,32 @@ Object.assign(en,{"从这里开始": "Get started", "这是竞赛演示。使用
 Object.assign(en,{"活动日期和时间": "Event date and time", "活动日期": "Event date", "中国标准时间（UTC+8）": "China Standard Time (UTC+8)", "开始小时": "Start hour", "开始分钟": "Start minute", "结束小时": "End hour", "结束分钟": "End minute", "请选择": "Select", "结束时间须晚于开始时间。": "The end time must be later than the start time."});
 Object.assign(en,{'校园同行':'Campus Together','校园活动无障碍指南与规划工具':'Plan and find accessible campus events'});
 Object.assign(en,{'色系':'Color theme','藏蓝（默认）':'Navy (default)','柔和低刺激':'Soft low-stimulation','鲜明高对比':'Vivid high contrast'});
-Object.assign(en,{"组织者功能": "Organizer tools", "过往活动反馈": "Past event feedback", "资源问题上报": "Resource issue reporting", "云库": "Campus Accessibility Hub", "选择活动": "Choose an event", "校园共享库演示。活动与资源使用虚构数据，新增收录只保存在当前浏览器。": "Demo Campus Accessibility Hub. Events and resources are fictional. New entries stay in this browser.", "查询校园活动与资源": "Search campus events and resources", "查询范围": "Search category", "活动档案": "Event profiles", "校园资源": "Campus resources", "关键词或编号": "Keyword or ID", "收录我的活动": "Add my event", "收录时仅共享已发布的活动档案。参与者反馈仅在活动反馈中查看。": "Only the published event profile is shared. Participant feedback is available under Event feedback.", "选择已发布活动": "Choose a published event", "上传到云库": "Add to Accessibility Hub", "提交活动反馈": "Leave event feedback", "请勿填写姓名、联系方式或其他个人资料。点击提交即表示同意将反馈提供给活动组织者。": "Leave out names, contact information, and other personal details. Submitting shares your feedback with the organizer.", "无障碍体验反馈": "Accessibility feedback", "提交反馈": "Submit feedback", "反馈已提交。": "Feedback submitted.", "请填写反馈内容。": "Enter your feedback.", "暂无反馈。": "No feedback yet.", "虚构示例反馈": "Fictional sample feedback", "示例：签到入口好找，希望活动前能公布字幕安排。": "Example: The check-in entrance was easy to find. Please share captioning arrangements before the event.", "未找到匹配结果。": "No matching results.", "活动已收录到云库。": "Event added to the Accessibility Hub.", "该活动已收录。": "This event is already in the library.", "先在无障碍检查中发布活动。": "Publish an event under Accessibility checks first."});
-Object.assign(en,{"暖色舒适": "Warm display", "夜间模式": "Night mode", "导入活动策划案": "Import an event plan", "拖拽或选择一个 PDF、Word（.docx）、TXT 或 Markdown 文件。PDF 须含可选中文字。": "Drag and drop or choose one PDF, Word (.docx), TXT, or Markdown file. PDFs need selectable text.", "选择策划案文件": "Choose an event plan file", "待确认的提取结果": "Extracted details to confirm", "填入空白字段": "Fill empty fields", "请选择一个文件。": "Choose one file.", "支持 .pdf、.docx、.txt 和 .md 文件。": "Supported formats are .pdf, .docx, .txt, and .md.", "文件须小于 5 MB。": "Use a file smaller than 5 MB.", "正在读取策划案。": "Reading the event plan.", "已提取并填入下方活动信息，请核对。也可直接编辑。": "Extracted details are in the event form below. You can review and edit them directly.", "没有识别到可填写的字段，请手动填写。": "No fields were recognized. You can fill the form manually.", "无法读取文件。请检查是否加密，或尝试另存为 Word 或 UTF-8 纯文本。": "The file could not be read. Check whether it is encrypted, or save it as Word or UTF-8 plain text.", "已填入空白字段，请核对。现有内容已保留。": "Empty fields were filled. Please review them. Existing entries were kept.", "现有字段已填写，未覆盖任何内容。": "Existing fields were kept. Nothing was overwritten.", "开始时间": "Start time", "结束时间": "End time"});
+Object.assign(en,{"组织者功能": "Organizer tools", "过往活动反馈": "Past event feedback", "资源问题上报": "Resource issue reporting", "云库": "Campus Accessibility Hub", "选择活动": "Choose an event", "校园共享库演示。活动与资源使用虚构数据，新增收录只保存在当前浏览器。": "Demo Campus Accessibility Hub. Events and resources are fictional. New entries stay in this browser.", "查询校园活动与资源": "Search campus events and resources", "查询范围": "Search category", "活动档案": "Event profiles", "校园资源": "Campus resources", "关键词或编号": "Keyword or ID", "收录我的活动": "Add my event", "收录时仅共享已发布的活动档案。参与者反馈仅在活动反馈中查看。": "Only the published event profile is shared. Participant feedback is available under Event feedback.", "选择已发布活动": "Choose a published event", "上传到云库": "Add to Accessibility Hub", "提交活动反馈": "Leave event feedback", "请勿填写姓名、联系方式或其他个人资料。点击提交即表示同意将反馈提供给活动组织者。": "Leave out names, contact information, and other personal details. Submitting shares your feedback with the organizer.", "无障碍体验反馈": "Accessibility feedback", "提交反馈": "Submit feedback", "反馈已提交。": "Feedback submitted.", "请填写反馈内容。": "Enter your feedback.", "暂无反馈。": "No feedback yet.", "虚构示例反馈": "Fictional sample feedback", "示例：签到入口好找，希望活动前能公布字幕安排。": "Example: The check-in entrance was easy to find. Please share captioning arrangements before the event.", "未找到匹配结果。": "No matching results.", "活动已收录到云库。": "Event added to the Accessibility Hub.", "该活动已收录。": "This event is already in the library.", "请先发布活动档案。":"Publish an event profile first."});
+Object.assign(en,{"暖色舒适": "Warm display", "夜间模式": "Night mode", "导入活动策划案": "Import an event plan", "拖入或选择 PDF、Word（.docx）、TXT 或 Markdown。PDF 需有可选中的文字。":"Drop or choose a PDF, Word (.docx), TXT or Markdown file. PDFs must have selectable text.", "选择策划案文件": "Choose an event plan file", "待确认的提取结果": "Extracted details to confirm", "填入空白字段": "Fill empty fields", "请选择一个文件。": "Choose one file.", "支持 .pdf、.docx、.txt 和 .md 文件。": "Supported formats are .pdf, .docx, .txt, and .md.", "文件须小于 5 MB。": "Use a file smaller than 5 MB.", "正在读取策划案。": "Reading the event plan.", "已提取并填入下方活动信息，请核对。也可直接编辑。": "Extracted details are in the event form below. You can review and edit them directly.", "没有识别到可填写的字段，请手动填写。": "No fields were recognized. You can fill the form manually.", "无法读取文件。请确认文件可打开，或另存为 Word 或 TXT 后重试。":"Could not read the file. Check that it opens, or save it as Word or TXT and try again.", "已填入空白字段，请核对。现有内容已保留。": "Empty fields were filled. Please review them. Existing entries were kept.", "现有字段已填写，未覆盖任何内容。": "Existing fields were kept. Nothing was overwritten.", "开始时间": "Start time", "结束时间": "End time"});
 Object.assign(en,{"开放云库": "Campus Accessibility Hub", "无需登录即可查校园活动和资源、上报资源问题。": "Search campus events and resources or report issues without signing in.", "打开云库": "Open Accessibility Hub", "打开开放云库": "Open Accessibility Hub", "活动收录与回顾": "Event archive & recaps", "返回": "Back", "上报身份": "Reporter role", "活动参与者": "Event participant", "活动组织者": "Event organizer", "校园工作人员": "Campus staff"});
 Object.assign(en,{"页面暖色程度": "Page warmth", "轻微": "Subtle", "适中": "Medium", "偏暖": "Warmer", "已确认的无障碍支持": "Confirmed accessibility support", "所有活动形式": "All event formats", "所有支持状态": "All support statuses", "关键词": "Keyword", "具体无障碍支持": "Specific accessibility measures", "尚无已确认措施。": "No confirmed measures yet."});
-Object.assign(en,{"校园活动": "Campus events", "校园资源与报障": "Campus resources and reporting", "按编号、活动形式或无障碍支持查询活动。": "Find events by ID, event format, or accessibility support.", "查找校园资源、查看状态或上报问题。": "Find campus resources, check availability, or report an issue.", "进入校园活动": "Open campus events", "进入校园资源与报障": "Open campus resources and reporting", "返回云库首页": "Back to Hub menu", "此 PDF 没有可读取的文字。扫描版目前需要先转成可搜索 PDF 或 Word。": "No selectable text was found. Convert scanned PDFs to searchable PDFs or Word documents first."});
+Object.assign(en,{"校园活动": "Campus events", "校园资源与报障": "Campus resources and reporting", "按编号、活动形式或无障碍支持查询活动。": "Find events by ID, event format, or accessibility support.", "查找校园资源、查看状态或上报问题。": "Find campus resources, check availability, or report an issue.", "进入校园活动": "Open campus events", "进入校园资源与报障": "Open campus resources and reporting", "返回云库首页": "Back to Hub menu", "这份 PDF 没有可读取的文字。请上传可选中文字的 PDF 或 Word。":"No readable text was found in this PDF. Upload a PDF with selectable text or a Word file."});
 Object.assign(en,{"应用提取结果": "Apply extracted details", "识别结果已填入下方活动信息，可直接修改。应用时会保留你在表单里做的修改。": "Extracted details are already in the event form below. Applying keeps any edits you make there.", "表单内容与提取结果一致，无需更新。": "The form already matches the extracted details.", "已填写或更新": "Filled or updated"});
 Object.assign(en,{"显示与语言": "Display and language", "返回选择角色": "Back to role selection", "手动输入演示账号": "Enter demo credentials manually", "补充路线和参与方式（可选）": "Add route and participation details (optional)", "可查找云库收录的所有校园无障碍资源，也可上报校园资源故障或不足。": "Find all campus accessibility resources listed in the library, or report resource faults or gaps."});
 Object.assign(en,{"活动主办方": "Event host", "主办方": "Host", "主办方名称": "Host name", "学院与教学单位": "Schools and teaching units", "书院": "Colleges", "校内部门与中心": "Campus offices and centres", "学生组织": "Student organizations", "其他或联合主办": "Other or joint hosts", "这里只显示你上传到云库的活动及参与者反馈。": "View only the events you added to the library and their participant feedback.", "还没有上传到云库的活动。": "You have not added any events to the library yet.", "请填写活动主办方。": "Enter the event host.", "虚构校园活动团队": "Fictional campus events team", "经管学院": "School of Management and Economics", "理工学院": "School of Science and Engineering", "人文社科学院": "School of Humanities and Social Science", "数据科学学院": "School of Data Science", "医学院": "School of Medicine", "音乐学院": "School of Music", "公共政策学院": "School of Public Policy", "人工智能学院": "School of Artificial Intelligence", "研究生院": "Graduate School", "逸夫书院": "Shaw College", "学勤书院": "Diligentia College", "思廷书院": "Muse College", "祥波书院": "Harmonia College", "道扬书院": "Ling College", "厚含书院": "Minerva College", "永平书院": "Duan Family College", "第八书院": "Eighth College", "学生事务处（OSA）": "Student Affairs Office (OSA)", "学术交流处（OAL）": "Office of Academic Links (OAL)", "学生健康辅导中心（SHCC）": "Student Health and Counselling Centre (SHCC)", "大学艺术中心（UAC）": "University Arts Centre (UAC)", "图书馆": "Library", "教务处": "Registry Office", "职业规划与发展处": "Career Planning and Development Office", "学生社团": "Student club", "学生学会": "Academic & Discipline-Based Student Organizations"});
-Object.assign(en,{"活动反馈": "Event feedback", "反馈类别": "Feedback type", "开始前建议与需求": "Before the event: suggestions and access needs", "结束后体验反馈": "After the event: feedback", "可查看自己发布的活动，包括尚未收录到云库的活动。": "See suggestions for your published events, including those not listed in the library.", "这里显示你上传到云库的活动及其结束后反馈。": "See feedback for events you added to the library.", "还没有发布活动。": "You have not published an event yet.", "可建议补充支持，也可告诉组织者你需要怎样的协助。请勿填写姓名、诊断或联系方式。": "Suggest additional support or tell the organizer what would help you participate. Leave out names, diagnoses and contact details.", "建议增加或改进的支持": "Support to add or improve", "你需要的无障碍支持": "Your access needs", "提交给组织者": "Send to organizer", "告诉组织者实际获得了哪些支持、遇到了什么障碍，以及下次可以怎样改进。请勿填写个人资料。": "Tell the organizer what support was available, what barriers you encountered, and what could improve. Leave out personal details.", "实际体验": "Your experience", "下次改进建议": "Suggestions for next time", "提交活动后反馈": "Send post-event feedback", "该活动已经开始，活动前建议已关闭。": "This event has started. Pre-event submissions are closed.", "活动结束后可提交体验反馈。": "You can leave experience feedback after the event ends.", "请至少填写一项内容。": "Complete at least one field.", "建议或需求已提交给组织者。": "Your suggestion or access needs were sent to the organizer.", "请按活动阶段选择反馈。": "Choose the feedback type that fits the event stage."});
+Object.assign(en,{"活动反馈": "Event feedback", "反馈类别": "Feedback type", "开始前建议与需求": "Before the event: suggestions and access needs", "结束后体验反馈": "After the event: feedback", "可查看自己发布的活动，包括尚未收录到云库的活动。": "See suggestions for your published events, including those not listed in the library.", "这里显示你上传到云库的活动及其结束后反馈。": "See feedback for events you added to the library.", "还没有发布活动。": "You have not published an event yet.", "可建议补充支持，也可告诉组织者你需要怎样的协助。请勿填写姓名、诊断或联系方式。": "Suggest additional support or tell the organizer what would help you participate. Leave out names, diagnoses and contact details.", "建议增加或改进的支持": "Support to add or improve", "你需要的无障碍支持": "Your access needs", "提交给组织者": "Send to organizer", "告诉组织者实际获得了哪些支持、遇到了什么障碍，以及下次可以怎样改进。请勿填写个人资料。": "Tell the organizer what support was available, what barriers you encountered, and what could improve. Leave out personal details.", "实际体验": "Your experience", "下次改进建议": "Suggestions for next time", "提交活动后反馈": "Send post-event feedback", "活动已开始，活动前建议已关闭。":"The event has started. Pre-event suggestions are closed.", "活动结束后可提交反馈。":"Feedback opens after the event.", "请至少填写一项内容。": "Complete at least one field.", "建议或需求已提交给组织者。": "Your suggestion or access needs were sent to the organizer.", "请按活动阶段选择反馈。": "Choose the feedback type that fits the event stage."});
 Object.assign(en,{'所有主办方':'All hosts'});
 Object.assign(en,{"反馈收件箱": "Feedback inbox", "全部反馈类别": "All feedback types", "所有活动": "All events", "返回收件箱": "Back to inbox", "未读": "Unread", "已读": "Read", "没有符合筛选条件的反馈。": "No feedback matches these filters."});
 Object.assign(en,{'其他已收录活动形式':'Other listed event formats','其他已收录主办方':'Other listed hosts'});
 Object.assign(en,{'辩论':'Debate','创意工作坊':'Creative workshop'});
-Object.assign(en,{"新增活动回顾与现场照片": "Add event recap and photos", "选择云库活动": "Choose a library event", "公开内容": "Public archive content", "主办方回顾": "Organizer recap", "已授权公开的反馈素材": "Feedback approved for public summarization", "参与者反馈摘要": "Participant feedback summary", "请归纳已授权反馈中的无障碍经验：有效的支持、仍有的障碍和改进建议。去除可能识别参与者的细节。": "Summarize accessibility themes from opted-in feedback: what worked, remaining barriers, and changes for next time. Leave out identifying details.", "保存公开内容": "Save public content", "照片审核": "Photo review", "同意组织者将我的反馈用于匿名公开摘要": "Allow the organizer to use my feedback in an anonymous public summary", "提交现场照片": "Submit an event photo", "照片预览与遮挡": "Photo preview and redaction", "照片文件": "Photo file", "照片遮挡预览": "Redacted photo preview", "左侧": "Left", "右侧": "Right", "中间": "Middle", "上方": "Top", "下方": "Bottom", "撤销手动画的最后一块": "Undo last manual mask", "照片说明与替代文字": "Photo description and alt text", "我已检查照片，遮挡了需要保护的身份信息，并同意提交此版本供组织者复核。": "I checked the photo, covered any identifying details that need protection, and agree to submit this version for organizer review.", "提交处理后的照片": "Submit redacted photo", "活动回顾、反馈与照片": "Event recap, feedback, and photos", "现场照片": "Event photos", "请先收录活动，活动结束后即可维护档案。": "Add an event to the library. Its archive can be updated after it ends.", "活动结束后可维护现场资料。": "Event materials can be added after the event ends.", "暂无参与者同意公开摘要的反馈。": "No participant has opted into a public summary.", "暂不能保存公开反馈摘要，请等待参与者授权。": "Wait for participant consent before saving a public feedback summary.", "公开内容已保存。": "Public content saved.", "本浏览器存储空间不足，未保存。": "Browser storage is full. The changes were not saved.", "暂无待审核照片。": "No photos awaiting review.", "通过并发布": "Approve and publish", "拒绝投稿": "Reject submission", "移除公开照片": "Remove public photo", "照片已发布。": "Photo published.", "照片已移除。": "Photo removed.", "照片已提交，等待组织者审核。": "Photo submitted for organizer review.", "请选择小于 8 MB 的 JPG、PNG 或 WebP 图片。": "Choose a JPG, PNG, or WebP image under 8 MB.", "无法读取图片。": "Could not read the image.", "检测未圈出人脸，请检查图片并按需手动遮挡。": "No faces were detected. Review the photo and add masks where needed.", "请填写照片说明并确认已检查照片。": "Describe the photo and confirm you have reviewed it.", "等待审核": "Awaiting review", "已公开": "Public", "已添加遮挡。": "Mask added.", "已撤销最后一块手动遮挡。": "Last manual mask removed.", "已达到本场活动的照片演示上限。": "This event has reached its demo photo limit."});
-Object.assign(en,{"请你从无障碍参与的角度填写：哪个环节可能有障碍，增加什么支持能帮助你参与？例如，能否提供字幕或无台阶路线。无需填写姓名、诊断或联系方式。": "Think about accessibility when you fill this in. Where might you encounter a barrier, and what additional support would help you take part? For example, ask about captions or a step-free route. You do not need to provide your name, diagnosis, or contact details.", "请从无障碍体验的角度写：哪些支持实际有效？哪些环节仍有障碍？下次可以怎样改？请勿填写个人资料。": "Focus on accessibility: what support helped, what barriers remained, and what should change next time? Leave out personal details.", "请从无障碍角度回顾：实际提供了哪些支持，哪些有效，哪些需要改进？例如对照原计划，说明字幕、路线或互动安排是否落实。": "Review accessibility: what support was delivered, what worked, and what needs to improve? For example, compare captions, routes, or participation arrangements with your original plan."});
+Object.assign(en,{"新增活动回顾与现场照片": "Add event recap and photos", "选择云库活动": "Choose a library event", "公开内容": "Public archive content", "主办方回顾": "Organizer recap", "已授权公开的反馈素材": "Feedback approved for public summarization", "参与者反馈摘要": "Participant feedback summary", "请归纳已授权反馈中的无障碍经验：有效的支持、仍有的障碍和改进建议。去除可能识别参与者的细节。": "Summarize accessibility themes from opted-in feedback: what worked, remaining barriers, and changes for next time. Leave out identifying details.", "保存公开内容": "Save public content", "照片审核": "Photo review", "同意将我的反馈匿名汇总后公开":"Allow my feedback to be included in an anonymized public summary", "提交现场照片": "Submit an event photo", "照片预览与遮挡": "Photo preview and redaction", "照片文件": "Photo file", "照片遮挡预览": "Redacted photo preview", "左侧": "Left", "右侧": "Right", "中间": "Middle", "上方": "Top", "下方": "Bottom", "撤销上一次遮挡":"Undo last mask", "照片说明与替代文字": "Photo description and alt text", "我已检查照片，遮挡了需要保护的身份信息，并同意提交此版本供组织者复核。": "I checked the photo, covered any identifying details that need protection, and agree to submit this version for organizer review.", "提交处理后的照片": "Submit redacted photo", "活动回顾、反馈与照片": "Event recap, feedback, and photos", "现场照片": "Event photos", "收录活动后，可在活动结束时补充回顾和照片。":"List the event first. Add a recap and photos once it ends.", "活动结束后可补充回顾和照片。":"Add the recap and photos after the event.", "暂无获授权的反馈。":"No feedback has been approved for public use yet.", "需有参与者授权，才能保存公开反馈摘要。":"Participant permission is needed to save a public feedback summary.", "公开内容已保存。": "Public content saved.", "本浏览器存储空间不足，未保存。": "Browser storage is full. The changes were not saved.", "暂无待审核照片。": "No photos awaiting review.", "通过并发布": "Approve and publish", "拒绝投稿": "Reject submission", "移除公开照片": "Remove public photo", "照片已发布。": "Photo published.", "照片已移除。": "Photo removed.", "照片已提交，等待组织者审核。": "Photo submitted for organizer review.", "请选择小于 8 MB 的 JPG、PNG 或 WebP 图片。": "Choose a JPG, PNG, or WebP image under 8 MB.", "无法读取图片。": "Could not read the image.", "未检出人脸，请检查并补遮个人信息。":"No faces detected. Check and cover any identifying details.", "请填写照片说明并确认已检查照片。": "Describe the photo and confirm you have reviewed it.", "等待审核": "Awaiting review", "已公开": "Public", "已添加遮挡。": "Mask added.", "已撤销最后一块手动遮挡。": "Last manual mask removed.", "这场活动最多可保存六张照片。":"This event can store up to six photos."});
+Object.assign(en,{"请你从无障碍参与的角度填写：哪个环节可能有障碍，增加什么支持能帮助你参与？例如，能否提供字幕或无台阶路线。无需填写姓名、诊断或联系方式。": "Think about accessibility when you fill this in. Where might you encounter a barrier, and what additional support would help you take part? For example, ask about captions or a step-free route. You do not need to provide your name, diagnosis, or contact details.", "哪些支持有效？还有哪些障碍？请勿填写个人资料。":"What support worked? What barriers remained? Omit personal details.", "请从无障碍角度回顾：实际提供了哪些支持，哪些有效，哪些需要改进？例如对照原计划，说明字幕、路线或互动安排是否落实。": "Review accessibility: what support was delivered, what worked, and what needs to improve? For example, compare captions, routes, or participation arrangements with your original plan."});
 Object.assign(en,{"参与者功能": "Participant tools", "选择要反馈的活动": "Choose an event for feedback", "先输入活动编号。查看档案中的无障碍支持后，即可提交活动前建议或活动后反馈。": "Enter the event ID. Review its accessibility support, then send pre-event suggestions or post-event feedback.", "为此活动提交反馈": "Give feedback on this event"});
-Object.assign(en,{"周边影响与提前提醒": "Impact on nearby students and advance notices", "考虑未参加活动的同学。扩声、低频振动、强光、闪烁或投影外溢，会不会影响附近的学习、休息或通行？": "Consider students who are not attending. Could amplified sound, vibration, bright or flashing lights, or projected light affect nearby study, rest, or travel?", "减缓后是否仍有周边影响": "Will any impact remain after mitigation?", "待评估": "Assessment pending", "预计无明显影响": "No significant impact expected", "仍有影响，需提前提醒": "Impact remains; advance notice needed", "计划采取的减缓措施": "Planned mitigation", "例如降低音量、调整扬声器或灯光朝向、关闭频闪，或避开自习及休息时段。": "For example, lower sound levels, redirect speakers or lights, disable strobes, or avoid study and rest hours.", "受影响区域": "Affected areas", "预计影响时段": "Expected impact period", "可填写比活动时段更准确的时间，例如彩排或设备测试时段。留空时使用活动时段。": "Specify a narrower or different period, such as rehearsal or equipment testing. Leave blank to use the event time.", "提前提醒内容": "Advance notice text", "说明仍会出现的刺激或干扰、频率或持续时间，以及可避开的时段或路线。提醒会显示在活动档案中。": "Describe the remaining effects, when or how long they may occur, and any times or routes people can avoid. The notice appears in the event profile.", "同时加入校园提醒（仅当前浏览器）": "Also post to campus notices in the Accessibility Hub", "校园活动提前提醒": "Campus event notices", "请填写计划采取的减缓措施。": "Describe your planned mitigation.", "请填写受影响区域。": "Enter the affected areas.", "请填写提前提醒内容。": "Enter the advance notice text.", "已加入校园活动提前提醒。": "Added to campus event notices.", "校园提醒未保存，请稍后重试。": "The campus notice could not be saved. Try again."});
-Object.assign(en,{"道路和公共空间": "Roads and public spaces", "临时封闭或限行部分道路、出入口或无障碍通道": "Temporary closure or restricted access on roads, entrances, or accessible routes", "占用公共空间（如广场、走廊、公共休息区）": "Public space occupied (such as plazas, corridors, or shared lounges)", "评估教室以外的布置、排队、人流围挡及撤场，尽量保留连续可通行的路线和公众可用空间。": "Check setup, queues, barriers and teardown outside the booked room. Keep continuous accessible routes and usable shared space where possible.", "无障碍绕行路线或替代空间": "Accessible detour or alternative space", "说明从哪里绕行、可用的入口或替代空间，以及如何查看现场指引。若暂时没有替代方案，请明确说明。": "Describe the detour, usable entrance or alternative space, and how to find signs on site. If no alternative is available, state that clearly.", "有道路封闭或公共空间占用时，请发布提前提醒。": "Post an advance notice when roads are closed or public spaces are occupied.", "请说明无障碍绕行路线、替代空间或暂无替代方案。": "Describe an accessible detour or alternative space, or state if there is no alternative.", "影响类型": "Type of disruption", "道路临时封闭或限行": "Temporary road closure or access restriction", "公共空间占用": "Public space occupation"});
+Object.assign(en,{"周边影响与提前提醒": "Impact on nearby students and advance notices", "考虑未参加活动的同学。扩声、低频振动、强光、闪烁或投影外溢，会不会影响附近的学习、休息或通行？": "Consider students who are not attending. Could amplified sound, vibration, bright or flashing lights, or projected light affect nearby study, rest, or travel?", "减缓后是否仍有周边影响": "Will any impact remain after mitigation?", "待评估": "Assessment pending", "预计无明显影响": "No significant impact expected", "仍有影响，需提前提醒": "Impact remains; advance notice needed", "计划采取的减缓措施": "Planned mitigation", "例如降低音量、调整扬声器或灯光朝向、关闭频闪，或避开自习及休息时段。": "For example, lower sound levels, redirect speakers or lights, disable strobes, or avoid study and rest hours.", "受影响区域": "Affected areas", "预计影响时段": "Expected impact period", "可填写比活动时段更准确的时间，例如彩排或设备测试时段。留空时使用活动时段。": "Specify a narrower or different period, such as rehearsal or equipment testing. Leave blank to use the event time.", "提前提醒内容": "Advance notice text", "写明影响、频率或时长，以及可避开的时段或路线。此提醒将随档案公开。":"Describe the impact, its frequency or duration, and any times or routes to avoid it. The notice will be public in the event profile.", "同时加入校园提醒（仅当前浏览器）": "Also post to campus notices in the Accessibility Hub", "校园活动提前提醒": "Campus event notices", "请填写计划采取的减缓措施。": "Describe your planned mitigation.", "请填写受影响区域。": "Enter the affected areas.", "请填写提前提醒内容。": "Enter the advance notice text.", "已加入校园活动提前提醒。": "Added to campus event notices.", "校园提醒未保存，请稍后重试。": "The campus notice could not be saved. Try again."});
+Object.assign(en,{"道路和公共空间": "Roads and public spaces", "临时封闭或限行部分道路、出入口或无障碍通道": "Temporary closure or restricted access on roads, entrances, or accessible routes", "占用公共空间（如广场、走廊、公共休息区）": "Public space occupied (such as plazas, corridors, or shared lounges)", "评估教室以外的布置、排队、人流围挡及撤场，尽量保留连续可通行的路线和公众可用空间。": "Check setup, queues, barriers and teardown outside the booked room. Keep continuous accessible routes and usable shared space where possible.", "无障碍绕行路线或替代空间": "Accessible detour or alternative space", "写明绕行路线、可用入口或空间及现场指引。暂无替代方案时，请注明。":"Give the detour, usable entrances or spaces, and on-site directions. State if no alternative is available.", "有道路封闭或公共空间占用时，请发布提前提醒。": "Post an advance notice when roads are closed or public spaces are occupied.", "请说明无障碍绕行路线、替代空间或暂无替代方案。": "Describe an accessible detour or alternative space, or state if there is no alternative.", "影响类型": "Type of disruption", "道路临时封闭或限行": "Temporary road closure or access restriction", "公共空间占用": "Public space occupation"});
 Object.assign(en,{"年": "Year", "月": "Month", "日": "Day", "打开日历": "Open calendar", "请输入有效的活动日期。": "Enter a valid event date."});
-Object.assign(en,{"选择活动日期": "Choose event date", "上个月": "Previous month", "下个月": "Next month", "取消": "Cancel", "请在日历中选择活动日期。": "Choose the event date from the calendar."});
-Object.assign(en,{"活动预算（人民币，可选）": "Event budget (CNY, optional)", "已确认措施": "Support confirmed", "已解决": "Resolved", "寻找解决方案": "Find a solution", "暂时无法解决": "Unable to resolve for now", "整改状态": "Resolution status", "该项预计支出（人民币）": "Planned cost for this item (CNY)", "找到方案后可填入整改说明，落实后再标记为已解决。": "Add the plan to the public details, and mark it resolved after it is in place.", "示例资源匹配": "Sample resource matches", "低成本替代方案": "Low-cost alternatives", "查看校园资源": "Browse campus resources", "采用此方案": "Use this option", "费用待核验": "Cost to verify", "示例报价": "Illustrative cost", "当前预算不足": "Over the remaining budget", "有些支持需要时间协调。即使暂时无法提供，提前说明已有的支持和当前限制，也能帮助参与者做好安排。如遇场地或设备问题，可以提交资源问题，便于后续跟进。": "Some accommodations take time to arrange. Sharing what is available and what is currently limited helps participants plan ahead. You can report venue or equipment issues for follow-up.", "请填写目前仍存在的限制。": "Describe the remaining limitation.", "请填写有效的预计支出。": "Enter a valid planned cost.", "直升电梯状态需现场核验。": "Verify elevator availability on site.", "核查字幕设备能否预约，以及是否覆盖问答。": "Check captioning equipment availability and whether it covers Q&A.", "更换到已有无台阶入口的场地，发布文字路线。": "Move to a venue with a step-free entrance and publish written directions.", "提前发文字材料，并允许书面提问。": "Share written materials in advance and accept questions in writing.", "印制少量大字指引和文字材料。": "Print a small batch of large-print signs and written materials.", "提前提供可放大的文字流程和地标说明。": "Share a magnifiable schedule and written landmark directions.", "发布简明议程，并用文字通知临时变动。": "Publish a simple agenda and communicate changes in writing.", "提供书面提问通道，并留出回答时间。": "Offer written questions and allow time to respond.", "减少强光和扩声，留出可自由进出的休息时段。": "Reduce bright lights and amplification, and allow breaks and re-entry.", "提供等价参与方式，明确拍摄同意和退出选择。": "Offer equivalent participation and clarify filming consent and opt-out options."});
+Object.assign(en,{"选择活动日期": "Choose event date", "上个月": "Previous month", "下个月": "Next month", "取消": "Cancel", "请选择活动日期。":"Choose an event date."});
+Object.assign(en,{"活动预算（人民币，可选）": "Event budget (CNY, optional)", "已确认措施": "Support confirmed", "已解决": "Resolved", "寻找解决方案": "Find a solution", "暂时无法解决": "Unable to resolve for now", "整改状态": "Resolution status", "该项预计支出（人民币）": "Planned cost for this item (CNY)", "写下选定的方案，落实后标记为「已解决」。":"Record the selected approach and mark it Resolved once in place.", "示例资源匹配": "Sample resource matches", "低成本替代方案": "Low-cost alternatives", "查看校园资源": "Browse campus resources", "采用此方案": "Use this option", "费用待核验": "Cost to verify", "示例报价": "Illustrative cost", "当前预算不足": "Over the remaining budget", "请说明现有支持和仍有的限制。场地或设备问题可另行上报。":"Describe available support and remaining limits. Report venue or equipment issues separately.", "请填写目前仍存在的限制。": "Describe the remaining limitation.", "请填写有效的预计支出。": "Enter a valid planned cost.", "直升电梯状态需现场核验。": "Verify elevator availability on site.", "核查字幕设备能否预约，以及是否覆盖问答。": "Check captioning equipment availability and whether it covers Q&A.", "更换到已有无台阶入口的场地，发布文字路线。": "Move to a venue with a step-free entrance and publish written directions.", "提前发文字材料，并允许书面提问。": "Share written materials in advance and accept questions in writing.", "印制少量大字指引和文字材料。": "Print a small batch of large-print signs and written materials.", "提前提供可放大的文字流程和地标说明。": "Share a magnifiable schedule and written landmark directions.", "发布简明议程，并用文字通知临时变动。": "Publish a simple agenda and communicate changes in writing.", "提供书面提问通道，并留出回答时间。": "Offer written questions and allow time to respond.", "减少强光和扩声，留出可自由进出的休息时段。": "Reduce bright lights and amplification, and allow breaks and re-entry.", "提供等价参与方式，明确拍摄同意和退出选择。": "Offer equivalent participation and clarify filming consent and opt-out options."});
 Object.assign(en,{"实际支持或当前限制": "Actual support or current limitation", "生成公开说明草稿": "Draft public wording", "参与者会看到这段文字。请核对实际提供的支持或仍存在的限制，确认后再发布。": "Participants will see this wording. Check the support actually provided or any remaining limitations before publishing.", "先写明实际提供的支持或当前限制，再生成草稿。": "Enter confirmed support or a current limitation before drafting.", "先选择「已解决」或「暂时无法解决」，再生成公开草稿。": "Choose Resolved or Unable to resolve before drafting public wording.", "草稿已生成，可以编辑。": "Draft generated. You can edit it."});
-Object.assign(en,{"用设备端 AI 复核": "Review with on-device AI", "已按本地规则检查。可展开各项查看依据和拟公开草稿。": "Local checks complete. Expand an item to review its evidence and draft wording.", "此设备暂无法使用内置 AI，已保留本地规则的检查结果。": "On-device AI is unavailable. The local checks are still available.", "正在使用设备端 AI 检查策划信息。": "On-device AI is reviewing the event information.", "设备端 AI 检查完成。请核对依据后采用。": "On-device AI review complete. Check the evidence before accepting a draft.", "材料中找到的支持": "Support documented in the event information", "材料中找到的限制": "Limitation documented in the event information", "材料未说明，请核实。": "The event information does not say. Please verify.", "拟公开草稿": "Proposed public wording", "采用草稿并确认": "Accept and confirm draft", "材料依据": "Evidence from the source", "已采用草稿，可编辑后发布。": "Draft accepted. You can edit it before publishing."});
+Object.assign(en,{"用设备端 AI 复核": "Review with on-device AI", "已完成本地检查，可展开查看结果。":"Local check complete. Expand a category to see the result.", "设备端 AI 暂不可用，已显示本地检查。":"On-device AI is unavailable. Local checks are shown.", "正在使用设备端 AI 检查策划信息。": "On-device AI is reviewing the event information.", "设备端 AI 检查完成。请核对依据后采用。": "On-device AI review complete. Check the evidence before accepting a draft.", "材料中找到的支持": "Support documented in the event information", "材料中找到的限制": "Limitation documented in the event information", "材料未说明，请核实。": "The event information does not say. Please verify.", "拟公开草稿": "Proposed public wording", "采用草稿并确认": "Accept and confirm draft", "材料依据": "Evidence from the source", "已采用草稿，可编辑后发布。": "Draft accepted. You can edit it before publishing."});
 Object.assign(en,{'用于无障碍检查':'Use for accessibility review','未识别到表单字段，仍可用原文检查支持和限制。':'No form fields were found. The source text can still be reviewed for support and limitations.','策划案原文已加入检查依据。':'The event plan has been added as review evidence.'});
 Object.assign(en,{"复核流程": "Review workflow", "检查支持与限制": "Check support and limitations", "根据活动资料核对无障碍支持与限制。": "Check the event materials for accessibility support and limitations.", "匹配资源与方案": "Match resources and alternatives", "支持不足时，按剩余预算找资源或替代方案。": "If support is limited, find resources or alternatives within the remaining budget.", "确认并公开": "Confirm and publish", "确认支持与限制后发布档案，再收集参与者需求和建议。": "Confirm support and limitations, publish the profile, and collect participant requests and suggestions.", "总预算": "Budget", "预计支出": "Planned spending", "未填写": "Not entered", "超出预算": "Over budget", "剩余预算": "Remaining budget", "答复参与者": "Reply to participant", "答复状态": "Reply status", "可提供": "Can provide", "部分可提供": "Can partly provide", "暂无法提供": "Cannot provide for now", "仍在协调": "Still arranging", "给参与者的答复": "Reply to the participant", "发送答复": "Send reply", "答复已发送至参与者的收件箱。": "Reply sent to the participant inbox.", "还没有收到组织者的答复。": "No replies from organizers yet.", "组织者答复": "Organizer reply", "我的原始需求": "My original request", "回复仅发送给提交这条需求的演示账号。": "The reply goes to the demo account that submitted this request."});
-Object.assign(en,{"紧急联络": "Emergency contacts", "关闭": "Close", "联络类别": "Contact categories", "医疗": "Medical", "心理支持": "Mental health", "校园安保": "Campus security", "设施联络": "Facilities", "返回联络分类": "Back to contact categories", "覆盖时间": "Service hours", "服务范围": "What the service covers", "官网核对日期": "Official sources checked", "备用渠道": "Alternative channels", "核验来源": "Official sources", "电话由设备拨号和接听。邮件可收发文字，回复时间以校方为准。紧急情况请使用电话渠道。": "Your device handles calls. Email supports written replies, with response times set by the university. Use a phone channel in urgent situations.", "文字沟通与朗读": "Written communication and read aloud", "朗读文字": "Speak message", "停止朗读": "Stop speaking", "在邮件应用中打开草稿": "Open draft in email app", "请先输入文字。": "Enter some text first.", "此设备暂不支持朗读。": "Read aloud is not available on this device.", "已打开设备朗读。": "Read aloud started.", "已停止朗读。": "Read aloud stopped.", "校园协助请求": "Campus assistance request"});
+Object.assign(en,{"紧急联络": "Emergency contacts", "关闭": "Close", "联络类别": "Contact categories", "医疗": "Medical", "心理支持": "Mental health", "校园安保": "Campus security", "设施联络": "Facilities", "返回联络分类": "Back to contact categories", "覆盖时间": "Service hours", "服务范围": "What the service covers", "官网核对日期": "Official sources checked", "备用渠道": "Alternative channels", "核验来源": "Official sources", "紧急情况请拨电话。邮件回复时间以校方为准。":"Call in an emergency. Email response times depend on the university.", "文字沟通与朗读": "Written communication and read aloud", "朗读文字": "Speak message", "停止朗读": "Stop speaking", "在邮件应用中打开草稿": "Open draft in email app", "请先输入文字。": "Enter some text first.", "此设备暂不支持朗读。": "Read aloud is not available on this device.", "已打开设备朗读。": "Read aloud started.", "已停止朗读。": "Read aloud stopped.", "校园协助请求": "Campus assistance request"});
 Object.assign(en,{"用两份活动策划案试跑": "Try two event plans", "直接载入原始策划案并检查。待定日期和时间可留空。": "Review the original plans. Unknown dates and times can stay blank.", "检查性同意工作坊": "Review the consent workshop", "检查哈姆龙特戏剧社秋日剧场": "Review the theatre club’s autumn performance", "请先填写活动名称、场地、形式、主办方和有效的日期与时间，再发布。": "Before publishing, enter an event name, venue, format, host, and valid date and time.", "检查可先进行。日期和时间确认后才能发布。": "You can review now. Confirm the date and time before publishing.", "阶梯教室的轮椅席、无台阶入口和到达路线未写明，请现场核实。": "The plan does not specify wheelchair spaces or step-free access to the tiered classroom. Verify the entrance and route.", "小剧场、讲座和讨论如何让参与者获取台词或提问，材料尚未说明，请核实。": "The plan does not describe access to dialogue or questions during the performance, talk and discussion. Please verify.", "场地小、使用简易座椅。请核实无台阶入口、轮椅席、座椅靠背及通道宽度。": "The venue is small and uses simple chairs. Verify step-free access, wheelchair spaces, backrests, and aisle widths.", "周六与周日是两场晚场，开演时间待定。发布前需确认每场的日期和时间。": "Saturday and Sunday are separate evening performances. Confirm the date and time of each before publishing."});
 Object.assign(en,{"检查戏剧社秋日剧场 周六场": "Review the autumn theatre event Saturday", "检查戏剧社秋日剧场 周日场": "Review the autumn theatre event Sunday", "两场均为 19:00–20:30，含 30 分钟映后谈。预算 3000 元为两场合计。": "Both performances run 19:00–20:30, including a 30-minute discussion. The CNY 3,000 budget covers both."});
 Object.assign(en,{"原文有多场。保留全部识别日期，每次选择一场填入活动表单。": "The source lists multiple dates. All are kept in the preview. Choose one per event form.", "选择本次使用的场次": "Choose a performance for this form", "编辑提取结果": "Edit extracted details", "完成编辑": "Done editing", "请选择要填入表单的场次。": "Choose a performance before applying the extracted details.", "请输入有效的时分或预算。": "Enter a valid time or budget.", "编辑结果已保存，可应用到活动表单。": "Edits saved. Apply them to fill the event form."});
@@ -1791,7 +1856,7 @@ Object.assign(en,{
   '演示版的建议、协助申请和答复保存在当前浏览器。':'In this demo, suggestions, assistance requests, and replies are stored in this browser.',
   '建议或需求已保存，可在当前浏览器的组织者页面查看。':'Your suggestion or request was saved. The organizer can view it in this browser.',
   '反馈已保存，可在当前浏览器的组织者页面查看。':'Your feedback was saved. The organizer can view it in this browser.',
-  '报障已保存，可在当前浏览器的资源管理员页面查看。':'Your report was saved. A resource administrator can view it in this browser.',
+  "工单已保存到此浏览器。":"Ticket saved in this browser.",
   '不便开口时，输入你想说的话，可以出示文字，也可以选择「朗读文字」播放语音。':'If speaking is difficult or inconvenient, type your message. You can show it to someone or select “Speak message” to read it aloud.',
   '想说的话':'Your message'
 });
@@ -1957,10 +2022,10 @@ function renderLibraryView(){
   byId('library-details').hidden=!librarySection;
   byId('library-query-options').hidden=librarySection!=='query';
   const searching=['events','resources'].includes(librarySection);
-  setText('library-data-scope',reporting?'资源问题上报和答复仅保存在此浏览器。同一浏览器的管理员演示账号可处理，其他设备不会收到。':{
-    enabled:'云库活动和资源保存在共享数据库，访问此站的其他设备也可查询。公开条目会保留至移除。',
-    local:'这是本地演示。收录活动和资源更新仅保存在此浏览器，其他设备无法查询。',
-    unconfigured:'这个站点尚未配置共享数据库，跨设备查询暂不可用。'
+  setText('library-data-scope',reporting?'工单和答复仅保存在此浏览器，由同一浏览器的资源管理员演示账号处理。':{
+    enabled:'云库收录的活动和资源可跨设备查询，直至移除。',
+    local:'活动收录和资源更新仅保存在此浏览器。',
+    unconfigured:'跨设备查询暂未开通。'
   }[sharedLibraryMode]);
   byId('retry-library').hidden=true;
   byId('library-connection').textContent='';
@@ -1982,8 +2047,8 @@ function renderLibraryView(){
   setText('library-section-title',headings[librarySection]);
   setText('library-back',searching?'返回云库查询页面':'返回云库首页');
   setText('report-reply-guide',ticketInboxRoles.includes(role)
-    ?'管理员在同一浏览器处理后，答复会出现在你的消息收件箱。切换演示角色或刷新页面后仍可查看。'
-    :'如需接收管理员答复，请使用组织者或参与者演示账号上报。');
+    ?'管理员答复后，可在消息收件箱查看。'
+    :'用组织者或参与者演示账号上报，即可接收答复。');
   if(librarySection==='report'&&sharedLibraryMode==='enabled'){
     void refreshSharedResources().catch(()=>{
       if(libraryOpen&&librarySection==='report'&&!byId('report-status').textContent)setText('report-status','云库暂无法连接，请稍后重试。');
@@ -2023,7 +2088,7 @@ en['返回首页']='Back to home';
 en['返回组织者页面']='Back to organizer workspace';
 en['返回参与者页面']='Back to participant page';
 en['返回检查页']='Back to the review';
-en['发现校园无障碍资源有故障、库存不足，或云库未收录所需资源时，可以在这里上报。']='Report broken accessibility equipment, low stock, or resources missing from the library.';
+en['可上报资源故障、短缺或未收录的资源。']='Report broken accessibility equipment, low stock, or resources missing from the library.';
 Object.assign(en,{'添加已参加的活动':'Add an attended event','暂无已参加的活动。':'No attended events yet.'});
 
 let organizerWorkspace='check';
@@ -2094,9 +2159,9 @@ Object.assign(en,{
   '开放时间':'Opening hours','借用或使用方式':'How to borrow or use',
   '借用方式':'How to borrow','咨询方式':'Contact',
   '请向物业确认':'Check with Property Services',
-  '以下三项可选，填写后会显示在云库搜索结果中。':'These three fields are optional. Filled-in details appear in library search results.',
+  "以下三项选填，填写后会显示在资源查询结果中。":"These three fields are optional and appear in resource search results if filled in.",
   '请填写这条信息对应的存放地点。':'Enter the storage location for these details.',
-  '具体位置、开放时间或借用方式超出字数限制。':'The location, hours or borrowing instructions exceed the length limit.',
+  "请缩短位置、开放时间或借用方式的说明。":"Shorten the location, hours or borrowing instructions.",
   '是否包含腋拐，请向物业确认。':'Ask Property Services whether underarm crutches are included.'
 });
 function resourceInventory(resource){
@@ -2272,9 +2337,9 @@ async function searchSharedLibrary(section){
   }catch(error){
     if(!libraryOpen||librarySection!==section)return;
     const messages={
-      library_unconfigured:'线上服务尚未配置共享云库。',
+      library_unconfigured:'共享云库暂未开通。',
       library_timeout:'云库响应超时。',
-      library_network:'暂时无法连接云库，请检查网络。'
+      library_network:'无法连接云库，请检查网络。'
     };
     if(!loadedLibrarySections.has(section)){
       byId('library-results').replaceChildren();
@@ -2283,7 +2348,7 @@ async function searchSharedLibrary(section){
     retry.hidden=error.message==='library_unconfigured';
     const message=messages[error.message]||'云库服务暂时不可用。';
     setText('library-connection',message);
-    if(loadedLibrarySections.has(section))element('span','仍可查看本页上次成功获取的资料。',byId('library-connection')).before(' ');
+    if(loadedLibrarySections.has(section))element('span','当前显示上次查询的结果。',byId('library-connection')).before(' ');
   }
 }
 byId('retry-library').onclick=()=>void searchSharedLibrary(librarySection);
@@ -2313,7 +2378,7 @@ function refreshSharedResources(){
 }
 async function saveSharedResource(action,id,value,status){
   if(sharedLibraryMode==='unconfigured'){
-    setText(status,'此服务尚未配置共享云库。');
+    setText(status,'共享云库暂未开通。');
     return false;
   }
   try{
@@ -2346,14 +2411,13 @@ function refreshSharedLibrary(){
 }
 Object.assign(en,{
   '正在连接云库…':'Connecting to the shared library…',
-  '线上服务尚未配置共享云库。':'The shared library has not been configured for this site.',
+  '共享云库暂未开通。':'The shared library is currently unavailable.',
   '云库响应超时，请点击「查询」重试。':'The shared library timed out. Select Search to retry.',
   '暂时无法连接云库，请检查网络后点击「查询」重试。':'Could not connect to the shared library. Check your connection and select Search to retry.',
   '云库服务暂时不可用，请稍后点击「查询」重试。':'The shared library is temporarily unavailable. Select Search to retry in a moment.',
-  '正在上传活动档案。':'Uploading the event profile.',
+  '正在收录活动…':'Listing the event…',
   '云库暂无法连接，请稍后重试。':'The shared library is unavailable. Try again later.',
-  '资源保存在共享云库。报障工单保存在当前浏览器。':'Resources are stored in the shared hub. Reports are stored in this browser.',
-  '此服务尚未配置共享云库。':'This service has no shared library configured.'
+  '资源保存在共享云库。报障工单保存在当前浏览器。':'Resources are stored in the shared library. Tickets stay in this browser.'
 });
 const feedbackEntriesKey='cac-event-feedback';
 let feedbackEntries=readDemo(feedbackEntriesKey,[]);
@@ -2395,53 +2459,82 @@ Object.assign(en,{
   '草稿和导入的文字保存在此浏览器，刷新后仍可继续。其他设备无法看到。可用「清空全部信息」删除当前草稿，在「草稿箱」逐一删除另存的副本。':'Drafts and imported text stay in this browser and are available after reloading. Other devices cannot see them. Use Clear all information to delete the current draft and delete saved copies individually under Drafts.',
   '移除导入的策划案正文':'Remove imported plan text',
   '豆包复核与数据使用':'Doubao review and data use',
-  '使用豆包复核时，本站会将下方预览中的活动信息和策划案正文转交火山方舟的豆包模型生成检查建议。原始文件和独立填写的预算字段不会随请求发送。':'If you choose Doubao review, this site sends the event details and plan text shown in the preview to the Doubao model on Volcano Ark to generate review suggestions. The original file and separate budget fields are excluded.',
-  '匿名化指引与发送内容预览':'Anonymization guide and submission preview',
-  '先从策划案和表单中移除姓名、学号、联系方式、诊断和个人协助记录。可用「主持人」等角色称呼替代姓名。发现敏感内容时，移除导入正文，或在本地匿名化后重新导入。':'Remove names, student IDs, contact details, diagnoses, and personal assistance records from the plan and form. Use roles such as “host” in place of names. If you find sensitive details, remove the imported text or anonymize the file locally and import it again.',
+  '勾选同意并点击「生成检查建议」后，预览中的活动信息和策划案正文会发送到火山方舟，由豆包复核。原始文件和单独填写的预算字段留在本地。':'If you consent and select Generate review suggestions, the event details and plan text shown in the preview are sent to Volcano Ark for Doubao to review. The original file and separate budget fields stay in this browser.',
+  '匿名化指引与发送前预览':'Anonymization and preview',
+  '发送前，请移除策划案和表单中的姓名、学号、联系方式、诊断和个人协助记录。可用「主持人」等角色称呼代替姓名。':'Before sending, remove names, student IDs, contact details, diagnoses and personal assistance records from the plan and form. Use roles such as “host” in place of names.',
+  '预览发送内容':'Preview what will be sent',
   '本次发送内容':'Content to be sent',
-  '清空草稿或移除正文只能删除此浏览器中的副本。已发送的内容由火山方舟依其服务条款处理，本站无法撤回或删除第三方副本。':'Clearing a draft or removing the text deletes this browser’s copy only. Volcano Ark handles submitted content under its service terms. This site cannot retrieve or delete copies held by the provider.',
+  '清空草稿或移除正文只会删除此浏览器中的副本。已发送的内容由火山方舟依其服务条款处理。':'Clearing the draft or removing the text deletes only the copy in this browser. Volcano Ark handles submitted content under its service terms.',
   '查看火山方舟服务条款':'Read the Volcano Ark service terms',
-  '我已核对内容，同意发送给豆包复核。留空可使用本地规则检查。':'I have checked the content and agree to send it to Doubao. Leave this unchecked to use the local checklist.',
+  '发送确认':'Confirm submission',
+  '我已核对内容，同意将预览中的文字发送给豆包复核。':'I have checked the preview and agree to send its text to Doubao for review.',
+  '留空可继续使用本地规则检查。':'Leave the box unchecked to continue with the local checklist.',
   '已按本地规则检查。活动资料未发送给豆包。':'Local rules were used. No event data was sent to Doubao.',
-  '已移除当前草稿中的策划案正文。请另行检查自动填入的字段，草稿箱中的副本可单独删除。':'The imported plan text was removed from the current draft. Review autofilled fields separately. Saved copies can be deleted under Drafts.',
+  "已移除策划案正文。请检查已填入的字段，另存的副本可在草稿箱删除。":"Plan text removed. Check the autofilled fields. Saved copies can be deleted under Drafts.",
   '发布后，此浏览器保留活动档案和撤销入口。持有分享链接的人可打开公开内容。收录到共享云库后，访问者还可从云库搜索，直至从云库移除。':'Publishing saves the event profile and withdrawal controls in this browser. Anyone with the share link can view the public content. If added to the shared library, visitors can also find it by searching until it is removed.',
-  '分享链接包含发布时的档案快照，已发出的链接在其他浏览器可能仍可打开。':'Share links contain a snapshot of the published profile. Previously shared links may still open in other browsers.',
-  '这里只显示在此浏览器保存的活动建议、协助申请、反馈和答复。刷新后仍可查看。联系真实组织者请使用活动公布的渠道。':'This workspace shows only event suggestions, assistance requests, feedback, and replies saved in this browser. They remain available after reloading. Use the published event contact channels to reach the actual organizers.',
-  '此活动在当前浏览器发布，组织者演示账号可以在此处理。提交和答复保留至清除站点数据。其他设备无法收到。':'This event was published in this browser, where the organizer demo account can respond. Submissions and replies are kept until site data is cleared. Other devices will not receive them.',
-  '提交内容仅在此浏览器保存，清除站点数据后会删除。联系活动组织者或申请现场协助，请使用活动公布的渠道。':'Submissions are stored in this browser and removed when site data is cleared. Use the published event contact channels to reach the organizer or request assistance.',
+  '分享链接保留的是发布当时的内容。撤销发布后，收到旧链接的人仍可能在其他浏览器看到原来的内容。':'A share link keeps the content as it was when published. After withdrawal, someone who received the old link may still be able to see that content in another browser.',
+  "此处仅显示当前浏览器的建议、协助申请、反馈和答复。":"This workspace shows suggestions, assistance requests, feedback and replies stored in this browser only.",
+  "组织者可在此浏览器的演示账号中处理提交。":"The organizer can respond using the demo account in this browser.",
+  "提交仅保存在此浏览器。请通过活动公布的渠道联系主办方或预约协助。":"Submissions stay in this browser. Use the event’s published contact channels to reach the organizer or arrange assistance.",
   '仅在此浏览器保存':'Save in this browser only',
   '建议或需求已保存到当前浏览器。':'Suggestions or requests were saved in this browser.',
   '反馈已保存到当前浏览器。':'Your feedback was saved in this browser.',
-  '答复已保存，参与者可在此浏览器的收件箱查看。':'Reply saved. The participant can view it in the inbox in this browser.',
-  '答复保存在此浏览器，提交者可用同一浏览器的参与者演示账号查看。':'Replies stay in this browser and can be read through its participant demo account.',
-  '选择「暂时无法满足」时，请说明原因，以及是否有可用的替代安排。':'If you select “Unable to accommodate”, explain why and say whether an alternative is available.',
+  "答复已保存到此浏览器。":"Reply saved in this browser.",
+  "参与者可在此浏览器的消息收件箱查看答复。":"Participants can read replies in the inbox in this browser.",
+  "请说明原因和可用的替代安排。":"Explain why and list any available alternatives.",
   '处理状态':'Status','已提交':'Submitted','组织者已查看':'Viewed by organizer','正在安排':'Being arranged','已确认':'Confirmed','部分确认':'Partly confirmed','暂时无法满足':'Unable to accommodate',
   '我的提交进度':'My submission status','我的反馈进度':'My feedback status','个人协助申请':'Personal assistance request','活动建议':'Event suggestion','体验反馈':'Experience feedback','原因':'Reason',
   '活动建议与个人协助申请':'Event suggestion and personal assistance request',
-  '资源问题上报和答复仅保存在此浏览器。同一浏览器的管理员演示账号可处理，其他设备不会收到。':'Resource reports and replies stay in this browser. Its administrator demo account can handle them. Other devices do not receive them.',
-  '云库活动和资源保存在共享数据库，访问此站的其他设备也可查询。公开条目会保留至移除。':'The shared database stores public events and resources. Visitors can search from other devices. Public entries remain available until removed.',
-  '这是本地演示。收录活动和资源更新仅保存在此浏览器，其他设备无法查询。':'In this local demo, listed events and resource updates are stored in this browser only. They cannot be searched from other devices.',
-  '这个站点尚未配置共享数据库，跨设备查询暂不可用。':'This site has no shared database configured. Search between devices is unavailable.',
-  '收录后，活动和公开回顾保存在共享云库，其他设备可以搜索。在收录所用的浏览器中可移除。':'Listed events and public recaps are stored in the shared library and searchable from other devices. Remove listings from the browser used to add them.',
-  '资源更新保存到共享云库，公开信息对其他设备可见。报障工单和答复保存在此浏览器，刷新后仍可查看。':'Resource updates are saved to the shared library, where their public details are visible from other devices. Incident reports and replies stay in this browser and remain available after reloading.',
-  '报障工单和答复保存在此浏览器。共享云库尚未配置，资源更新暂不可用。':'Reports and replies stay in this browser. Resource updates are unavailable until the shared library is configured.',
-  '资源更新、报障工单和答复保存在此浏览器，刷新后仍可查看。其他设备无法读取。':'Resource updates, incident reports, and replies stay in this browser and remain available after reloading. Other devices cannot access them.',
-  '重新连接云库':'Reconnect to the shared library','云库响应超时。':'The shared library timed out.','暂时无法连接云库，请检查网络。':'Could not connect to the shared library. Check your connection.',
-  '云库服务暂时不可用。':'The shared library is temporarily unavailable.','仍可查看本页上次成功获取的资料。':'The last successfully loaded results are still available on this page.'
+  "工单和答复仅保存在此浏览器，由同一浏览器的资源管理员演示账号处理。":"Tickets and replies stay in this browser, where the resource administrator demo account can handle them.",
+  "云库收录的活动和资源可跨设备查询，直至移除。":"Listed events and resources are searchable from other devices until removed.",
+  "活动收录和资源更新仅保存在此浏览器。":"Event listings and resource updates stay in this browser.",
+  "跨设备查询暂未开通。":"Cross-device search is unavailable.",
+  "收录后，档案和公开回顾可跨设备查询。请在收录时使用的浏览器中移除。":"Listed profiles and public recaps are searchable from other devices. Remove a listing in the browser used to add it.",
+  "资源更新可在云库跨设备查询。工单和答复仅保存在此浏览器。":"Resource updates are searchable from other devices. Tickets and replies stay in this browser.",
+  "工单和答复仅保存在此浏览器。资源更新暂不可用。":"Tickets and replies stay in this browser. Resource updates are unavailable.",
+  "资源更新、工单和答复仅保存在此浏览器。":"Resource updates, tickets and replies stay in this browser.",
+  '重新连接云库':'Reconnect to the shared library','云库响应超时。':'The shared library timed out.',"无法连接云库，请检查网络。":"Could not connect to the library. Check your connection.",
+  '云库服务暂时不可用。':'The shared library is temporarily unavailable.',"当前显示上次查询的结果。":"Showing the last loaded results."
+});
+Object.assign(en,{
+  "草稿仅保存在此浏览器，刷新后可继续填写。":"Drafts stay in this browser and remain available after refreshing.",
+  "草稿保存与删除":"Draft storage and deletion",
+  "草稿和导入的正文不会同步到其他设备。用「清空全部信息」清除当前内容，或在「草稿箱」逐个删除草稿副本。清除此网站的浏览器数据也会删除这些记录。":"Drafts and imported text stay in this browser. Use Clear all information for the current draft, or delete saved copies under Drafts. Clearing this site’s browser data removes these records.",
+  "勾选同意并生成检查建议时，预览中的活动信息和策划案正文会发送给火山方舟的豆包，用于无障碍复核。原文件和单独填写的预算字段不随请求发送。正文含预算时，请核对预览。":"When you consent and generate suggestions, the event details and plan text in the preview go to Doubao on Volcano Ark for accessibility review. The request excludes the original file and separate budget fields. Check the preview if the plan text contains budget details.",
+  "发送前，请去掉姓名、学号、联系方式、诊断和个人协助记录。可用「主持人」等角色代替姓名。":"Remove names, student IDs, contact details, diagnoses and personal assistance records before sending. Use roles such as “host” in place of names.",
+  "数据保存与删除":"Data storage and deletion",
+  "豆包按当前界面语言生成建议。清空草稿或移除正文只会删除此浏览器中的副本，无法撤回已发送的内容。火山方舟按服务条款处理收到的内容。":"Doubao uses your display language for suggestions. Clearing the draft or removing the plan text deletes the copy in this browser only. It cannot recall data already sent. Volcano Ark handles received content under its service terms.",
+  "核对支持和限制，按需补充预约和到场方式。这段说明随活动档案公开。":"Check the available support and limitations, and add booking and arrival details where needed. This statement is public in the event profile.",
+  "持链接的人可查看公开档案。即使撤销发布，旧链接在其他浏览器仍可能显示发布时的内容。":"Anyone with the link can view the public profile. Old links may still show the published content in other browsers after withdrawal.",
+  "发布、收录与撤销":"Publishing, listing and withdrawal",
+  "发布与撤销记录保存在此浏览器。收录到共享云库后，其他设备可搜索档案。撤销本浏览器中的发布前，请先从云库移除已收录的活动。":"Publishing and withdrawal records stay in this browser. A listing in the shared library makes the profile searchable from other devices. Remove any shared listing before withdrawing the profile in this browser.",
+  "谁能看到我的提交":"Who can see my submissions?",
+  "已提交，可在此浏览器的组织者页面查看。":"Submitted. The organizer can view it in this browser.",
+  "已保存到当前浏览器。":"Saved in this browser.",
+  "提交上报":"Submit report",
+  "收录到云库":"List in the library",
+  "今日豆包用量已用完，请手动填写照片说明。":"Today’s Doubao limit has been reached. Enter a photo description manually.",
+  "其他设备不会收到建议、协助申请、反馈和答复。清除此网站的浏览器数据将删除本地记录。":"Other devices do not receive suggestions, assistance requests, feedback or replies. Clearing this site’s data removes the records from this browser.",
+  "请添加有权提交的照片。为保护隐私，系统会在浏览器内自动检测并遮挡人脸，请检查是否漏遮。":"Only add photos you have permission to submit. This browser automatically detects and masks faces for privacy. Check for any missed faces.",
+  "待审核的照片只保存在此浏览器。通过审核后才会显示在活动回顾中。":"Photos awaiting review stay in this browser. They appear in the event recap only after approval.",
+  "可上报资源故障、短缺或未收录的资源。":"Report broken, unavailable or unlisted resources.",
+  "工单已处理。":"Ticket resolved."
 });
 const homeSubtitle=byId('subtitle').textContent.trim();
 Object.assign(en,{
-  [homeSubtitle]:'Organizers can use AI to review event plans for potential accessibility barriers and identify ways to improve access. After verification, they can publish available support and current limitations with the event profile.\nParticipants can check arrival routes, available support, and remaining limitations before registering or arriving. They can also submit requests, suggestions, and feedback.',
-  '导入策划案或填写活动信息，AI 将核查无障碍问题与改进方案。确认可提供的支持及尚存限制后，可连同活动档案一并发布。':'Import an event plan or enter event details. AI checks for accessibility issues and suggests improvements. After confirming available support and any remaining limitations, publish those details with the event profile.',
+  [homeSubtitle]:'Organizers can use AI to review event plans for potential accessibility barriers and identify ways to improve access. After verification, they can publish available support and current limitations with the event profile.\nParticipants can check arrival routes, available support, and remaining limitations before registering or arriving. They can also submit requests, suggestions, and feedback.\nResource administrators can manage campus accessibility resources, receive issue reports, track their progress, and update resource information.',
+  "导入策划案或填写活动信息，借助 AI 检查无障碍安排。核实后可随活动档案发布。":"Import a plan or enter event details, then use AI to review accessibility arrangements. Verify them before publishing with the event profile.",
+  "管理员答复后，可在消息收件箱查看。":"Check your inbox for the administrator’s reply.",
+  "活动已开始，活动前建议已关闭。":"The event has started. Pre-event suggestions are closed.",
+  "活动结束后可补充回顾和照片。":"Add the recap and photos after the event.",
   '检查活动无障碍':'Check event accessibility',
   '参加活动':'Attend an event',
-  '可查询活动中的无障碍信息，支持在活动开始前提交建议与个人协助申请，活动结束后提交反馈与评价。':'Find event accessibility information. Before an event, send suggestions or request personal assistance. After the event, share feedback and rate your experience.',
+  "活动前可提建议或申请协助，活动结束后可提交反馈与评价。":"Send suggestions or request assistance before an event. Share feedback and rate your experience afterward.",
   '查找活动与无障碍说明':'Find events and access details',
   '校园资源与管理':'Campus resources and administration',
-  '收录后，参与者可在云库查到公开档案。':'After collection, participants can find the public profile in the library.',
-  '写明实际提供的无障碍支持、哪些有效、下次怎样改进。':'Describe the support provided, what worked, and what to improve next time.',
-  '只汇总已授权的反馈，写明有效的支持和改进建议，去除可识别个人的细节。':'Summarize feedback shared with permission, highlighting effective support and suggested improvements. Remove identifying details.',
-  '正在影响通行或参加活动的工单优先。同等影响下先按问题类型排序，同类中较早上报的排在前面。':'Tickets currently affecting access or participation come first. Within each group, sort by issue type and show the oldest reports first within each type.',
+  "记录提供了哪些支持、实际效果和改进建议。":"Record the support provided, how it worked and what to improve.",
+  "仅汇总已获授权的反馈，去除可识别个人的信息。":"Summarize only feedback shared with permission. Remove identifying details.",
+  "优先处理影响通行或参与的工单，再按问题类型和上报时间排序。":"Tickets affecting access or participation come first, then sort by issue type and report time.",
   '资源管理员入口':'Resource administrator portal',
   '活动管理与消息':'Manage events and messages',
   '有未读':'Unread messages',
@@ -2449,6 +2542,8 @@ Object.assign(en,{
   '核对当前限制':'Check the reported limitation',
   '检查进度与预算':'Review progress and budget',
   '逐项核对':'Detailed checks',
+  '基础检查事项':'Baseline checks',
+  "已同步到正文和公开说明。":"Synced to the review field and public statement.",
   '无障碍公开说明':'Public accessibility details'
 });
 function syncLibraryUploadActions(){
@@ -2481,12 +2576,12 @@ function renderOrganizerWorkspace(moveFocus){
     updateEventPicker(byId('library-event'),false);
     syncLibraryUploadActions();
     const notes={
-      enabled:'收录后，活动和公开回顾保存在共享云库，其他设备可以搜索。在收录所用的浏览器中可移除。',
-      local:'当前是本地演示，活动收录保存在这个浏览器。',
-      unconfigured:'线上服务尚未配置共享云库。'
+      enabled:'收录后，档案和公开回顾可跨设备查询。请在收录时使用的浏览器中移除。',
+      local:'活动收录仅保存在此浏览器。',
+      unconfigured:'共享云库暂未开通。'
     };
     setText('organizer-library-storage',notes[sharedLibraryMode]);
-    if(!byId('library-event').options.length)setText('library-upload-status','先在无障碍检查中发布活动。');
+    if(!byId('library-event').options.length)setText('library-upload-status','请先发布活动档案。');
     else byId('library-upload-status').textContent='';
     renderArchiveEditor();
   }
@@ -2569,10 +2664,10 @@ Object.assign(en,{
   '我的原始上报':'My original report',
   '我的原始反馈':'My original feedback',
   '回复仅发送给提交这条反馈的演示账号。':'The reply goes to the demo account that submitted this feedback.',
-  '管理员在同一浏览器处理后，答复会出现在你的消息收件箱。切换演示角色或刷新页面后仍可查看。':'When an administrator responds in the same browser, the reply will appear in your message inbox. You can still read it after switching demo roles or refreshing the page.',
+  "管理员答复后，可在消息收件箱查看。":"Check your inbox for the administrator’s reply.",
   '打开消息收件箱':'Open message inbox',
   '工单编号':'Ticket number',
-  '如需接收管理员答复，请使用组织者或参与者演示账号上报。':'To receive a reply, report using an organizer or participant demo account.',
+  "用组织者或参与者演示账号上报，即可接收答复。":"Report with an organizer or participant demo account to receive replies.",
   '查询校园活动和资源、上报资源问题。':'Find events and resources or report an issue.'
 });
 function appendReplyForm(body,message){
@@ -2583,7 +2678,7 @@ function appendReplyForm(body,message){
   form.setAttribute('aria-labelledby','organizer-reply-title');
   const heading=element('h4','答复参与者',form);
   heading.id='organizer-reply-title';
-  element('p','答复保存在此浏览器，提交者可用同一浏览器的参与者演示账号查看。',form).className='help';
+  element('p','参与者可在此浏览器的消息收件箱查看答复。',form).className='help';
   const stateField=element('div','',form);
   stateField.className='field';
   const stateLabel=element('label','处理状态',stateField);
@@ -2599,7 +2694,7 @@ function appendReplyForm(body,message){
   textLabel.htmlFor=text.id;
   text.required=true;
   text.maxLength=500;
-  const replyReason=element('p','选择「暂时无法满足」时，请说明原因，以及是否有可用的替代安排。',form);
+  const replyReason=element('p','请说明原因和可用的替代安排。',form);
   replyReason.id='organizer-reply-reason';
   replyReason.className='help';
   const existing=accessReplies[entry.messageId];
@@ -2636,7 +2731,7 @@ function appendReplyForm(body,message){
     try{localStorage.setItem(accessRepliesKey,JSON.stringify(next));}
     catch{setText(status.id,'本浏览器存储空间不足，未保存。');return;}
     accessReplies=next;
-    setText(status.id,'答复已保存，参与者可在此浏览器的收件箱查看。');
+    setText(status.id,'答复已保存到此浏览器。');
   };
 }
 function participantActivityReplies(){
@@ -2868,12 +2963,12 @@ Object.assign(en,{
   '活动结束后':'After the event',
   '可以只提建议、只申请个人协助，也可以两项都填。':'You can suggest an improvement, request personal assistance, or do both.',
   '给活动的改进建议':'Suggestions for the event',
-  '可以写自己遇到的障碍，也可以为其他参与者提建议。例如为视频配字幕，或在活动信息里补充无障碍通行路线。无需填写姓名、诊断或联系方式。':'You can describe barriers you encounter or suggest improvements for other participants. For example, suggest video captions or accessible directions in the event information. You do not need to provide your name, diagnosis, or contact details.',
+  "可为自己或他人提建议，如补充字幕或到场路线。请勿填写姓名、诊断或联系方式。":"Suggest improvements for yourself or others, such as captions or access directions. Omit names, diagnoses and contact details.",
   '建议涉及的类别（选填，可多选）':'Suggestion categories (optional, select any that apply)',
   '建议类别':'Suggestion categories',
   '申请个人协助（选填）':'Request personal assistance (optional)',
   '希望组织者为你安排的协助':'Assistance you would like the organizer to arrange',
-  '如需组织者提前安排个人协助，请写明需要什么帮助，例如在校巴站接应并陪同入场，或为陪同者预留座位。需要见面时，请写清时间、地点和对接方式。可以留下便于对接的称呼，或约定由工作人员举活动牌。无需说明诊断或申请原因。':'If you need the organizer to arrange personal assistance in advance, describe what would help. For example, ask someone to meet you at the campus shuttle stop and accompany you inside, or request a seat for a companion. If you need to meet in person, say when, where, and how you will find each other. You can say what you would like to be called or ask staff to hold up an event sign. You do not need to share a diagnosis or explain why you are asking.',
+  "写明需要的协助，例如在校巴站接应或为陪同者留座。需交接时，写清时间、地点和识别方式，如约定称呼或活动牌。无需写诊断或申请原因。":"Describe the help you need, such as a shuttle-stop pickup or a companion seat. For a meeting, give the time, place and how to recognize each other, such as a preferred name or event sign. You can omit diagnoses and reasons.",
   '协助类别（选填，可多选）':'Assistance categories (optional, select any that apply)',
   '协助类别':'Assistance categories',
   '未参加的活动':'Events you have not attended',
@@ -3047,8 +3142,8 @@ function renderParticipantFeedback(event){
     byId('participant').removeAttribute('aria-labelledby');
     const localOrganizer=hasLocalFeedbackOrganizer(event.id);
     setText('participant-feedback-storage',localOrganizer
-      ?'此活动在当前浏览器发布，组织者演示账号可以在此处理。提交和答复保留至清除站点数据。其他设备无法收到。'
-      :'提交内容仅在此浏览器保存，清除站点数据后会删除。联系活动组织者或申请现场协助，请使用活动公布的渠道。');
+      ?'组织者可在此浏览器的演示账号中处理提交。'
+      :'提交仅保存在此浏览器。请通过活动公布的渠道联系主办方或预约协助。');
     setText('before-feedback-submit',localOrganizer?'提交给组织者':'仅在此浏览器保存');
     setText('after-feedback-submit',localOrganizer?'提交活动后反馈':'仅在此浏览器保存');
     byId('after-public-consent-label').hidden=!localOrganizer;
@@ -3065,8 +3160,8 @@ function renderParticipantFeedback(event){
     byId(phase+'-feedback').hidden=!availability[phase];
     byId(phase+'-feedback-note').hidden=availability[phase];
     setText(phase+'-feedback-note',phase==='before'
-      ?'该活动已经开始，活动前建议已关闭。'
-      :'活动结束后可提交体验反馈。');
+      ?'活动已开始，活动前建议已关闭。'
+      :'活动结束后可提交反馈。');
   }
 }
 const advancedSupportOptions=[[["优先安排无台阶可达的座位","Priority step-free seating"],["轮椅借用","Wheelchair loan"],["适配桌椅或调整座位和桌面","Adapted furniture or seating"],["专人引导陪同","Individual route assistance"],["安保车接送","Campus security vehicle transport"],["复核门净宽及轮椅通行、转弯和停放空间","Check doorway clearance and wheelchair space"]],[["优先安排便于听清或看清字幕的座位","Priority seating for hearing or captions"],["实时字幕设备或人工字幕","Live captioning equipment or service"],["助听耦合设备或配合自带设备试用","Assistive listening or testing personal equipment"],["手语翻译","Sign language interpreting"],["安静交流房间、小组或一对一交流","Quiet room, smaller group or one-to-one conversation"],["纸笔、白板或打字交流","Handwritten or typed conversation"],["电子或纸质讲稿、提纲或讨论题","Digital or printed scripts, outlines or prompts"],["自带语音转文字工具","Use a personal speech-to-text tool"]],[["提前提供可读屏的电子材料","Accessible digital materials in advance"],["优先安排视线无遮挡的座位","Priority seating with clear sightlines"],["专人陪同指引路线","Individual route guidance"],["大字版或盲文材料","Large-print or Braille materials"],["触觉导览","Tactile tour"],["一对一画面描述或口述影像","Individual visual description or audio description"]],[["一对一流程陪跑","One-to-one help through the event"],["提前熟悉场地、签到和转场","Advance venue and process walkthrough"],["简化版现场指引卡","Simplified event guide card"],["专人协助现场求助","Dedicated staff assistance"]],[["纸笔、白板或打字交流","Handwritten or typed conversation"],["文字板或文字转语音工具","Communication board or text-to-speech"],["预留单独沟通时间","Dedicated conversation time"],["工作人员接收求助或经同意代为口头提问","Staff help or asking a question on your behalf"]],[["靠近出口的安静位置","Quiet seating near an exit"],["安静专场或时段","Quiet session or time slot"],["提前入场避开人群","Early entry to avoid crowds"],["细化到具体片段的内容预警","Segment-specific content notices"],["调整场地宽敞度和通风","More space or better ventilation"]],[["远程同步参与","Live remote participation"],["会后补发讲义、摘要、问答或授权录播","Follow-up handouts, summary, Q&A or authorized recording"]]];
@@ -3198,9 +3293,7 @@ for(const [phase,fields] of Object.entries({before:['suggestion','needs'],after:
       renderParticipantSupportOptions();
     }
     if(phase==='before'||!recordAttendance(profileEvent))renderParticipantActivityReplies(profileEvent);
-    const message=phase==='before'
-      ?(localOrganizer?'建议或需求已保存，可在当前浏览器的组织者页面查看。':'建议或需求已保存到当前浏览器。')
-      :(localOrganizer?'反馈已保存，可在当前浏览器的组织者页面查看。':'反馈已保存到当前浏览器。');
+    const message=localOrganizer?'已提交，可在此浏览器的组织者页面查看。':'已保存到当前浏览器。';
     setText(status,message);
   };
 }
@@ -3370,7 +3463,7 @@ function renderLibrary(){
     count++;
   }
   if(count) byId('library-status').textContent=language==='en'?count+' results':count+' 条结果';
-  else if(events&&sharedLibraryMode==='unconfigured')setText('library-status','线上服务尚未配置共享云库。');
+  else if(events&&sharedLibraryMode==='unconfigured')setText('library-status','共享云库暂未开通。');
   else {
     setText('library-status','未找到匹配结果。');
     if(!events){
@@ -3507,7 +3600,7 @@ byId('library-upload').onsubmit=async event=>{
     return;
   }
   if(sharedLibraryMode==='unconfigured'){
-    setText('library-upload-status','此服务尚未配置共享云库。');
+    setText('library-upload-status','共享云库暂未开通。');
     return;
   }
   if(sharedLibraryMode==='enabled'){
@@ -3518,14 +3611,14 @@ byId('library-upload').onsubmit=async event=>{
         withdrawalKey=Array.from(crypto.getRandomValues(new Uint8Array(32)),byte=>byte.toString(16).padStart(2,'0')).join('');
         localStorage.setItem(storageKey,withdrawalKey);
       }catch{
-        setText('library-upload-status','此浏览器无法保存活动管理凭据，暂不能收录。');
+        setText('library-upload-status','此浏览器无法保存活动管理信息，活动未收录。');
         return;
       }
     }
     libraryEventWritePending=true;
     syncLibraryUploadActions();
     let alreadyCollected=false;
-    setText('library-upload-status','正在上传活动档案。');
+    setText('library-upload-status','正在收录活动…');
     try{
       const response=await fetch('/api/library/events',{
         method:'POST',headers:{'Content-Type':'application/json'},
@@ -3564,8 +3657,8 @@ Object.assign(en,{
   '云库管理密钥':'Shared library admin key',
   '活动档案编号':'Event profile code',
   '活动收录后，可在收录时使用的浏览器中移除。':'You can remove a listed event from the browser you used to add it.',
-  '当前是本地演示，活动收录保存在这个浏览器。':'This local demo stores listed events in this browser.',
-  '此浏览器无法保存活动管理凭据，暂不能收录。':'This browser could not save the removal key, so the event was not added.',
+  "活动收录仅保存在此浏览器。":"Listings are stored in this browser only.",
+  "此浏览器无法保存活动管理信息，活动未收录。":"This browser could not save the listing’s management information. The event was not added.",
   '将「{title}」从云库移除？':'Remove “{title}” from the shared library?',
   '将编号为 {id} 的活动从云库移除？':'Remove event {id} from the shared library?',
   '正在从云库移除活动…':'Removing the event from the shared library…',
@@ -3778,7 +3871,7 @@ function renderArchiveEditor(){
   byId('archive-editor').hidden=!available;
   picker.disabled=!events.length;
   if(!available){
-    setText('archive-manager-note',event?'活动结束后可维护现场资料。':'请先收录活动，活动结束后即可维护档案。');
+    setText('archive-manager-note',event?'活动结束后可补充回顾和照片。':'收录活动后，可在活动结束时补充回顾和照片。');
     archiveEditorId=null;
     return;
   }
@@ -3795,7 +3888,7 @@ function renderArchiveEditor(){
   const submissions=byId('archive-consented');
   submissions.replaceChildren();
   const entries=consentedFeedback(event.id);
-  if(!entries.length)element('p','暂无参与者同意公开摘要的反馈。',submissions);
+  if(!entries.length)element('p','暂无获授权的反馈。',submissions);
   for(const entry of entries){
     const text=document.createElement('p');
     text.className='detail';
@@ -3860,7 +3953,7 @@ byId('archive-text').onsubmit=async event=>{
   const recap=byId('archive-recap').value.trim();
   const summary=byId('archive-summary').value.trim();
   if(summary&&summary!==sharedArchiveFor(item.id)?.summary&&!consentedFeedback(item.id).length){
-    setText('archive-text-status','暂不能保存公开反馈摘要，请等待参与者授权。');
+    setText('archive-text-status','需有参与者授权，才能保存公开反馈摘要。');
     byId('archive-summary').focus();
     return;
   }
@@ -3973,27 +4066,27 @@ function detectPhotoFaces(detector,image){
 }
 Object.assign(en,{
   '为保护隐私，在添加有权提交的照片后，系统会自动检测并遮挡人脸。':'To protect privacy, the app automatically detects and covers faces after you add a photo you have permission to submit.',
-  '将照片拖到这里，或点击下方的选择文件。':'Drop a photo here or choose a file below.',
+  "拖入照片，或选择文件。":"Drop a photo here or choose a file.",
   '请逐个拖入照片。':'Drop photos individually.',
-  '在预览图上拖出矩形，可补遮漏检的人脸、姓名牌等信息。':'Drag a rectangle on the preview to cover missed faces, name badges or other details.',
-  '正在载入打码模型…':'Loading the face masking model…',
+  "在预览图上拖出矩形，补遮人脸、姓名牌等信息。":"Drag a rectangle on the preview to cover faces, name tags or other identifying details.",
+  "正在准备自动遮挡…":"Preparing automatic masking…",
   '正在自动检测并遮挡人脸…':'Automatically detecting and covering faces…',
-  '打码模型载入超时。可重试，或在预览中手动遮挡。':'Loading the masking model timed out. Retry or cover faces manually in the preview.',
-  '自动打码未能完成。可重试，或在预览中手动遮挡。':'Automatic masking could not finish. Retry or cover faces manually in the preview.',
+  "自动遮挡超时。可重试或手动遮挡。":"Automatic masking timed out. Retry or add masks manually.",
+  "自动遮挡未完成。可重试或手动遮挡。":"Automatic masking didn’t finish. Retry or add masks manually.",
   '重试自动打码':'Retry automatic masking',
-  '我同意将处理后的照片提交给组织者复核。':'I agree to submit the processed photo for organizer review.',
-  '我已确认需要保护的信息已遮挡，同意提交给组织者复核。':'I confirm that identifying information has been covered and agree to submit the photo for organizer review.',
+  "我同意将处理后的照片提交给组织者审核。":"I agree to submit the processed photo for organizer review.",
+  "我已遮挡个人信息，同意提交照片供组织者审核。":"I’ve checked that personal details are covered and agree to submit the photo for organizer review.",
   '请填写照片说明并确认提交。':'Enter a photo description and confirm submission.',
   '生成说明草稿':'Generate a description draft',
-  '选择生成后，处理过的预览图会发送给豆包。草稿可在上方编辑。':'Generating a draft sends the processed preview to Doubao. Edit the draft in the field above.',
-  '连接校园同行的豆包服务后可生成草稿，也可直接手动填写。':'Connect to Campus Together’s Doubao service to generate a draft, or enter a description manually.',
+  "生成草稿会将遮挡后的预览图发送给豆包。请先检查遮挡。":"Generating a draft sends the masked preview to Doubao. Check the masking first.",
+  "暂不能生成草稿，请手动填写说明。":"Drafting is unavailable. Enter a description manually.",
   '使用这段说明':'Use this description',
-  '请先确认照片中需要保护的信息已遮挡，再生成说明。':'Confirm that identifying information in the photo is covered before generating a description.',
+  "请确认个人信息已遮挡，再生成说明。":"Make sure personal details are covered before generating a description.",
   '豆包正在生成照片说明…':'Doubao is drafting a photo description…',
-  '已生成说明草稿，可在上方核对和编辑。':'A draft is ready to review and edit in the field above.',
-  '说明草稿已生成。可使用下方草稿替换现有说明。':'A draft is ready below. Use it to replace the existing description if you choose.',
-  '豆包未接受图片请求。请确认服务使用了支持图片理解的模型。':'Doubao did not accept the image request. Check that the service uses a model that supports images.',
-  '豆包当前无法生成照片说明，可重试或手动填写。':'Doubao could not generate a description. Retry or enter it manually.'
+  "草稿已生成，请核对后编辑。":"Draft ready. Review it and edit as needed.",
+  "草稿已生成，可用它替换当前说明。":"Draft ready. You can use it to replace the current description.",
+  "豆包无法处理这张照片，请手动填写说明。":"Doubao couldn’t process this photo. Enter a description manually.",
+  "照片说明生成失败，可重试或手动填写。":"Could not generate a photo description. Retry or enter it manually."
 });
 function mountPhotoEditor(holder,id){
   if(photoEditor?.holder===holder&&photoEditor.id===id)return;
@@ -4025,7 +4118,7 @@ function mountPhotoEditor(holder,id){
   const original=document.createElement('canvas');
   let detectionImage;
   let automatic=[],manual=[],start=null,revision=0,ready=false,scanning=false;
-  if(!descriptionEnabled)setText('photo-description-help','连接校园同行的豆包服务后可生成草稿，也可直接手动填写。');
+  if(!descriptionEnabled)setText('photo-description-help','暂不能生成草稿，请手动填写说明。');
   function syncDescriptionAction(){
     generateDescription.disabled=!descriptionEnabled||!ready||scanning||Boolean(descriptionRequest);
   }
@@ -4043,7 +4136,7 @@ function mountPhotoEditor(holder,id){
     description.value=generatedDescription=text;
     alternative.hidden=true;
     suggestion.textContent='';
-    setText('photo-description-status','已生成说明草稿，可在上方核对和编辑。');
+    setText('photo-description-status','草稿已生成，请核对后编辑。');
   }
   byId('use-photo-description').onclick=()=>{
     if(!suggestion.textContent)return;
@@ -4053,7 +4146,7 @@ function mountPhotoEditor(holder,id){
   generateDescription.onclick=async()=>{
     if(generateDescription.disabled||photoEditor!==editor)return;
     if(!automatic.length&&!confirm.checked){
-      setText('photo-description-status','请先确认照片中需要保护的信息已遮挡，再生成说明。');
+      setText('photo-description-status','请确认个人信息已遮挡，再生成说明。');
       confirm.focus();
       return;
     }
@@ -4075,8 +4168,11 @@ function mountPhotoEditor(holder,id){
       const data=await response.json().catch(()=>null);
       if(descriptionRequest!==controller||photoEditor!==editor)return;
       if(!response.ok||typeof data?.description!=='string'||!data.description.trim()){
-        const error=data?.code==='request'?'豆包未接受图片请求。请确认服务使用了支持图片理解的模型。'
-          :doubaoErrors.get(data?.code)||'豆包当前无法生成照片说明，可重试或手动填写。';
+        const errors={
+          request:'豆包无法处理这张照片，请手动填写说明。',
+          'demo-limit':'今日豆包用量已用完，请手动填写照片说明。'
+        };
+        const error=Object.hasOwn(errors,data?.code)?errors[data.code]:'照片说明生成失败，可重试或手动填写。';
         setText('photo-description-status',error);
         return;
       }
@@ -4087,11 +4183,11 @@ function mountPhotoEditor(holder,id){
       }else{
         suggestion.textContent=draft;
         alternative.hidden=false;
-        setText('photo-description-status','说明草稿已生成。可使用下方草稿替换现有说明。');
+        setText('photo-description-status','草稿已生成，可用它替换当前说明。');
       }
     }catch{
       if(descriptionRequest===controller&&photoEditor===editor){
-        setText('photo-description-status','豆包当前无法生成照片说明，可重试或手动填写。');
+        setText('photo-description-status','照片说明生成失败，可重试或手动填写。');
       }
     }finally{
       clearTimeout(timeout);
@@ -4123,7 +4219,7 @@ function mountPhotoEditor(holder,id){
     if(document.activeElement===retry)photoFile.focus();
     retry.hidden=true;
     box.hidden=true;
-    setText('photo-status','正在载入打码模型…');
+    setText('photo-status','正在准备自动遮挡…');
     try{
       const detector=await photoDetector();
       if(photoEditor!==editor||current!==revision)return;
@@ -4148,20 +4244,20 @@ function mountPhotoEditor(holder,id){
       detectionImage=null;
       if(automatic.length){
         byId('photo-status').textContent=language==='en'
-          ? 'Automatically covered '+automatic.length+' detected face(s). The organizer will review the submitted photo.'
-          : '已自动遮挡 '+automatic.length+' 处检测到的人脸。提交后由组织者复核。';
-      }else setText('photo-status','检测未圈出人脸，请检查图片并按需手动遮挡。');
+          ? 'Faces masked: '+automatic.length+'. Check for any missed faces.'
+          : '已遮挡 '+automatic.length+' 处人脸，请检查是否漏遮。';
+      }else setText('photo-status','未检出人脸，请检查并补遮个人信息。');
     }catch(error){
       if(photoEditor!==editor||current!==revision)return;
       retry.hidden=false;
       setText('photo-status',error?.name==='TimeoutError'
-        ?'打码模型载入超时。可重试，或在预览中手动遮挡。'
-        :'自动打码未能完成。可重试，或在预览中手动遮挡。');
+        ?'自动遮挡超时。可重试或手动遮挡。'
+        :'自动遮挡未完成。可重试或手动遮挡。');
     }finally{
       if(photoEditor===editor&&current===revision){
         setText('photo-confirm-label',automatic.length
-          ?'我同意将处理后的照片提交给组织者复核。'
-          :'我已确认需要保护的信息已遮挡，同意提交给组织者复核。');
+          ?'我同意将处理后的照片提交给组织者审核。'
+          :'我已遮挡个人信息，同意提交照片供组织者审核。');
         redraw();
         scanning=false;
         box.hidden=false;
@@ -4286,7 +4382,7 @@ function mountPhotoEditor(holder,id){
     }
     const archive=archiveFor(id);
     if(archive.photos.length>=6){
-      setText('photo-status','已达到本场活动的照片演示上限。');
+      setText('photo-status','这场活动最多可保存六张照片。');
       return;
     }
     const photo={id:crypto.randomUUID(),description,image:canvas.toDataURL('image/jpeg',.78),public:false};
@@ -4310,11 +4406,10 @@ function mountPhotoEditor(holder,id){
 function renderHomeSubtitle(){
   const subtitle=byId('subtitle');
   subtitle.replaceChildren();
-  for(const [index,line] of t(homeSubtitle).split('\n').entries()){
-    if(index)subtitle.append('\n');
+  for(const line of t(homeSubtitle).split('\n')){
     const paragraph=document.createElement('span');
     paragraph.className='home-subtitle-line';
-    const roleName=line.match(/^(组织者|参与者|Organizers|Participants)/)?.[0]||'';
+    const roleName=line.match(/^(组织者|参与者|资源管理员|Organizers|Participants|Resource administrators)/)?.[0]||'';
     if(roleName){
       const emphasis=document.createElement('strong');
       emphasis.textContent=roleName;
@@ -4488,12 +4583,12 @@ byId('report-form').onsubmit=async event=>{
   byId('report-inbox-link').hidden=true;
   submit.disabled=true;
   try{index=await changeIssueTickets(saved=>saved.push(ticket)-1);}
-  catch{setText('report-status','此浏览器暂无法保存工单，请重试。');return;}
+  catch{setText('report-status','工单未能保存，请重试。');return;}
   finally{submit.disabled=false;}
   if(role!==reportingRole||!libraryOpen||librarySection!=='report')return;
   form.reset();
   refreshReportResources();
-  setText('report-status','报障已保存，可在当前浏览器的资源管理员页面查看。');
+  setText('report-status','工单已保存到此浏览器。');
   const status=byId('report-status');
   status.append(' ');
   element('span','工单编号',status);
@@ -4522,7 +4617,7 @@ Object.assign(en,{
   '答复已发送至组织者的收件箱。':'Reply sent to the organizer inbox.',
   '已记录处理答复。该上报没有关联的收件箱。':'Response recorded. This report has no linked inbox.',
   '工单已处理。该上报没有关联的收件箱。':'Ticket resolved. This report has no linked inbox.',
-  '此浏览器暂无法保存工单，请重试。':'This browser could not save the ticket. Try again.',
+  "工单未能保存，请重试。":"Could not save the ticket. Try again.",
   '找不到原工单，答复未发送。':'The original ticket could not be found. The reply was not sent.'
 });
 function ticketState(ticket){
@@ -4665,7 +4760,7 @@ function appendTicketReply(row,ticket,index,updateSummary){
         saved[index]=next;
         return next;
       });
-    }catch{status.textContent=t('此浏览器暂无法保存工单，请重试。');return;}
+    }catch{status.textContent=t('工单未能保存，请重试。');return;}
     finally{submit.disabled=false;}
     if(!updated){status.textContent=t('找不到原工单，答复未发送。');return;}
     Object.assign(ticket,updated);
@@ -4895,7 +4990,7 @@ function renderAdminResources(){
       explanation.rows=2;
       explanation.maxLength=160;
       explanation.value=entry.explanation||'';
-      element('p','以下三项可选，填写后会显示在云库搜索结果中。',line).className='help';
+      element('p','以下三项选填，填写后会显示在资源查询结果中。',line).className='help';
       const accessFields=element('div','',line);
       accessFields.className='admin-location-access';
       const access=Object.fromEntries(resourceAccessFields.map(({key,label,max})=>{
@@ -5025,7 +5120,7 @@ function renderAdminResources(){
           for(const {key,max} of resourceAccessFields){
             const text=access[key].value.trim();
             if(text.length>max){
-              setText('admin-status','具体位置、开放时间或借用方式超出字数限制。');
+              setText('admin-status','请缩短位置、开放时间或借用方式的说明。');
               access[key].focus();
               return;
             }
@@ -5197,7 +5292,7 @@ function renderAdminTickets(){
         if(isResolved){
           details.open=false;
           byId('resolved-tickets-title').focus();
-          setText('admin-ticket-status','工单已处理并移入已处理工单。');
+          setText('admin-ticket-status','工单已处理。');
         }else{
           trigger.focus();
         }
@@ -5213,9 +5308,9 @@ function renderAdmin(){
   renderAdminTickets();
   renderAdminView();
   setText('admin-storage-note',{
-    local:'资源更新、报障工单和答复保存在此浏览器，刷新后仍可查看。其他设备无法读取。',
-    unconfigured:'报障工单和答复保存在此浏览器。共享云库尚未配置，资源更新暂不可用。',
-    enabled:'资源更新保存到共享云库，公开信息对其他设备可见。报障工单和答复保存在此浏览器，刷新后仍可查看。'
+    local:'资源更新、工单和答复仅保存在此浏览器。',
+    unconfigured:'工单和答复仅保存在此浏览器。资源更新暂不可用。',
+    enabled:'资源更新可在云库跨设备查询。工单和答复仅保存在此浏览器。'
   }[sharedLibraryMode]);
   if(sharedLibraryMode!=='enabled'){
     renderAdminResources();
@@ -5289,7 +5384,7 @@ byId('participant-feedback-profile-link').onclick=()=>{
 en['我的活动反馈']='My event feedback';
  en['在云库的校园活动页面按编号或关键词查询。']='Search by event ID or keyword in the campus events section.';
  en['查看活动档案']='View event profile';
-en['工单已处理并移入已处理工单。']='Ticket resolved and moved to resolved tickets.';
+en['工单已处理。']='Ticket resolved and moved to resolved tickets.';
 en['可查找云库收录的过往校园活动。']='Find past campus events listed in the library.';
 en['管理校园无障碍资源、处理报障工单。']='Manage campus accessibility resources and handle issue tickets.';
 en['查找活动档案、活动反馈与评价、反馈与报障消息收件箱。']='Find event profiles, submit feedback and reviews, and read replies to feedback and resource reports.';
@@ -5538,7 +5633,7 @@ async function readPlan(files){
     const text=ext==='pdf'?await pdfText(file):ext==='docx'?await wordText(file):await file.text();
     if(revision!==importRevision)return;
     if(ext==='pdf'&&!text.trim()){
-      setText('document-status','此 PDF 没有可读取的文字。扫描版目前需要先转成可搜索 PDF 或 Word。');
+      setText('document-status','这份 PDF 没有可读取的文字。请上传可选中文字的 PDF 或 Word。');
       return;
     }
     const result=extractPlan(text);
@@ -5548,7 +5643,7 @@ async function readPlan(files){
       ?'已提取并填入下方活动信息，请核对。也可直接编辑。'
       :'未识别到表单字段，仍可用原文检查支持和限制。');
   }catch{
-    if(revision===importRevision)setText('document-status','无法读取文件。请检查是否加密，或尝试另存为 Word 或 UTF-8 纯文本。');
+    if(revision===importRevision)setText('document-status','无法读取文件。请确认文件可打开，或另存为 Word 或 TXT 后重试。');
   }
 }
 planFile.addEventListener('change',()=>{void readPlan(planFile.files);});
@@ -5832,7 +5927,7 @@ byId('calendar-days').addEventListener('keydown',event=>{
 });
 function validateEventDate(){
   if(nativeDate.value)return true;
-  setText('draft-status','请在日历中选择活动日期。');
+  setText('draft-status','请选择活动日期。');
   pickerButton.setAttribute('aria-invalid','true');
   pickerButton.focus();
   return false;
@@ -5935,10 +6030,10 @@ const currency=cents=>new Intl.NumberFormat(language,{style:'currency',currency:
 Object.assign(en,{
   '导入预算案（可选）':'Import a budget plan (optional)',
   '选择预算案文件':'Choose budget file',
-  '拖拽或选择 Excel（.xlsx，读取第一张工作表）、CSV、PDF、Word（.docx）、TXT 或 Markdown 文件。PDF 须含可选中文字。':'Drop or choose an Excel (.xlsx, first worksheet), CSV, PDF, Word (.docx), TXT, or Markdown file. PDFs must contain selectable text.',
+  "支持 Excel（.xlsx，仅首张工作表）、CSV、PDF、Word（.docx）、TXT 和 Markdown。PDF 需有可选中的文字。":"Accepts Excel (.xlsx, first sheet only), CSV, PDF, Word (.docx), TXT and Markdown. PDFs must have selectable text.",
   '预算案支持 .xlsx、.csv、.pdf、.docx、.txt 和 .md 文件。':'Budget plans support .xlsx, .csv, .pdf, .docx, .txt, and .md files.',
   '活动总预算（人民币，可选）':'Total event budget (CNY, optional)',
-  '上传或填写活动预算规划。系统会扣除预算明细中的已安排支出，以及检查页填写的无障碍措施预计费用，显示还剩多少或超出多少。金额仅在组织者页面显示。':'Upload an event budget plan or enter it manually. We subtract the costs already planned in your budget and the estimated costs for accessibility measures entered on the review page. You can then see how much is left or how far over budget you are. Only the organizer workspace shows these amounts.',
+  "系统从总预算扣除已安排支出和无障碍措施预计费用，显示余额或超支。金额仅在组织者页面显示。":"See the remaining budget or overspend after planned spending and estimated accessibility costs. Amounts appear only in the organizer workspace.",
   '预算支出明细':'Budget line items',
   '正在读取预算案。':'Reading budget plan.',
   '没有识别到预算金额。可按「项目：金额」手动输入。':'No budget amounts were recognized. Enter items as “name: amount”.',
@@ -6029,7 +6124,7 @@ byId('budget-file').addEventListener('change',async event=>{
     saveEventDraft();
     setText(status,'已识别预算，请核对总额和支出明细。');
   }catch{
-    if(input.files[0]===file)setText(status,'无法读取文件。请检查是否加密，或尝试另存为 Word 或 UTF-8 纯文本。');
+    if(input.files[0]===file)setText(status,'无法读取文件。请确认文件可打开，或另存为 Word 或 TXT 后重试。');
   }
 });
 const alternatives=[[["原路线有台阶或门槛","核实另一处无台阶入口或可用坡道，并更新到达指引。","Steps or thresholds on the original route","Verify a step-free entrance or usable ramp and update the directions."],["电梯停用或原楼层无法到达","换到同一建筑的可达楼层，或换到附近可无台阶进入的场地。","Lift out of service or floor inaccessible","Move to an accessible floor or a nearby step-free venue."],["预留座位或到出口的通道受阻","调整桌椅和签到布置，把预留座位安排在可达且出口通道畅通的位置。","Access to reserved seating or exits is blocked","Rearrange furniture and check-in to keep an accessible path to seating and exits."]],[["现场只有一支麦克风","由工作人员传麦，来不及传麦时由主持人用麦克风复述问题和发言要点。","Only one microphone","Pass the microphone or have the host repeat questions and key points into it."],["线上平台没有字幕","改用有实时字幕的平台并从参会者端试音。若无法更换，安排工作人员同步发布关键内容和问答要点。","No captions on the online platform","Use a platform with live captions and test attendee audio. If switching is impractical, post key points and Q&A live."],["视频无字幕或音频无文字稿","优先换用有字幕或文字稿的版本。无法更换时，在播放前提供对应文字稿。","Missing captions or transcript","Use a captioned or transcribed version, or share the corresponding transcript before playback."]],[["现场指引辨识度低","在入口、岔路和签到处补贴高对比文字标识与清晰箭头。","Signs are hard to read","Add high-contrast text signs and clear arrows at entrances, junctions and check-in."],["关键画面难以看清","演示时口头说明图表结论、场景变化和屏幕文字，并向参与者提供可读的文字说明。","Key visuals are hard to see","Describe chart conclusions, scene changes and on-screen text aloud, and share readable notes."],["座位视线受遮挡或文件无法读屏","现场调整受遮挡的座位。扫描文件可补发为可读的 Word 或纯文本，并简述关键图表。","Obstructed views or unreadable files","Relocate obstructed seats. Offer accessible Word or plain-text copies of scans, with short descriptions of key charts."]],[["流程太复杂或报名步骤不清","把报名和任务分别拆成短步骤，提供一个示例，并写明如何确认完成。","Complex tasks or unclear registration","Break registration and tasks into short steps, give an example and say how to confirm completion."],["转场时间或地点容易弄错","在转场前口头提醒，并在屏幕、群聊或现场纸卡写明下一步和返回时间地点。","Transitions are hard to follow","Announce transitions and post the next step, return time and location on screen, in chat or on a card."],["参与者可能漏看变更","用邮件和群聊等两个渠道同步更新，写清新时间、地点、流程和求助人。","Participants may miss changes","Use two channels and include the updated time, venue, schedule and help contact."]],[["现场没有可用的群聊或表单","在签到处发纸条，由工作人员收集文字提问，并把回答要点写在白板或屏幕上。","Chat or a form is unavailable","Provide paper at check-in, collect written questions and post key answers on a board or screen."],["设备无法使用文字转语音","允许参与者交纸条或打字。经本人同意，主持人或工作人员可按原意代读。","Text-to-speech is unavailable","Accept handwritten or typed contributions and have staff read them aloud with consent."]],[["片段有强光或突发音效","能调整时关闭闪烁、降低音量或替换片段。仍有刺激时，在报名页和片段开始前清楚提示。","Flashing lights or sudden sounds","Disable flashing, lower sound or replace the clip. Disclose any remaining effects before registration and playback."],["现场拥挤或预计需要中途离场","分散签到和入场人流，保持出口畅通，提前说明从哪里离场、怎样返回。","Crowding or likely need to step out","Spread out arrivals, keep exits clear and explain how to leave and return."]],[["互动环节原定人人发言或表演","允许旁听、跳过或提交文字意见。如确有必须完成的任务，在报名时写清要求和参与方式。","Everyone was expected to speak or perform","Allow observing, skipping or writing. Disclose any required tasks and how to take part at registration."],["摄影或录像无法全程避开观众","改拍讲台或活动物料，合影单独组织并邀请自愿参加，提前说明拍摄范围。","Recording could capture attendees","Film the stage or materials, hold a separate opt-in group photo and disclose the recording area in advance."]]];
@@ -6116,10 +6211,10 @@ function renderReviewProgress(){
   const count=language==='en'?completed+' of '+total+' steps complete ('+percent+')':'已完成 '+completed+' / '+total+' 步（'+percent+'）';
   if(byId('review-progress-count').textContent!==count)byId('review-progress-count').textContent=count;
 }
-function refreshResolution(){
+function refreshResolution({replaceCategory}={}){
   renderReviewProgress();
   updatePublicWording();
-  updateSupportTemplate();
+  updateSupportTemplate(replaceCategory);
   const amount=centsOf(byId('event-budget').value);
   const used=plannedCosts();
   const budget=byId('review-budget');
@@ -6153,14 +6248,14 @@ function refreshResolution(){
     panel.hidden=!mode;
     panel.classList.toggle('review-blocked',mode==='blocked');
     if(mode==='blocked'){
-      element('p','有些支持需要时间协调。即使暂时无法提供，提前说明已有的支持和当前限制，也能帮助参与者做好安排。如遇场地或设备问题，可以提交资源问题，便于后续跟进。',panel);
+      element('p','请说明现有支持和仍有的限制。场地或设备问题可另行上报。',panel);
       const report=element('button','资源问题上报',panel);
       report.type='button';
       report.onclick=()=>openPublicLibrary('report',false,report);
       return;
     }
     if(mode!=='find')return;
-    element('p','找到方案后可填入整改说明，落实后再标记为已解决。',panel);
+    element('p','写下选定的方案，落实后标记为「已解决」。',panel);
     const match=index===0?resources.find(resource=>resource.id==='elevator'):null;
     if(match){
       element('h4','示例资源匹配',panel);
@@ -6393,12 +6488,12 @@ function renderEvidence(){
     status.setAttribute('role','status');
     accept.onclick=()=>{
       byId('state-'+index).value=finding.limitation?'已知限制':'已确认措施';
-      byId('facts-'+index).value=[finding.support,finding.limitation].filter(Boolean).join('；').slice(0,180);
-      const wording=byId('measure-'+index);
-      refreshResolution();
-      wording.value=draft;
-      updateSupportTemplate();
-      setText(status.id,'已采用草稿，可编辑后发布。');
+      byId('facts-'+index).value=draft;
+      byId('facts-auto-'+index).value='';
+      byId('picked-alternative-'+index).value='';
+      byId('measure-edited-'+index).value='adopted';
+      refreshResolution({replaceCategory:index});
+      setText(status.id,'已同步到正文和公开说明。');
       saveEventDraft();
     };
   });
@@ -6406,18 +6501,12 @@ function renderEvidence(){
 const doubaoStatus=document.querySelector('meta[name="campus-doubao-review"]')?.content;
 const doubaoEnabled=doubaoStatus==='enabled';
 const doubaoErrors=new Map([
-  ['unconfigured','豆包未配置。请核对服务使用的密钥和模型 ID。'],
-  ['key','火山方舟拒绝了 API Key。请核对服务设置中的密钥。'],
-  ['permission','当前密钥无权调用这个模型。请检查方舟项目的模型权限。'],
-  ['model','火山方舟找不到这个模型。请核对 Model ID。'],
-  ['request','火山方舟拒绝了请求。请检查模型 ID 和模型是否已开通。'],
-  ['quota','豆包达到调用频率或额度限制。请检查方舟用量。'],
-  ['demo-limit','今日演示的豆包调用额度已用完，已保留本地检查结果。'],
-  ['busy','复核服务正在处理其他请求。可先查看本地检查结果，再重试。'],
-  ['format','豆包返回了无法读取的检查结果。当前显示本地规则的结果。'],
-  ['timeout','豆包复核超时。当前显示本地规则的结果。'],
-  ['network','无法连接火山方舟。当前显示本地规则的结果。'],
-  ['upstream','火山方舟暂时无法完成复核。当前显示本地规则的结果。']
+  ['quota','豆包达到用量上限，可查看本地检查结果。'],
+  ['demo-limit','今日豆包演示用量已用完，可查看本地检查结果。'],
+  ['busy','豆包正忙，可先查看本地检查结果，稍后重试。'],
+  ['format','豆包复核未完成，可先查看本地检查结果。'],
+  ['timeout','豆包复核超时，可先查看本地检查结果。'],
+  ['network','暂时无法连接豆包，可先查看本地检查结果。']
 ]);
 const retryableDoubaoCodes=new Set(['busy','format','timeout','network','upstream','review']);
 Object.assign(en,{
@@ -6432,27 +6521,21 @@ Object.assign(en,{
   '材料提及支持，待确认':'Support documented, to confirm',
   '已选替代方案':'Alternative selected',
   '生成检查建议时，活动信息和策划案文字会发送给豆包复核。请使用匿名资料。':'Generating suggestions sends the event details and plan text to Doubao for review. Please use anonymized material.',
-  '豆包尚未配置。可在启动窗口填写火山方舟 API Key 和模型 ID，当前可使用本地检查。':'Doubao is not configured. Enter your Ark API key and model ID in the launcher. Local review is available.',
-  '豆包正在复核活动信息。':'Doubao is reviewing the event details.',
-  '豆包复核完成。请核对依据后采用。':'Doubao review complete. Check the evidence before using its suggestions.',
+  "豆包复核暂未开通，可使用本地检查。":"Doubao review is unavailable. You can use the local checklist.",
+  "豆包正在复核…":"Doubao is reviewing…",
+  "豆包复核完成。采用前请核对依据。":"Doubao review complete. Check the evidence before applying suggestions.",
   '豆包暂不可用，已保留本地检查结果。':'Doubao is unavailable. Local review results are still available.',
-  '这是文件预览。要用豆包，请从 Windows 启动器打开。':'This is the file preview. Use the Windows launcher to open the Doubao-enabled site.',
-  '豆包未配置。请核对服务使用的密钥和模型 ID。':'Doubao is not configured. Check the API key and model ID used by the service.',
-  '火山方舟拒绝了 API Key。请核对服务设置中的密钥。':'Ark rejected the API key. Check the key in the service settings.',
-  '当前密钥无权调用这个模型。请检查方舟项目的模型权限。':'The key cannot access this model. Check model permissions in Ark.',
-  '火山方舟找不到这个模型。请核对 Model ID。':'Ark could not find this model. Verify the model ID.',
-  '火山方舟拒绝了请求。请检查模型 ID 和模型是否已开通。':'Ark rejected the request. Verify the model ID and that the model is enabled.',
-  '豆包达到调用频率或额度限制。请检查方舟用量。':'Doubao reached its rate or quota limit. Check Ark usage.',
-  '今日演示的豆包调用额度已用完，已保留本地检查结果。':'Today’s demo limit has been reached. Local results are still available.',
-  '复核服务正在处理其他请求。可先查看本地检查结果，再重试。':'The review service is handling other requests. You can check the local results and try again.',
+  "文件预览仅提供本地检查。请从网站或 Windows 启动器使用豆包。":"The file preview provides local checks. Use the website or Windows launcher for Doubao.",
+  '豆包达到用量上限，可查看本地检查结果。':'Doubao has reached its usage limit. Local check results are available.',
+  '今日豆包演示用量已用完，可查看本地检查结果。':'Today’s Doubao demo limit has been reached. Local check results are available.',
+  '豆包正忙，可先查看本地检查结果，稍后重试。':'Doubao is busy. View the local check results and try again later.',
   '豆包复核完成。可查看下方检查项。':'Doubao review complete. See the checks below.',
   '设备端 AI 检查完成。可查看下方检查项。':'On-device AI review complete. See the checks below.',
-  '未收到复核服务的响应。可先查看本地检查结果，再重试。':'The review service did not respond. You can check the local results and try again.',
-  '补充活动环节或策划案正文后，AI 才能进行分类复核。当前显示本地检查项。':'Add activity details or an event plan to start AI review. Local checks are shown for now.',
-  '豆包返回了无法读取的检查结果。当前显示本地规则的结果。':'The result returned by Doubao could not be read. Local checks are shown.',
-  '豆包复核超时。当前显示本地规则的结果。':'Doubao review timed out. Local checks are shown.',
-  '无法连接火山方舟。当前显示本地规则的结果。':'Could not connect to Ark. Local checks are shown.',
-  '火山方舟暂时无法完成复核。当前显示本地规则的结果。':'Ark could not complete the review. Local checks are shown.',
+  "复核连接超时，可先查看本地检查结果。":"The review service timed out. Local checks are available.",
+  "补充活动环节或导入策划案后，即可使用 AI 复核。":"Add event activities or import a plan to use AI review.",
+  '豆包复核未完成，可先查看本地检查结果。':'Doubao could not finish the review. Local check results are available.',
+  '豆包复核超时，可先查看本地检查结果。':'Doubao review timed out. Local check results are available.',
+  '暂时无法连接豆包，可先查看本地检查结果。':'Could not connect to Doubao. Local check results are available.',
   '重试豆包复核':'Retry Doubao review'
 });
 const doubaoConsent=byId('allow-doubao');
@@ -6460,8 +6543,8 @@ const doubaoPreview=byId('doubao-preview');
 let approvedReviewSource='';
 byId('doubao-data').hidden=!doubaoEnabled;
 byId('doubao-availability').hidden=doubaoStatus!=='unconfigured'&&location.protocol!=='file:';
-if(doubaoStatus==='unconfigured')setText('doubao-availability','豆包尚未配置。可在启动窗口填写火山方舟 API Key 和模型 ID，当前可使用本地检查。');
-if(location.protocol==='file:')setText('doubao-availability','这是文件预览。要用豆包，请从 Windows 启动器打开。');
+if(doubaoStatus==='unconfigured')setText('doubao-availability','豆包复核暂未开通，可使用本地检查。');
+if(location.protocol==='file:')setText('doubao-availability','文件预览仅提供本地检查。请从网站或 Windows 启动器使用豆包。');
 function updatePlanDataControls(resetConsent=false){
   byId('remove-plan-text').hidden=!currentPlanText;
   if(resetConsent){
@@ -6481,7 +6564,7 @@ byId('remove-plan-text').onclick=()=>{
   invalidateReview();
   updatePlanDataControls(true);
   byId('document-file').focus();
-  setText('document-status','已移除当前草稿中的策划案正文。请另行检查自动填入的字段，草稿箱中的副本可单独删除。');
+  setText('document-status','已移除策划案正文。请检查已填入的字段，另存的副本可在草稿箱删除。');
   saveEventDraft();
 };
 async function runAIReview(){
@@ -6497,11 +6580,11 @@ async function runAIReview(){
   const model=globalThis.LanguageModel;
   const material=reviewPlanMaterial(source);
   if(!doubaoEnabled&&!model){
-    setText('analysis-status','已按本地规则检查。可展开各项查看依据和拟公开草稿。');
+    setText('analysis-status','已完成本地检查，可展开查看结果。');
     return;
   }
   if(!material.trim()){
-    setText('analysis-status','补充活动环节或策划案正文后，AI 才能进行分类复核。当前显示本地检查项。');
+    setText('analysis-status','补充活动环节或导入策划案后，即可使用 AI 复核。');
     return;
   }
   const revision=++analysisRevision;
@@ -6513,7 +6596,7 @@ async function runAIReview(){
   analysisPending=true;
   renderImpactMitigation();
   renderReviewProgress();
-  setText('analysis-status',doubaoEnabled?'豆包正在复核活动信息。':'正在使用设备端 AI 检查策划信息。');
+  setText('analysis-status',doubaoEnabled?'豆包正在复核…':'正在使用设备端 AI 检查策划信息。');
   try{
     let found;
     if(doubaoEnabled){
@@ -6632,13 +6715,13 @@ async function runAIReview(){
     saveEventDraft();
     renderEvidence();
     const status=usableFindings
-      ? (doubaoEnabled?'豆包复核完成。请核对依据后采用。':'设备端 AI 检查完成。请核对依据后采用。')
+      ? (doubaoEnabled?'豆包复核完成。采用前请核对依据。':'设备端 AI 检查完成。请核对依据后采用。')
       : (doubaoEnabled?'豆包复核完成。可查看下方检查项。':'设备端 AI 检查完成。可查看下方检查项。');
     setText('analysis-status',status);
   }catch(error){
     if(revision===analysisRevision){
-      const message=!doubaoEnabled?'此设备暂无法使用内置 AI，已保留本地规则的检查结果。'
-        :error.name==='TimeoutError'||error instanceof TypeError?'未收到复核服务的响应。可先查看本地检查结果，再重试。'
+      const message=!doubaoEnabled?'设备端 AI 暂不可用，已显示本地检查。'
+        :error.name==='TimeoutError'||error instanceof TypeError?'复核连接超时，可先查看本地检查结果。'
         :'豆包暂不可用，已保留本地检查结果。';
       setText('analysis-status',message);
       if(doubaoEnabled)byId('retry-analysis-actions').hidden=false;
@@ -6755,12 +6838,15 @@ function updatePublicWording(){
     const input=byId('measure-'+index);
     if(!input)return;
     const state=byId('state-'+index).value;
-    updateReviewFacts(index,state,byId('facts-'+index));
+    const mode=byId('measure-edited-'+index).value;
+    const factsField=byId('facts-'+index);
+    if(mode!=='adopted')updateReviewFacts(index,state,factsField);
     const confirmed=state==='已确认措施';
     const visible=confirmed||state==='已知限制';
     input.parentElement.hidden=!visible;
-    if(!visible||byId('measure-edited-'+index).value==='yes')return;
-    const facts=byId('facts-'+index).value.trim();
+    if(!visible||mode==='yes')return;
+    const facts=factsField.value.trim();
+    if(mode==='adopted'){input.value=facts;return;}
     if(/^(请核对「|Review which )/.test(facts)){input.value='';return;}
     if(hasPublicWordingPlaceholder(facts)){input.value=facts;return;}
     const prefix=language==='en'
@@ -6769,7 +6855,7 @@ function updatePublicWording(){
     input.value=facts?(index===0&&confirmed?facts:prefix+facts):'';
   });
 }
-function updateSupportTemplate(){
+function updateSupportTemplate(replaceCategory){
   if(!reviewed)return;
   const field=byId('event-support-access');
   const edited=byId('event-support-edited').value==='yes';
@@ -6783,20 +6869,29 @@ function updateSupportTemplate(){
   const access=edited&&!merged.value?field.value.trim():t(supportTemplate);
   if(access)sections.push('• '+t('如何获得支持')+'\n'+access);
   if(edited&&merged.value){
-    field.value=mergePublicWording(field.value,merged.value,sections);
+    field.value=mergePublicWording(field.value,merged.value,sections,replaceCategory);
   }else{
     field.value=sections.join('\n\n');
   }
   merged.value=sections.join('\n\n')||'yes';
 }
-function mergePublicWording(current,previous,sections){
+function mergePublicWording(current,previous,sections,replaceCategory){
   const split=text=>text.trim().split(/\n(?=• )/).map(section=>section.trim()).filter(Boolean);
   const key=section=>section.split('\n',1)[0];
   const prior=new Map(split(previous).map(section=>[key(section),section]));
   const upcoming=new Map(sections.map(section=>[key(section),section]));
+  const category=dimensions[replaceCategory]?.[0];
+  const replacementHeading=category?'• '+t(category):null;
+  const categoryHeadings=category?['• '+category,'• '+en[category]]:[];
   const result=[];
   for(const section of split(current)){
     const heading=key(section);
+    if(categoryHeadings.includes(heading)){
+      const replacement=upcoming.get(replacementHeading);
+      if(replacement)result.push(replacement);
+      upcoming.delete(replacementHeading);
+      continue;
+    }
     const match=upcoming.get(heading);
     if(prior.get(heading)===section){
       if(match)result.push(match);
@@ -6819,7 +6914,7 @@ function mergePublicWording(current,previous,sections){
   }
   const accessHeadings=['• 如何获得支持','• '+en['如何获得支持']];
   for(const [heading,section] of upcoming){
-    if(prior.has(heading))continue;
+    if(prior.has(heading)&&heading!==replacementHeading)continue;
     const accessIndex=result.findIndex(item=>accessHeadings.includes(key(item)));
     if(accessIndex<0||accessHeadings.includes(heading))result.push(section);
     else result.splice(accessIndex,0,section);
@@ -7004,7 +7099,7 @@ Object.assign(en,{
   '校巴到达指引':'Campus shuttle directions',
   '选择活动楼栋':'Choose an event building',
 
-  '请填写活动地点，可补充入口、楼层或房间号。':'Enter the venue and add the entrance, floor or room number if applicable.',
+  "可补充入口、楼层或房间号。":"Add an entrance, floor or room number if known.",
   '想看更多拍摄点':'To explore more viewpoints,',
   '打开校方全景校园':'Open official campus virtual tour',
   '正在加载校园全景…':'Loading campus panorama…',
@@ -7062,10 +7157,14 @@ function buildChecklist(event){
       }
       const evidence=element('div','',item);
       evidence.className='review-evidence';
-      note=element(numberedBaselineChecks[index]?'ol':'p','',evidence);
+      const baseline=element('div','',evidence);
+      baseline.className='review-baseline';
+      element('h4','基础检查事项',baseline);
+      note=element(numberedBaselineChecks[index]?'ol':'p','',baseline);
       note.id='guidance-'+index;
       const assessment=element('div','',evidence);
       assessment.id='assessment-'+index;
+      assessment.className='review-assessment';
       const label=element('label','整改状态',item);
       label.className='field review-state-field';
       const select=element('select','',label);
@@ -7148,7 +7247,7 @@ function buildChecklist(event){
     const material=reviewPlanMaterial(assessmentSource(event));
     analysisResult=scanEvidence(material);
     renderReviewPriorities([],material,analysisResult);
-    setText('analysis-status','已按本地规则检查。可展开各项查看依据和拟公开草稿。');
+    setText('analysis-status','已完成本地检查，可展开查看结果。');
   }
   renderEvidence();
   refreshResolution();
@@ -7476,7 +7575,7 @@ Object.assign(en,{
   '根据当前活动资料，暂无具体减缓建议。':'The current event information does not point to a specific mitigation.',
   '安排工作人员在候场或签到区域引导排队，保持出入口和公共通道畅通。散场时引导观众分流离场。':'Have staff direct queues at check-in or waiting areas and keep entrances and public routes clear. Guide departing attendees along separate routes.',
   '调整布置，留出连续通道，在受影响位置标明可用的绕行路线。':'Adjust the setup to keep a continuous passage and signpost available detours at affected points.',
-  '可选择彩排或设备测试等实际影响时段。四项均留空时使用活动时段。':'Select the actual impact period, such as rehearsal or equipment testing. Leave all fields blank to use the event hours.',
+  "按实际影响时段填写，如彩排时间。全部留空则使用活动时段。":"Enter the actual impact window, such as rehearsal time. Leave all fields blank to use the event schedule.",
   '请选完整的起止时间，且结束时间须晚于开始时间。':'Choose a complete start and end time. The end must be later than the start.',
   '同时加入校园提醒（仅当前浏览器）':'Also add to campus notices (this browser only)',
   '已加入当前浏览器的校园活动提前提醒。':'Added to campus notices in this browser.',
@@ -7721,9 +7820,9 @@ byId('view-published-event').onclick=()=>{
 Object.assign(en,{
   '撤销发布':'Withdraw profile',
   '撤销本浏览器中「{title}」的发布？当前编辑内容会保留。':'Withdraw “{title}” in this browser? Your current edits will be kept.',
-  '活动档案已撤销，当前编辑内容已保留。':'Event profile withdrawn. Your current edits were kept.',
+  "活动档案已撤销。":"Event profile withdrawn.",
   '此浏览器无法保存撤销操作。':'This browser could not save the withdrawal.',
-  '此活动档案已在本浏览器撤销。':'This event profile has been withdrawn in this browser.'
+  "活动档案已在此浏览器撤销。":"This event profile has been withdrawn in this browser."
 });
 function withdrawLocalEvent(id,statusId){
   if(libraryEventWritePending)return;
@@ -7748,7 +7847,7 @@ function withdrawLocalEvent(id,statusId){
     setText('withdraw-publish-status','');
   }
   renderOrganizerWorkspace(false);
-  setText(statusId,'活动档案已撤销，当前编辑内容已保留。');
+  setText(statusId,'活动档案已撤销。');
   if(statusId==='publish-status')byId('publish').focus();
   else if(!byId('withdraw-selected-event').disabled)byId('withdraw-selected-event').focus();
   else byId('library-upload-title').focus();
@@ -7795,9 +7894,9 @@ function openLink(){
       (event.impact!==undefined&&!validImpact(event.impact))||
       !Array.isArray(event.checks)||event.checks.length!==dimensions.length||!event.checks.every(validCheck)) throw Error();
     if(eventWithdrawn(event.id)){
-      if(standalone){showSharedEvent(null,'此活动档案已在本浏览器撤销。');return;}
+      if(standalone){showSharedEvent(null,'活动档案已在此浏览器撤销。');return;}
       display(null);
-      setText('lookup-status','此活动档案已在本浏览器撤销。');
+      setText('lookup-status','活动档案已在此浏览器撤销。');
       return;
     }
     if(standalone){showSharedEvent(event,'');return;}
@@ -7819,9 +7918,9 @@ const eventDraftKey='cac-organizer-draft-v1';
 const savedEventDraftsKey='cac-saved-event-drafts-v1';
 const navigationKey='cac-tab-navigation-v1';
 const draftMessages={
-  '活动草稿已自动保存在此浏览器。':'Event draft autosaved in this browser.',
+  "草稿已自动保存。":"Draft autosaved.",
   '已恢复此浏览器里的活动草稿。':'Restored the event draft from this browser.',
-  '此浏览器暂无法自动保存草稿。':'This browser could not autosave the draft.',
+  "草稿未能自动保存。":"Could not autosave the draft.",
   '另存为草稿':'Save as draft',
   '清空全部信息':'Clear all fields',
   '草稿箱':'Saved drafts',
@@ -7829,7 +7928,7 @@ const draftMessages={
   '未命名活动':'Untitled event',
   '打开草稿':'Open draft',
   '请先录入活动信息。':'Enter some event details first.',
-  '草稿副本已保存到此浏览器的草稿箱。':'A copy was saved to the draft box in this browser.',
+  "副本已存入草稿箱。":"Copy saved under Drafts.",
   '此浏览器暂无法另存草稿。':'This browser could not save a draft copy.',
   '清空当前录入的全部信息？草稿箱中的副本会保留。':'Clear all current event details? Saved copies will remain in the draft box.',
   '打开草稿会替换当前录入的信息。继续吗？':'Opening this draft will replace the current event details. Continue?',
@@ -7856,12 +7955,12 @@ function captureEventDraft(includeReview=true){
     sections:includeReview?[...byId('checklist').children].filter(section=>section.tagName==='DETAILS').map(section=>section.open):[]
   };
 }
-function saveEventDraft(successMessage='活动草稿已自动保存在此浏览器。'){
+function saveEventDraft(successMessage='草稿已自动保存。'){
   if(role!=='organizer')return;
   const draft=captureEventDraft();
-  let message=typeof successMessage==='string'?successMessage:'活动草稿已自动保存在此浏览器。';
+  let message=typeof successMessage==='string'?successMessage:'草稿已自动保存。';
   try{localStorage.setItem(eventDraftKey,JSON.stringify(draft));}
-  catch{message='此浏览器暂无法自动保存草稿。';}
+  catch{message='草稿未能自动保存。';}
   if(byId('draft-save-status').textContent!==t(message))setText('draft-save-status',message);
 }
 function restoreDraftControls(root,values){
@@ -7992,7 +8091,7 @@ byId('save-event-copy').onclick=()=>{
   }
   renderSavedEventDrafts();
   setDraftBoxOpen(true);
-  setText('draft-save-status','草稿副本已保存到此浏览器的草稿箱。');
+  setText('draft-save-status','副本已存入草稿箱。');
 };
 byId('clear-event-entry').onclick=()=>{
   if(hasEventEntry(true)&&!confirm(t('清空当前录入的全部信息？草稿箱中的副本会保留。')))return;
