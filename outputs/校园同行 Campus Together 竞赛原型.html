@@ -295,6 +295,8 @@ main{padding-top:24px;padding-bottom:36px}
 .library-search-fields{background:var(--pale);border:1px solid var(--line);border-radius:12px;padding:clamp(14px,3vw,24px);margin-block:12px 18px}
 .library-search-fields input,.library-search-fields select{background:var(--surface)}
 .library-search-fields .field:first-child{margin-block-start:0}
+#resource-filters{grid-template-columns:minmax(0,1fr)}
+#library-resource-category{min-inline-size:0}
 #library-query-options{gap:16px}
 .library-keyword-wrap{position:relative}
 #library-resource-suggestions{position:absolute;z-index:3;inset-inline:0;top:100%;max-block-size:16rem;overflow:auto;overscroll-behavior:contain;background:var(--surface);color:var(--ink);border:1px solid var(--line);font:inherit}
@@ -634,8 +636,24 @@ footer{inline-size:min(48rem,calc(100% - 30px));padding-inline:0}
   padding-block-start:16px;
   border-block-start:1px solid var(--line);
 }
-#participant-feedback{display:grid;gap:14px;margin-block-start:24px}
-#participant-feedback-title{margin:0;font-size:1.35em}
+#main:has(> #participant:not([hidden]) .event-feedback-view:not([hidden])) > .hero,
+.event-feedback-view :is(.feedback-lookup,#lookup-status,#profile,#participant-attendance){display:none}
+#participant-feedback{display:grid;gap:14px}
+.feedback-page-header{
+  display:flex;
+  flex-wrap:wrap;
+  justify-content:space-between;
+  align-items:flex-start;
+  gap:10px 16px;
+  padding-block-end:16px;
+  border-block-end:1px solid var(--line);
+}
+.feedback-event-context{min-inline-size:0;overflow-wrap:anywhere}
+#participant-feedback-title{margin:0;font-size:1.5em}
+#participant-feedback-event-name{margin:6px 0 0;color:var(--ink);font-weight:650}
+#participant-feedback-event-time{margin:2px 0 0}
+#participant-feedback-profile-link{min-block-size:44px;max-inline-size:100%;overflow-wrap:anywhere}
+:root:is([data-mode="reader"],[data-mode="easy"]) #participant-feedback-profile-link{min-block-size:54px}
 .feedback-phase{
   min-inline-size:0;
   overflow-wrap:anywhere;
@@ -644,22 +662,30 @@ footer{inline-size:min(48rem,calc(100% - 30px));padding-inline:0}
   border-radius:10px;
   background:var(--surface);
 }
-.feedback-phase > h4{margin:0 0 8px;font-size:1.12em}
+.feedback-phase > h2{margin:0 0 8px;font-size:1.12em}
 .feedback-phase :is(p.help,textarea){font-weight:400}
 .feedback-phase .help{margin-block:0 12px}
-.feedback-phase > .help:last-child{margin-block-end:0}
+.feedback-phase > .help{margin-block-end:0}
 .feedback-options{margin-block:16px;padding:0 12px;border:1px solid var(--line);border-radius:8px}
 .feedback-options > summary{min-block-size:44px;padding-block:10px}
 .feedback-options[open] > summary{margin-block-end:10px}
-.feedback-suggestion-categories{
+.feedback-category-choices{
   display:grid;
-  grid-template-columns:repeat(auto-fit,minmax(min(100%,9.5rem),1fr));
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,max(7.5em,29%)),1fr));
   gap:4px 12px;
   padding-block-end:10px;
 }
-.feedback-suggestion-categories .check-label{margin:0;padding:6px 0;min-block-size:44px}
+.feedback-category-choices .check-label{margin:0;padding:6px 0;min-block-size:44px;row-gap:2px}
+.feedback-category-example{grid-column:2;color:var(--muted);font-size:.85em;line-height:1.35}
+.feedback-support-group{min-inline-size:0;margin:0 0 10px;padding:0;border:0}
+.feedback-support-group > legend{padding:0;font-weight:650;overflow-wrap:anywhere}
+#before-support-options .check-label{margin:0;padding-block:6px;min-block-size:44px}
+:root:is([data-mode="reader"],[data-mode="easy"]) #before-support-options .check-label{min-block-size:54px}
+#before-support-options input[type=checkbox]{accent-color:var(--accent)}
+#before-support-selection:not(:empty){margin-block:8px 12px}
+#before-support-selection:empty{margin:0}
 .feedback-phase-reply{margin-block:10px 14px;padding:12px;border-radius:8px;background:var(--pale)}
-.feedback-phase-reply > h5{margin:0 0 6px;font-size:1em}
+.feedback-phase-reply > h3{margin:0 0 6px;font-size:1em}
 .activity-reply-status{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;margin-block:0 10px}
 .activity-reply-status strong{padding:2px 8px;border:1px solid var(--edge);border-radius:6px;background:var(--surface);color:var(--ink)}
 #participant-content .published,#reply-inbox .published,#shared-event-body .published{border-radius:8px}
@@ -807,7 +833,7 @@ footer{inline-size:min(48rem,calc(100% - 30px));padding-inline:0}
 <article class="card portal-card"><h2>组织者</h2><p>活动无障碍检查、活动反馈、活动收录与回顾、上报资源问题。</p><button type="button" data-role="organizer">进入组织者端口</button></article>
 <article class="card portal-card"><h2>参与者</h2><p>查找活动档案、活动反馈与评价、反馈与报障消息收件箱。</p><button type="button" data-role="participant">进入参与者端口</button></article>
 <article class="card portal-card"><h2>资源管理员</h2><p>管理校园无障碍资源、处理报障工单。</p><button type="button" data-role="admin">进入资源管理员端口</button></article>
-<article class="card portal-card"><h2>开放云库</h2><p>登录演示账号后可查询校园活动和资源、上报资源问题。</p><button type="button" id="home-library" class="library-shortcut">登录并打开云库</button></article>
+<article class="card portal-card"><h2>开放云库</h2><p>查询校园活动和资源、上报资源问题。</p><button type="button" id="home-library" class="library-shortcut">打开开放云库</button></article>
 </div>
 <section id="role-access" class="card" hidden aria-labelledby="role-access-title">
 <button type="button" id="back-roles" class="return-action">返回选择角色</button>
@@ -1093,38 +1119,49 @@ footer{inline-size:min(48rem,calc(100% - 30px));padding-inline:0}
 </div>
 <p id="participant-feedback-actions" hidden><button type="button" id="open-profile-feedback">为此活动提交反馈</button></p>
 <section id="participant-feedback" hidden aria-labelledby="participant-feedback-title">
-<h3 id="participant-feedback-title" tabindex="-1">活动反馈与评价</h3>
+<header class="feedback-page-header">
+<div class="feedback-event-context">
+<h1 id="participant-feedback-title" tabindex="-1">活动反馈与评价</h1>
+<p id="participant-feedback-event-name"></p>
+<p id="participant-feedback-event-time" class="help" hidden></p>
+</div>
+<button id="participant-feedback-profile-link" type="button" class="return-action" aria-controls="profile">查看活动档案</button>
+</header>
 <section class="feedback-phase" aria-labelledby="before-feedback-title">
-<h4 id="before-feedback-title">活动开始前</h4>
+<h2 id="before-feedback-title" tabindex="-1">活动开始前</h2>
 <p id="before-feedback-note" class="help"></p>
 <div id="before-feedback-reply" class="feedback-phase-reply" hidden></div>
 <form id="before-feedback" hidden aria-labelledby="before-feedback-title">
 <p class="help">可以只提建议、只申请个人协助，也可以两项都填。</p>
+<details class="disclosure feedback-options" id="before-suggestion-options">
+<summary id="before-suggestion-categories-title">建议涉及的类别（选填，可多选）</summary>
+<div id="before-suggestion-categories" class="feedback-category-choices" role="group" aria-labelledby="before-suggestion-categories-title"></div>
+</details>
 <div class="field">
 <label for="before-suggestion">给活动的改进建议</label>
 <p id="before-feedback-help" class="help">可以写自己遇到的障碍，也可以为其他参与者提建议。例如为视频配字幕，或在活动信息里补充无障碍通行路线。无需填写姓名、诊断或联系方式。</p>
 <textarea id="before-suggestion" maxlength="500" aria-describedby="before-feedback-help"></textarea>
 </div>
-<details class="disclosure feedback-options" id="before-suggestion-options">
-<summary id="before-suggestion-categories-title">建议涉及的类别（选填，可多选）</summary>
-<div id="before-suggestion-categories" class="feedback-suggestion-categories" role="group" aria-labelledby="before-suggestion-categories-title"></div>
-</details>
 <details class="disclosure feedback-options" id="before-personal-support">
 <summary>申请个人协助（选填）</summary>
+<fieldset class="feedback-support-group">
+<legend>协助类别（选填，可多选）</legend>
+<div id="before-support-categories" class="feedback-category-choices"></div>
+</fieldset>
+<div id="before-support-options" role="group" aria-label="可向组织者申请的支持（以实际安排为准）" hidden></div>
+<p id="before-support-selection" class="help" role="status"></p>
 <div class="field">
 <label for="before-needs">希望组织者为你安排的协助</label>
-<p id="before-coordination-help" class="help">如需组织者提前协调或私下确认，请写明需要什么协助、何时何地交接。例如请工作人员在校巴站接应并陪同入场，或为陪同者安排座位。无需说明个人身份或原因。</p>
+<p id="before-coordination-help" class="help">如需组织者提前安排个人协助，请写明需要什么帮助，例如在校巴站接应并陪同入场，或为陪同者预留座位。需要见面时，请写清时间、地点和对接方式。可以留下便于对接的称呼，或约定由工作人员举活动牌。无需说明诊断或申请原因。</p>
 <textarea id="before-needs" maxlength="500" aria-describedby="before-coordination-help"></textarea>
 </div>
-<label class="field">协助类别（选填）<select id="before-support-category" aria-controls="before-support-options"><option value="">请选择支持类别</option></select></label>
-<div id="before-support-options" role="group" aria-label="可参考的进阶支持"></div>
 </details>
-<button type="submit">提交给组织者</button>
+<button type="submit" class="primary">提交给组织者</button>
 <p id="before-feedback-status" role="status" class="status"></p>
 </form>
 </section>
 <section class="feedback-phase" aria-labelledby="after-feedback-title">
-<h4 id="after-feedback-title">活动结束后</h4>
+<h2 id="after-feedback-title" tabindex="-1">活动结束后</h2>
 <p id="after-feedback-note" class="help"></p>
 <div id="after-feedback-reply" class="feedback-phase-reply" hidden></div>
 <form id="after-feedback" hidden aria-labelledby="after-feedback-title">
@@ -1132,7 +1169,7 @@ footer{inline-size:min(48rem,calc(100% - 30px));padding-inline:0}
 <label class="field">实际体验<textarea id="after-experience" maxlength="500" aria-describedby="after-feedback-help"></textarea></label>
 <label class="field">下次改进建议<textarea id="after-improvement" maxlength="500" aria-describedby="after-feedback-help"></textarea></label>
 <label class="check-label"><input id="after-public-consent" type="checkbox">同意组织者将我的反馈用于匿名公开摘要</label>
-<button type="submit">提交活动后反馈</button>
+<button type="submit" class="primary">提交活动后反馈</button>
 <p id="after-feedback-status" role="status" class="status"></p>
 </form>
 </section>
@@ -1231,9 +1268,9 @@ footer{inline-size:min(48rem,calc(100% - 30px));padding-inline:0}
 <label class="field">活动主办方<select id="library-host"></select></label>
 <label class="field">已确认的无障碍支持<select id="library-support"></select></label>
 </div>
-<label class="field" id="resource-filters" hidden>资源类别<select id="library-resource-category"></select></label>
+<label class="field" id="resource-filters" hidden>资源类别（选填）<select id="library-resource-category"></select></label>
 <div class="library-keyword-wrap">
-<label class="field">关键词<input id="library-query" type="search"></label>
+<label class="field"><span id="library-keyword-label">关键词</span><input id="library-query" type="search"></label>
 <div id="library-resource-suggestions" role="listbox" aria-label="可选资源" hidden></div>
 </div>
 <button class="primary" type="submit">查询</button>
@@ -1609,6 +1646,15 @@ const dimensions = [
   ['心理与感官',sensoryChecks.join(' ')],
   ['内容与社交',socialChecks.join(' ')]
 ];
+const participantCategoryExamples=[
+  ['通行、座位','电梯、轮椅'],
+  ['听清发言、字幕','字幕、助听设备'],
+  ['标识、读屏','大字指引、读屏工具'],
+  ['议程、步骤说明','流程指引、简明材料'],
+  ['文字提问、表达方式','文字板、文字转语音'],
+  ['灯光、音量、休息','安静休息区、降噪用品'],
+  ['自愿参与、录音录像','互动流程、拍摄提示']
+];
 const sample = {id:'CAC-DEMO', name:'校园创意讲座（虚构）', time:'12 月 4 日 14:00–15:00', place:'示例教学楼 201', format:'讲座', route:'从示例楼东门进入，乘直升电梯到二层。', agenda:'问答环节可以举手或提交文字问题。'};
 sample.checks=dimensions.map((_,index)=>({
   status:[0,1,4].includes(index)?'已确认措施':index===5?'已知限制':'待核验',
@@ -1779,14 +1825,12 @@ let role=null;
 let participantView='lookup';
 let libraryOpen=false;
 let addingAttendedEvent=false;
-let libraryLoginPending=false;
 let libraryReturnFocus=null;
 let librarySection=null;
 let resourceSearchSubmitted=false;
 let resourceSuggestionsOpen=false;
 let activeResourceSuggestion=-1;
 function openPublicLibrary(section=null,addAttended=false,returnFocus=document.activeElement){
-  if(!role)return;
   addingAttendedEvent=addAttended;
   libraryReturnFocus=returnFocus;
   libraryOpen=true;
@@ -1819,14 +1863,23 @@ function renderLibraryView(){
     organizer:'返回组织者页面',
     participant:'返回参与者页面'
   }[role];
-  byId('leave-library').hidden=!reportReturn&&!fromReview&&role!=='participant'&&Boolean(librarySection);
-  setText('leave-library',reportReturn||(fromReview?'返回检查页':role==='participant'?'返回参与者页面':'返回'));
+  byId('leave-library').hidden=Boolean(role&&role!=='participant'&&!reportReturn&&!fromReview&&librarySection);
+  setText('leave-library',reportReturn||(fromReview?'返回检查页':!role?'返回首页':role==='participant'?'返回参与者页面':'返回'));
   byId('library-back').hidden=!librarySection||Boolean(fromReview&&!reportReturn);
   byId('library-entrance').hidden=Boolean(librarySection);
   byId('library-details').hidden=!librarySection;
   byId('library-query-options').hidden=librarySection!=='query';
   const searching=['events','resources'].includes(librarySection);
+  const resourceSearch=librarySection==='resources';
   byId('library-search').hidden=!searching;
+  if(resourceSearch){
+    renderLibraryResourceCategories();
+    updateResourceSearchLabel();
+    if(byId('library-resource-category').value!=='')resourceSearchSubmitted=true;
+  }else{
+    setText('library-keyword-label','关键词');
+    byId('library-query').removeAttribute('placeholder');
+  }
   byId('library-section-title').hidden=reporting;
   byId('report-form').hidden=!reporting;
   renderCampusNotices();
@@ -1844,8 +1897,9 @@ function renderLibraryView(){
   }
   if(searching)renderLibrary();
   renderResourceSuggestions();
-  if(librarySection==='resources'&&sharedLibraryMode==='enabled'){
-    void refreshSharedResources().then(()=>renderResourceSuggestions()).catch(()=>{});
+  if(resourceSearch&&sharedLibraryMode==='enabled'){
+    if(resourceSearchSubmitted)void searchSharedLibrary('resources');
+    else void refreshSharedResources().then(()=>renderResourceSuggestions()).catch(()=>{});
   }
   if(librarySection==='events'&&sharedLibraryMode==='enabled')void searchSharedLibrary('events');
 }
@@ -1855,11 +1909,7 @@ byId('library-report-entry').onclick=()=>showLibrarySection('report');
 byId('library-events').onclick=()=>showLibrarySection('events');
 byId('library-resources').onclick=()=>showLibrarySection('resources');
 byId('library-back').onclick=()=>showLibrarySection(['events','resources'].includes(librarySection)?'query':null);
-byId('home-library').onclick=()=>{
-  libraryLoginPending=true;
-  showRoleAccess(document.querySelector('[data-role="participant"]'));
-  byId('role-access-title').focus();
-};
+byId('home-library').onclick=event=>openPublicLibrary(null,false,event.currentTarget);
 byId('organizer-library-link').onclick=()=>openPublicLibrary();
 byId('participant-library-link').onclick=()=>openPublicLibrary('events');
 byId('add-attended-event').onclick=()=>openPublicLibrary('events',true);
@@ -1871,12 +1921,15 @@ byId('leave-library').onclick=()=>{
   const openedFromReport=libraryReturnFocus===byId('attended-report-link');
   const returnToAttendance=!participantReportHome&&(addingAttendedEvent||openedFromReport);
   addingAttendedEvent=false;
+  if(!role)resetResourceReport();
   if(role==='participant')participantView=returnToAttendance?'feedback':'lookup';
   renderRole(false);
   if(participantReportHome)byId('lookup-title').focus();
   else if(role==='participant')byId(openedFromReport?'attended-report-link':returnToAttendance?'add-attended-event':'participant-library-link').focus();
   else if(libraryReturnFocus instanceof HTMLElement&&libraryReturnFocus.isConnected)libraryReturnFocus.focus();
+  else if(!role)byId('home-library').focus();
 };
+en['返回首页']='Back to home';
 en['返回组织者页面']='Back to organizer workspace';
 en['返回参与者页面']='Back to participant page';
 en['返回检查页']='Back to the review';
@@ -1906,6 +1959,25 @@ Object.assign(en,{
   '教学楼直升电梯':'Teaching building elevator','会场字幕设备':'Venue captioning equipment',
   '云库未收录的资源':'Resource not listed in the library',
   '资源类别':'Resource category','所有资源类别':'All resource categories',
+  '资源名称或关键词':'Resource name or keyword',
+  '在所选类别内搜索':'Search within this category',
+  '例如轮椅、手杖':'For example, wheelchair or walking aid',
+  '资源类别（选填）':'Resource category (optional)',
+  '不限类别':'All categories',
+  '通行、座位':'Routes and seating',
+  '电梯、轮椅':'Elevators and wheelchairs',
+  '听清发言、字幕':'Hearing speakers and captions',
+  '字幕、助听设备':'Captions and listening equipment',
+  '标识、读屏':'Signs and screen readers',
+  '大字指引、读屏工具':'Large-print guides and screen readers',
+  '议程、步骤说明':'Schedules and step-by-step instructions',
+  '流程指引、简明材料':'Process guides and plain-language materials',
+  '文字提问、表达方式':'Written questions and ways to communicate',
+  '文字板、文字转语音':'Text boards and text-to-speech',
+  '灯光、音量、休息':'Lighting, sound and breaks',
+  '安静休息区、降噪用品':'Quiet areas and noise reduction',
+  '自愿参与、录音录像':'Optional participation and recording',
+  '互动流程、拍摄提示':'Participation guides and filming notices',
   '资源更新和报障工单仅保存在当前浏览器。':'Resource updates and issue tickets are saved in this browser only.',
   '现有资源类别':'Existing resource categories','管理员功能':'Administrator tools','资源管理':'Manage resources','报障工单':'Issue tickets',
   '新增资源':'Add resource','资源名称':'Resource name','位置与使用方式（选填）':'Location and access instructions (optional)',
@@ -2243,8 +2315,6 @@ Object.assign(en,{
   '打开消息收件箱':'Open message inbox',
   '工单编号':'Ticket number',
   '如需接收管理员答复，请使用组织者或参与者演示账号上报。':'To receive a reply, report using an organizer or participant demo account.',
-  '登录演示账号后可查询校园活动和资源、上报资源问题。':'Sign in with a demo account to find campus events and resources or report an issue.',
-  '登录并打开云库':'Sign in to open the resource hub',
   '查询校园活动和资源、上报资源问题。':'Find events and resources or report an issue.'
 });
 function appendReplyForm(body,message){
@@ -2415,26 +2485,37 @@ function renderFeedback(){
     body.replaceChildren();
     const {entry}=open;
     element('p',[t(inboxCategory(open.phase)),open.event.id,inboxTime(entry)].filter(Boolean).join(' · '),body).className='help';
+    const supportCategories=Array.isArray(entry.supportCategories)
+      ?entry.supportCategories:entry.supportCategory!==undefined?[entry.supportCategory]:[];
     const fields=open.phase==='before'
-      ? [['给活动的改进建议',entry.suggestion,entry.suggestionCategories],['希望组织者为你安排的协助',entry.needs]]
+      ? [
+        ['给活动的改进建议',entry.suggestion,'建议类别',entry.suggestionCategories],
+        ['希望组织者为你安排的协助',participantRequestText(entry),'协助类别',supportCategories]
+      ]
       : [['实际体验',entry.experience||entry.text],['下次改进建议',entry.improvement]];
-    for(const [label,value,categories] of fields){
+    for(const [label,value,categoryLabel,categories] of fields){
       if(!value)continue;
       element('h4',label,body);
       const labels=Array.isArray(categories)?categories.map(index=>dimensions[index]?.[0]).filter(Boolean).map(t):[];
       if(labels.length){
         const categoryNote=element('p','',body);
         categoryNote.className='help';
-        categoryNote.textContent=t('建议类别')+' · '+labels.join(language==='en'?', ':'、');
+        categoryNote.textContent=t(categoryLabel)+' · '+labels.join(language==='en'?', ':'、');
       }
       const note=document.createElement('p');
       note.className='detail';
       note.textContent=value;
       body.append(note);
     }
-    if(advancedSupportOptions[entry.supportCategory]){
-      element('h4',dimensions[Number(entry.supportCategory)][0],body);
-      renderAdvancedSupport(element('div','',body),entry.supportCategory);
+    const referenceCategories=supportCategories.filter(index=>dimensions[index]&&advancedSupportOptions[index]);
+    if(referenceCategories.length){
+      const references=element('details','',body);
+      references.className='disclosure';
+      element('summary','可参考的进阶支持',references);
+      for(const index of referenceCategories){
+        element('h4',dimensions[index][0],references);
+        renderAdvancedSupport(references,index);
+      }
     }
     if(entry.participant&&entry.messageId)appendReplyForm(body,open);
     return;
@@ -2501,8 +2582,9 @@ Object.assign(en,{
   '建议类别':'Suggestion categories',
   '申请个人协助（选填）':'Request personal assistance (optional)',
   '希望组织者为你安排的协助':'Assistance you would like the organizer to arrange',
-  '如需组织者提前协调或私下确认，请写明需要什么协助、何时何地交接。例如请工作人员在校巴站接应并陪同入场，或为陪同者安排座位。无需说明个人身份或原因。':'If you would like the organizer to arrange assistance in advance or confirm it privately, say what would help and when and where to meet. For example, ask someone to meet you at the campus shuttle stop and accompany you inside, or request a seat for a companion. You do not need to share your identity or explain why.',
-  '协助类别（选填）':'Assistance category (optional)',
+  '如需组织者提前安排个人协助，请写明需要什么帮助，例如在校巴站接应并陪同入场，或为陪同者预留座位。需要见面时，请写清时间、地点和对接方式。可以留下便于对接的称呼，或约定由工作人员举活动牌。无需说明诊断或申请原因。':'If you need the organizer to arrange personal assistance in advance, describe what would help. For example, ask someone to meet you at the campus shuttle stop and accompany you inside, or request a seat for a companion. If you need to meet in person, say when, where, and how you will find each other. You can say what you would like to be called or ask staff to hold up an event sign. You do not need to share a diagnosis or explain why you are asking.',
+  '协助类别（选填，可多选）':'Assistance categories (optional, select any that apply)',
+  '协助类别':'Assistance categories',
   '未参加的活动':'Events you have not attended',
   '已参加的活动':'Events you attended',
   '活动开始前可提出建议或补充无障碍需求。':'Before the event starts, you can suggest changes or request accessibility support.',
@@ -2633,7 +2715,7 @@ function renderParticipantActivityReplies(event){
     panel.hidden=!latest;
     panel.replaceChildren();
     if(!latest)continue;
-    element('h5','组织者答复',panel);
+    element('h3','组织者答复',panel);
     appendActivityReplyStatus(panel,latest.reply.state);
     const view=element('button','查看答复',panel);
     view.type='button';
@@ -2642,7 +2724,17 @@ function renderParticipantActivityReplies(event){
   }
 }
 function renderParticipantFeedback(event){
-  byId('participant-feedback').hidden=!event||participantView!=='event-feedback';
+  const feedbackOpen=Boolean(event&&participantView==='event-feedback');
+  byId('participant-feedback').hidden=!feedbackOpen;
+  byId('participant-activity').classList.toggle('event-feedback-view',feedbackOpen);
+  if(feedbackOpen){
+    const context=event.id===sample.id&&language==='en'?sampleEnglish:event;
+    byId('participant-feedback-event-name').textContent=context.name;
+    const time=byId('participant-feedback-event-time');
+    time.textContent=displaySchedule(context)||'';
+    time.hidden=!time.textContent;
+    byId('participant').removeAttribute('aria-labelledby');
+  }
   byId('participant-feedback-actions').hidden=!event||participantView!=='lookup';
   const canMark=Boolean(event&&role==='participant'&&feedbackAvailability(event).after);
   byId('participant-attendance').hidden=!canMark||participantView==='feedback';
@@ -2664,53 +2756,85 @@ Object.assign(en,{"优先选择靠近校巴或公交站、可无台阶进入且�
  '支持类别（可选）':'Support category (optional)',
  '请选择支持类别':'Select a support category',
  '可向组织者申请的支持（以实际安排为准）':'Support you can request, subject to availability',
- '可参考的进阶支持':'Advanced support options',
- '添加需求：':'Add request: ',
- '已加入需求。':'Added to your request.',
- '需求栏空间不足，请先编辑已有内容。':'Edit your request to make room.'
+ '可参考的进阶支持':'Advanced support options'
 });
-function renderAdvancedSupport(parent,index,input){
-  parent.replaceChildren();
-  if(!advancedSupportOptions[index])return;
-  element('p',input?'可向组织者申请的支持（以实际安排为准）':'可参考的进阶支持',parent).className='help';
+const advancedSupportNames=new Map(advancedSupportOptions.flat());
+function participantRequestText(entry){
+  const options=Array.isArray(entry.requestedSupports)?entry.requestedSupports:[];
+  const requested=options.map(name=>language==='en'?(advancedSupportNames.get(name)||name):name);
+  return [entry.needs,...requested].filter(Boolean).join('\n');
+}
+function renderAdvancedSupport(parent,index){
   const list=element('ul','',parent);
   for(const [zh,english] of advancedSupportOptions[index]){
-    const item=element('li','',list);
-    const label=language==='en'?english:zh;
-    if(!input){item.textContent=label;continue;}
-    const button=element('button','',item);
-    button.type='button';
-    button.textContent=label;
-    button.setAttribute('aria-label',t('添加需求：')+label);
-    button.addEventListener('click',()=>{
-      const existing=input.value.trimEnd();
-      if(existing.split('\n').includes(label))return;
-      const next=existing?existing+'\n'+label:label;
-      if(next.length>input.maxLength){
-        setText('before-feedback-status','需求栏空间不足，请先编辑已有内容。');
-        return;
-      }
-      input.value=next;
-      setText('before-feedback-status','已加入需求。');
-    });
+    element('li',language==='en'?english:zh,list);
   }
 }
-const supportCategory=byId('before-support-category');
+const supportCategories=byId('before-support-categories');
 const suggestionCategories=byId('before-suggestion-categories');
-for(const [index,[name]] of dimensions.entries()){
-  element('option',name,supportCategory).value=String(index);
-  const label=element('label','',suggestionCategories);
+function appendFeedbackCheckbox(parent,name,example){
+  const label=element('label','',parent);
   label.className='check-label';
   const checkbox=element('input','',label);
   checkbox.type='checkbox';
-  checkbox.name='suggestionCategory';
-  checkbox.value=String(index);
-  element('span',name,label);
+  const title=element('span',name,label);
+  if(example){
+    title.id=parent.id+'-label-'+parent.childElementCount;
+    const description=element('span',example,label);
+    description.id=title.id+'-example';
+    description.className='feedback-category-example';
+    checkbox.setAttribute('aria-labelledby',title.id);
+    checkbox.setAttribute('aria-describedby',description.id);
+  }
+  return checkbox;
+}
+for(const [parent,field] of [[suggestionCategories,'suggestionCategory'],[supportCategories,'supportCategory']]){
+  for(const [index,[name]] of dimensions.entries()){
+    const checkbox=appendFeedbackCheckbox(parent,name,participantCategoryExamples[index][0]);
+    checkbox.name=field;
+    checkbox.value=String(index);
+  }
+}
+function selectedSupportCategories(){
+  return [...supportCategories.querySelectorAll('input:checked')].map(checkbox=>checkbox.value);
+}
+const personalSupportSelections=new Set();
+function renderSelectedSupportCount(){
+  const count=personalSupportSelections.size;
+  byId('before-support-selection').textContent=count?(language==='en'?count+' selected':'已勾选 '+count+' 项'):'';
 }
 function renderParticipantSupportOptions(){
-  renderAdvancedSupport(byId('before-support-options'),supportCategory.value,byId('before-needs'));
+  const parent=byId('before-support-options');
+  const categories=selectedSupportCategories();
+  const available=new Set(categories.flatMap(index=>advancedSupportOptions[index].map(([name])=>name)));
+  for(const name of personalSupportSelections){
+    if(!available.has(name))personalSupportSelections.delete(name);
+  }
+  parent.replaceChildren();
+  parent.hidden=!categories.length;
+  renderSelectedSupportCount();
+  if(!categories.length)return;
+  element('p','可向组织者申请的支持（以实际安排为准）',parent).className='help';
+  const shown=new Set();
+  for(const index of categories){
+    const options=advancedSupportOptions[index].filter(([name])=>!shown.has(name));
+    if(!options.length)continue;
+    const group=element('fieldset','',parent);
+    group.className='feedback-support-group';
+    element('legend',dimensions[index][0],group);
+    for(const [zh,english] of options){
+      shown.add(zh);
+      const checkbox=appendFeedbackCheckbox(group,language==='en'?english:zh);
+      checkbox.checked=personalSupportSelections.has(zh);
+      checkbox.onchange=()=>{
+        if(checkbox.checked)personalSupportSelections.add(zh);
+        else personalSupportSelections.delete(zh);
+        renderSelectedSupportCount();
+      };
+    }
+  }
 }
-supportCategory.addEventListener('change',renderParticipantSupportOptions);
+supportCategories.addEventListener('change',renderParticipantSupportOptions);
 for(const [phase,fields] of Object.entries({before:['suggestion','needs'],after:['experience','improvement']})){
   const panel=byId(phase+'-feedback');
   panel.onsubmit=event=>{
@@ -2719,12 +2843,13 @@ for(const [phase,fields] of Object.entries({before:['suggestion','needs'],after:
     const status=phase+'-feedback-status';
     if(!feedbackAvailability(profileEvent)[phase]){
       renderParticipantFeedback(profileEvent);
-      setText('lookup-status','请按活动阶段选择反馈。');
+      byId(phase+'-feedback-title').focus();
       return;
     }
     const inputs=fields.map(key=>byId(phase+'-'+key));
     const values=inputs.map(input=>input.value.trim());
-    if(!values.some(Boolean)){
+    const requested=phase==='before'?[...personalSupportSelections]:[];
+    if(!values.some(Boolean)&&!requested.length){
       setText(status,'请至少填写一项内容。');
       inputs[0].focus();
       return;
@@ -2734,7 +2859,9 @@ for(const [phase,fields] of Object.entries({before:['suggestion','needs'],after:
     entry.eventName=profileEvent.name;
     fields.forEach((key,index)=>entry[key]=values[index]);
     if(phase==='before'){
-      if(supportCategory.value!=='')entry.supportCategory=supportCategory.value;
+      const assistance=selectedSupportCategories();
+      if(assistance.length&&(entry.needs||requested.length))entry.supportCategories=assistance;
+      if(requested.length)entry.requestedSupports=requested;
       const categories=new FormData(panel).getAll('suggestionCategory');
       if(entry.suggestion&&categories.length)entry.suggestionCategories=categories;
     }
@@ -2745,6 +2872,7 @@ for(const [phase,fields] of Object.entries({before:['suggestion','needs'],after:
     feedbackEntries=next;
     panel.reset();
     if(phase==='before'){
+      personalSupportSelections.clear();
       byId('before-suggestion-options').open=false;
       byId('before-personal-support').open=false;
       renderParticipantSupportOptions();
@@ -2867,7 +2995,7 @@ function renderLibrary(){
     const locations=availability?resourceLocations(availability):[];
     const storage=availability?resourceLocationRecords(availability):[];
     const statuses=availability?(storage.length?storage:[availability]).map(entry=>t(entry.status)):[];
-    if(![title,...details,item.host,eventHost,eventHost&&t(eventHost),...locations,...statuses,availability?.phone,...supportText].filter(Boolean).join(' ').toLocaleLowerCase().includes(query))continue;
+    if(![title,item.name,...details,item.host,eventHost,eventHost&&t(eventHost),...locations,...statuses,availability?.phone,...supportText].filter(Boolean).join(' ').toLocaleLowerCase().includes(query))continue;
     const result=element(events?'details':'article','',results);
     result.className=events?'item library-event-result':'item';
     if(events){
@@ -2935,11 +3063,26 @@ function renderLibrary(){
   }
 }
 Object.assign(en,{'可选资源':'Suggested resources'});
+function renderLibraryResourceCategories(){
+  const select=byId('library-resource-category');
+  const previous=select.value;
+  select.replaceChildren();
+  element('option','不限类别',select).value='';
+  for(const [index,[name]] of dimensions.entries()){
+    element('option',t(name)+' · '+t(participantCategoryExamples[index][1]),select).value=String(index);
+  }
+  select.value=previous;
+}
+function updateResourceSearchLabel(){
+  const filtered=byId('library-resource-category').value!=='';
+  setText('library-keyword-label',filtered?'在所选类别内搜索':'资源名称或关键词');
+  byId('library-query').placeholder=t(filtered?'资源名称或关键词':'例如轮椅、手杖');
+}
 function renderResourceSuggestions(){
   const panel=byId('library-resource-suggestions');
   const input=byId('library-query');
   const category=byId('library-resource-category').value;
-  const enabled=librarySection==='resources'&&category!=='';
+  const enabled=librarySection==='resources';
   for(const [attribute,value] of Object.entries({role:'combobox','aria-autocomplete':'list','aria-controls':panel.id,'aria-expanded':'false'})){
     if(enabled)input.setAttribute(attribute,value);
     else input.removeAttribute(attribute);
@@ -2950,8 +3093,9 @@ function renderResourceSuggestions(){
   panel.hidden=true;
   if(!enabled||!resourceSuggestionsOpen)return;
   const query=input.value.trim().toLocaleLowerCase();
+  if(!query&&category==='')return;
   for(const resource of resources){
-    if(resource.dimension!==Number(category))continue;
+    if(category!==''&&resource.dimension!==Number(category))continue;
     const name=t(resource.name);
     if(![name,resource.name,resource.code].some(value=>value.toLocaleLowerCase().includes(query)))continue;
     const option=element('div',resource.name,panel);
@@ -3010,22 +3154,24 @@ byId('library-search').onsubmit=async event=>{
     resourceSearchSubmitted=true;
     resourceSuggestionsOpen=false;
     renderResourceSuggestions();
+    renderLibrary();
   }
   if(sharedLibraryMode==='enabled')await searchSharedLibrary(librarySection);
-  else renderLibrary();
+  else if(librarySection!=='resources')renderLibrary();
 };
 for(const id of ['library-format','library-host','library-support'])byId(id).addEventListener('change',renderLibrary);
-for(const [id,event] of [['library-resource-category','change'],['library-query','input']]){
-  byId(id).addEventListener(event,()=>{
-    if(librarySection!=='resources')return;
-    const hadResults=resourceSearchSubmitted;
-    resourceSearchSubmitted=false;
-    resourceSuggestionsOpen=id==='library-query';
-    if(hadResults)renderLibrary();
-    renderResourceSuggestions();
-  });
-}
-for(const id of ['library-resource-category','admin-resource-category','new-resource-category']){
+byId('library-resource-category').addEventListener('change',()=>{
+  if(librarySection!=='resources')return;
+  updateResourceSearchLabel();
+  byId('library-search').requestSubmit();
+});
+libraryKeyword.addEventListener('input',()=>{
+  if(librarySection!=='resources')return;
+  resourceSuggestionsOpen=true;
+  if(resourceSearchSubmitted)renderLibrary();
+  renderResourceSuggestions();
+});
+for(const id of ['admin-resource-category','new-resource-category']){
   const select=byId(id);
   element('option',id==='new-resource-category'?'请选择':'所有资源类别',select).value='';
   dimensions.forEach(([name],index)=>{element('option',name,select).value=String(index);});
@@ -3798,8 +3944,7 @@ for(const trigger of document.querySelectorAll('[data-role]')){
   });
 }
 byId('back-roles').onclick=()=>{
-  const trigger=libraryLoginPending?byId('home-library'):selectedRoleButton;
-  libraryLoginPending=false;
+  const trigger=selectedRoleButton;
   showRoleAccess(null);
   trigger?.focus();
 };
@@ -3814,11 +3959,6 @@ byId('enter-demo').onclick=()=>{
     byId('organizer-check').dataset.step='details';
   }
   renderRole(true);
-  if(libraryLoginPending){
-    libraryLoginPending=false;
-    byId('participant-library-link').focus();
-    openPublicLibrary();
-  }
   openLink();
 };
 byId('logout').onclick=()=>{
@@ -3829,16 +3969,19 @@ byId('logout').onclick=()=>{
   byId('reply-inbox-message-title').textContent='';
   closePhotoEditor();
   archiveEditorId=null;
-  byId('report-form').reset();
+  resetResourceReport();
   byId('admin-library-remove').reset();
   byId('admin-library-moderation').open=false;
   setText('admin-library-remove-status','');
-  refreshReportResources();
   display(null);
-  byId('report-status').textContent='';
-  byId('report-inbox-link').hidden=true;
   renderRole(true);
 };
+function resetResourceReport(){
+  byId('report-form').reset();
+  refreshReportResources();
+  byId('report-status').textContent='';
+  byId('report-inbox-link').hidden=true;
+}
 function refreshReportResources(){
   const select=byId('report-resource');
   const category=byId('report-resource-category').value;
@@ -3905,7 +4048,7 @@ byId('report-form').onsubmit=async event=>{
   event.preventDefault();
   const form=event.currentTarget;
   const submit=form.querySelector('button[type=submit]');
-  if(!role||!libraryOpen||librarySection!=='report'||submit.disabled||!form.reportValidity())return;
+  if(!libraryOpen||librarySection!=='report'||submit.disabled||!form.reportValidity())return;
   const note=byId('issue-text').value.trim();
   if(!note){
     setText('report-status','请填写问题说明。');
@@ -3950,8 +4093,8 @@ byId('report-inbox-link').onclick=()=>{
 };
 function ticketNumber(index){return 'CAC-TICKET-'+String(index+1).padStart(3,'0');}
 function participantFeedbackText(entry){
-  const fields=entry.phase==='after'?['experience','improvement']:['needs','suggestion'];
-  return fields.map(field=>entry[field]).filter(Boolean).join('\n');
+  const fields=entry.phase==='after'?[entry.experience,entry.improvement]:[participantRequestText(entry),entry.suggestion];
+  return fields.filter(Boolean).join('\n');
 }
 Object.assign(en,{
   '待回复':'Awaiting reply','处理答复':'Resolution response','发送处理答复':'Send resolution response',
@@ -4665,6 +4808,10 @@ byId('participant-lookup-tab').onclick=()=>setParticipantView('lookup');
 byId('participant-feedback-tab').onclick=()=>setParticipantView('feedback');
 byId('participant-replies-tab').onclick=()=>{openedReply=null;setParticipantView('replies');};
 byId('open-profile-feedback').onclick=()=>setParticipantView('event-feedback');
+byId('participant-feedback-profile-link').onclick=()=>{
+  setParticipantView('lookup');
+  byId('profile-title')?.focus();
+};
 en['我的活动反馈']='My event feedback';
  en['在云库的校园活动页面按编号或关键词查询。']='Search by event ID or keyword in the campus events section.';
  en['查看活动档案']='View event profile';
@@ -4676,16 +4823,18 @@ en['活动无障碍检查、活动反馈、活动收录与回顾、上报资源�
 function lookupMode(isParticipant){
   if(isParticipant){
     const feedback=participantView==='feedback';
+    const eventFeedback=participantView==='event-feedback';
     const replies=participantView==='replies';
     byId('participant-activity').classList.toggle('feedback-list-view',feedback);
     byId('participant-activity').hidden=replies;
     byId('participant-replies').hidden=!replies;
     byId('participant').setAttribute('aria-labelledby',replies?'reply-inbox-title':feedback?'attended-title':'lookup-title');
     byId('participant-replies-tab').setAttribute('aria-pressed',String(replies));
-    byId('participant-lookup-tab').setAttribute('aria-pressed',String(!feedback&&!replies));
+    byId('participant-lookup-tab').setAttribute('aria-pressed',String(!feedback&&!eventFeedback&&!replies));
     renderReplyInbox();
-    byId('participant-feedback-tab').setAttribute('aria-pressed',String(feedback));
-    setText('participant-library-help',feedback||participantView==='event-feedback'
+    byId('participant-feedback-tab').setAttribute('aria-pressed',String(feedback||eventFeedback));
+    byId('participant-library-link').classList.toggle('primary',!eventFeedback);
+    setText('participant-library-help',feedback||eventFeedback
       ?'可查找云库收录的所有校园无障碍资源，也可上报校园资源故障或不足。'
       :'在云库的校园活动页面按编号或关键词查询。');
     renderParticipantFeedback(profileEvent);
@@ -5934,8 +6083,7 @@ Object.assign(en,{
   '如何获得支持':'How to access support',
   '如何获得支持（选填，公开）':'How to access support (optional, public)',
   '说明能否直接使用。若需预约，写清渠道、截止时间、现场领取或接应方式，以及陪同者是否需要登记。请勿填写个人身份或需求。':'Say whether support is available on arrival. If booking is required, give the channel, deadline, collection or meeting point, and any companion registration requirements. Do not include individual identities or needs.',
-  '例如：字幕开场前已准备好，所有观众都可直接观看。':'For example, captions will be ready before the performance and available to all audience members.',
-  '如果你有需要的无障碍支持，且希望组织者提前准备或私下确认安排，请写明需要什么支持、如何交接，或陪同者是否需要一起入场。无需说明个人身份或原因。':'If you need accessibility support and want the organizer to prepare it in advance or confirm arrangements privately, describe what support you need, how you would like to receive it, or whether a companion needs to enter with you. You do not need to share your identity or explain why.'
+  '例如：字幕开场前已准备好，所有观众都可直接观看。':'For example, captions will be ready before the performance and available to all audience members.'
 });
 function appendSupportAccess(parent,check){
   if(check.status!=='已确认措施'||!check.access)return;
@@ -6423,6 +6571,7 @@ function display(event){
     }
     byId('before-personal-support').open=false;
     byId('before-suggestion-options').open=false;
+    personalSupportSelections.clear();
     renderParticipantSupportOptions();
   }
   profileEvent=event;
@@ -7253,7 +7402,7 @@ function restoreNavigation(draft){
   try{state=JSON.parse(sessionStorage.getItem(navigationKey));}catch{return;}
   if(!state)return;
   role=Object.hasOwn(accounts,state.role)?state.role:null;
-  libraryOpen=Boolean(role)&&state.libraryOpen===true;
+  libraryOpen=state.libraryOpen===true;
   librarySection=['query','events','resources','report'].includes(state.librarySection)?state.librarySection:null;
   if(Object.hasOwn(workspaceHeadings,state.organizerWorkspace))organizerWorkspace=state.organizerWorkspace;
   if(['lookup','feedback','replies'].includes(state.participantView))participantView=state.participantView;
