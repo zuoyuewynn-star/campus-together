@@ -135,7 +135,8 @@ label.check-label input[type=checkbox]{inline-size:1em;block-size:1em;min-inline
 #checklist .review-item :is(p,label,input,select,textarea,summary,button),
 #impact-check :is(p,label,input,select,textarea,legend,summary){font-size:1em}
 #checklist .review-item .field{margin-block:12px}
-.review-evidence{margin-block:10px 16px}
+.review-evidence{margin-block:10px 16px;overflow-wrap:anywhere}
+#checklist > details > summary{overflow-wrap:anywhere}
 .review-evidence p{margin-block:8px}
 .review-initial,.impact-initial{background:var(--pale);border-radius:8px;padding:10px 12px}
 .review-route{margin-block:12px 18px;padding:12px 16px;border:1px solid var(--line);border-radius:10px;background:var(--pale)}
@@ -295,7 +296,8 @@ summary{cursor:pointer;color:var(--accent);font-weight:650;padding:7px 0}
 .review-progress progress{display:block;width:100%;height:16px;accent-color:var(--accent)}
 .review-progress .help{margin-block:8px 14px}
 .review-progress-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr));gap:8px 20px;margin:0;padding:0;list-style:none}
-.review-progress-list li{display:flex;align-items:baseline;gap:8px}
+.review-progress-list li{display:flex;align-items:baseline;gap:8px;min-inline-size:0}
+.review-progress-list li > span:last-child{min-inline-size:0;overflow-wrap:anywhere}
 .review-progress-list .review-source-step{color:var(--ink);grid-column:1/-1;padding-block-end:10px;margin-block-end:2px;border-block-end:1px solid var(--line);font-weight:700}
 .review-dot{width:.75em;height:.75em;flex:none;border:1px solid var(--edge);border-radius:50%;background:#f4cd54}
 .review-dot[data-tone="green"]{background:#2e9b61}
@@ -309,7 +311,7 @@ summary{cursor:pointer;color:var(--accent);font-weight:650;padding:7px 0}
 .ai-review-ring{flex:none;width:26px;height:26px;border-radius:50%;background:conic-gradient(currentColor 0 28%,transparent 28%);mask:radial-gradient(farthest-side,transparent calc(100% - 4px),#000 0);animation:review-spin 1s linear infinite}
 @keyframes review-spin{to{transform:rotate(1turn)}}
 @media(prefers-reduced-motion:reduce){.ai-review-ring{animation:none}}
-[data-mode="easy"] .review-progress-list,[data-mode="reader"] .review-progress-list{grid-template-columns:1fr}
+[data-mode="easy"] .review-progress-list,[data-mode="reader"] .review-progress-list{grid-template-columns:minmax(0,1fr)}
 #event-entry-actions{display:grid;gap:16px;justify-items:start}
 #event-entry-actions .actions{width:100%;margin:0;gap:12px;align-items:center}
 #clear-event-entry{margin-inline-start:auto}
@@ -344,9 +346,11 @@ summary{cursor:pointer;color:var(--accent);font-weight:650;padding:7px 0}
 .admin-summary-status-group + .admin-summary-status-group{margin-block-start:12px;padding-block-start:10px;border-block-start:1px solid var(--line)}
 .admin-resource-row label{margin:0;font-weight:700;overflow-wrap:anywhere}
 .admin-resource-row select{min-inline-size:0;margin:0}
+#admin-resource-panel select{display:block;inline-size:100%;min-inline-size:0;max-inline-size:100%}
+#admin-resource-panel .admin-location-state select{contain:paint}
 .admin-resource-row button{justify-self:start;max-inline-size:100%}
 .admin-resource-details{display:grid;gap:16px;min-width:0}
-.admin-resource-details .field{display:grid;gap:5px}
+.admin-resource-details .field{display:grid;grid-template-columns:minmax(0,1fr);gap:5px}
 .admin-resource-details input{width:100%;min-width:0;margin:0}
 .admin-location-fields,.admin-location-list{display:grid;gap:8px;min-width:0}
 .admin-location-line{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px 14px;padding:14px;border:1px solid var(--line);border-radius:10px}
@@ -468,7 +472,16 @@ footer{inline-size:min(48rem,calc(100% - 30px));padding-inline:0}
   font-size:clamp(1.65rem,3.3vw,2.1rem);line-height:1.2;overflow-wrap:anywhere
 }
 #main > .hero h1{margin-block-end:6px}
-#main > .hero p{max-inline-size:none}
+#main > .hero p{max-inline-size:none;white-space:pre-line}
+#main:has(> #portals:not([hidden])) > .hero p{
+  border-block-start:1px solid color-mix(in srgb,var(--hero-muted) 36%,transparent);
+  margin-block-start:clamp(12px,2vw,18px);
+  padding-block-start:clamp(12px,2vw,18px);
+  white-space:normal;
+}
+#subtitle .home-subtitle-line{display:block}
+#subtitle .home-subtitle-line + .home-subtitle-line{margin-block-start:.8em}
+#main > .hero #subtitle strong{font-weight:750;color:var(--hero-ink)}
 #main > .hero p:empty{display:none}
 #main:has(> :is(#organizer,#participant):not([hidden])) > .hero{
   margin-block-end:clamp(14px,2.5vw,22px);padding:4px 0 0;
@@ -479,13 +492,13 @@ footer{inline-size:min(48rem,calc(100% - 30px));padding-inline:0}
 }
 #main:has(> :is(#organizer,#participant):not([hidden])) > .hero p{color:var(--muted)}
 #main:has(> :is(#public-library,#admin):not([hidden])) > .hero{display:none}
+#role-choices > .role-grid{gap:clamp(18px,2.8vw,28px)}
 #portals .portal-card{
-  border-radius:12px;box-shadow:none;gap:10px;padding:clamp(16px,3vw,24px)
+  background:var(--pale);border-block-start:3px solid var(--accent);border-radius:12px;
+  box-shadow:none;gap:clamp(15px,2vw,20px);
+  padding:clamp(22px,3.5vw,30px) clamp(18px,3vw,26px)
 }
-#portals .portal-card p{color:var(--muted)}
-#portals .portal-primary{
-  background:var(--pale);border-block-start:3px solid var(--accent)
-}
+#portals .portal-card p{color:var(--muted);white-space:pre-line;line-height:1.7}
 .portal-actions{display:flex;flex-wrap:wrap;gap:8px 16px;padding-block-start:16px;margin-block-start:16px;border-block-start:1px solid var(--line)}
 #portals .portal-actions button{min-block-size:44px}
 #portals button{max-inline-size:100%;overflow-wrap:anywhere}
@@ -784,7 +797,8 @@ footer{inline-size:min(48rem,calc(100% - 30px));padding-inline:0}
 <label id="warmth-setting" hidden>页面暖色程度<select id="color-warmth"><option value="gentle">轻微</option><option value="balanced">适中</option><option value="strong">偏暖</option></select></label>
 <label>文字大小<select id="text-size"><option value="normal">默认 100%</option><option value="large">较大 125%</option><option value="larger">很大 150%</option><option value="largest">最大 200%</option></select></label></div></details></div></header>
 <main id="main" tabindex="-1">
-<section class="hero"><div class="hero-copy"><h1 id="title">校园同行</h1><p id="subtitle">检查校园活动的参与障碍，确认并发布无障碍安排。</p></div></section>
+<section class="hero"><div class="hero-copy"><h1 id="title">校园同行</h1><p id="subtitle">组织者可借助 AI 核查活动方案，识别潜在无障碍风险与对应的优化方向；核实后，随活动档案公示可提供的支持与现存局限。
+参与者可在报名或到场前查看路线、已提供的支持及尚存限制，并提交需求、建议与反馈。</p></div></section>
 <section id="shared-event-view" class="card" aria-labelledby="shared-event-title" hidden>
 <div class="profile-header">
 <h1 id="shared-event-title" class="workspace-heading" tabindex="-1">活动档案</h1>
@@ -797,12 +811,12 @@ footer{inline-size:min(48rem,calc(100% - 30px));padding-inline:0}
 <h2 class="sr-only" id="portal-title" tabindex="-1">选择角色</h2>
 <div id="role-choices">
 <div class="role-grid">
-<article class="card portal-card portal-primary"><h2>组织活动</h2><p>导入策划案，查看优先改进建议，确认后发布无障碍说明。</p><button class="primary" type="button" data-role="organizer">检查活动无障碍</button></article>
-<article class="card portal-card"><h2>参加活动</h2><p>查找活动，了解现场支持和参与方式。</p><button type="button" data-role="participant">查找活动与无障碍说明</button></article>
+<article class="card portal-card"><h2>组织活动</h2><p>导入策划案或填写活动信息，AI 将核查无障碍问题与改进方案。确认可提供的支持及尚存限制后，可连同活动档案一并发布。</p><button class="primary" type="button" data-role="organizer">检查活动无障碍</button></article>
+<article class="card portal-card"><h2>参加活动</h2><p>可查询活动中的无障碍信息，支持在活动开始前提交建议与个人协助申请，活动结束后提交反馈与评价。</p><button class="primary" type="button" data-role="participant">查找活动与无障碍说明</button></article>
 </div>
 <nav class="portal-actions" aria-label="校园资源与管理">
 <button type="button" id="home-library" class="library-shortcut">打开开放云库</button>
-<button type="button" data-role="admin">资源管理与报障工单</button>
+<button type="button" data-role="admin">资源管理员入口</button>
 </nav>
 </div>
 <section id="role-access" class="card" hidden aria-labelledby="role-access-title">
@@ -1012,6 +1026,7 @@ footer{inline-size:min(48rem,calc(100% - 30px));padding-inline:0}
 </section>
 <section id="organizer-feedback" class="card workspace-panel" hidden aria-labelledby="feedback-title">
 <h2 id="feedback-title" tabindex="-1">活动反馈</h2>
+<p class="help">演示版只显示在当前浏览器提交的活动反馈和个人协助申请。</p>
 <section id="feedback-inbox" aria-label="反馈收件箱">
 <p id="feedback-count" class="help" role="status"></p>
 <div class="inbox-filters">
@@ -1095,6 +1110,7 @@ footer{inline-size:min(48rem,calc(100% - 30px));padding-inline:0}
 </div>
 <button id="participant-feedback-profile-link" type="button" class="return-action" aria-controls="profile">查看活动档案</button>
 </header>
+<p class="help">演示版的建议、协助申请和答复保存在当前浏览器。</p>
 <section class="feedback-phase" aria-labelledby="before-feedback-title">
 <h2 id="before-feedback-title" tabindex="-1">活动开始前</h2>
 <p id="before-feedback-note" class="help"></p>
@@ -1669,6 +1685,11 @@ Object.assign(en,{"检查戏剧社秋日剧场 周六场": "Review the autumn th
 Object.assign(en,{"原文有多场。保留全部识别日期，每次选择一场填入活动表单。": "The source lists multiple dates. All are kept in the preview. Choose one per event form.", "选择本次使用的场次": "Choose a performance for this form", "编辑提取结果": "Edit extracted details", "完成编辑": "Done editing", "请选择要填入表单的场次。": "Choose a performance before applying the extracted details.", "请输入有效的时分或预算。": "Enter a valid time or budget.", "编辑结果已保存，可应用到活动表单。": "Edits saved. Apply them to fill the event form."});
 Object.assign(en,{'主办方分类':'Host category','主办方名称':'Host name','按名称识别':'Infer from the host name'});
 Object.assign(en,{
+  '演示版只显示在当前浏览器提交的活动反馈和个人协助申请。':'The demo shows only event feedback and assistance requests submitted in this browser.',
+  '演示版的建议、协助申请和答复保存在当前浏览器。':'In this demo, suggestions, assistance requests, and replies are stored in this browser.',
+  '建议或需求已保存，可在当前浏览器的组织者页面查看。':'Your suggestion or request was saved. The organizer can view it in this browser.',
+  '反馈已保存，可在当前浏览器的组织者页面查看。':'Your feedback was saved. The organizer can view it in this browser.',
+  '报障已保存，可在当前浏览器的资源管理员页面查看。':'Your report was saved. A resource administrator can view it in this browser.',
   '不便开口时，输入你想说的话，可以出示文字，也可以选择「朗读文字」播放语音。':'If speaking is difficult or inconvenient, type your message. You can show it to someone or select “Speak message” to read it aloud.',
   '想说的话':'Your message'
 });
@@ -2219,15 +2240,16 @@ function updateOrganizerToolBadge(){
 
 const workspaceHeadings={check:'details-title',feedback:'feedback-title',library:'library-title',replies:'reply-inbox-title'};
 Object.assign(en,{'选择角色':'Choose a role','组织者工作区':'Organizer workspace'});
+const homeSubtitle=byId('subtitle').textContent.trim();
 Object.assign(en,{
-  '检查校园活动的参与障碍，确认并发布无障碍安排。':'Review campus events for barriers and share confirmed access arrangements.',
-  '导入策划案，查看优先改进建议，确认后发布无障碍说明。':'Import a plan, review the top recommendations, and publish confirmed access details.',
+  [homeSubtitle]:'Organizers can use AI to review event plans for potential accessibility barriers and identify ways to improve access. After verification, they can publish available support and current limitations with the event profile.\nParticipants can check arrival routes, available support, and remaining limitations before registering or arriving. They can also submit requests, suggestions, and feedback.',
+  '导入策划案或填写活动信息，AI 将核查无障碍问题与改进方案。确认可提供的支持及尚存限制后，可连同活动档案一并发布。':'Import an event plan or enter event details. AI checks for accessibility issues and suggests improvements. After confirming available support and any remaining limitations, publish those details with the event profile.',
   '检查活动无障碍':'Check event accessibility',
   '参加活动':'Attend an event',
-  '查找活动，了解现场支持和参与方式。':'Find an event and see what support is available and how to take part.',
+  '可查询活动中的无障碍信息，支持在活动开始前提交建议与个人协助申请，活动结束后提交反馈与评价。':'Find event accessibility information. Before an event, send suggestions or request personal assistance. After the event, share feedback and rate your experience.',
   '查找活动与无障碍说明':'Find events and access details',
   '校园资源与管理':'Campus resources and administration',
-  '资源管理与报障工单':'Resource management and issue tickets',
+  '资源管理员入口':'Resource administrator portal',
   '活动管理与消息':'Manage events and messages',
   '有未读':'Unread messages',
   '优先核对':'Check these first',
@@ -2921,7 +2943,7 @@ for(const [phase,fields] of Object.entries({before:['suggestion','needs'],after:
       renderParticipantSupportOptions();
     }
     if(phase==='after')recordAttendance(profileEvent);
-    setText(status,phase==='before'?'建议或需求已提交给组织者。':'反馈已提交。');
+    setText(status,phase==='before'?'建议或需求已保存，可在当前浏览器的组织者页面查看。':'反馈已保存，可在当前浏览器的组织者页面查看。');
   };
 }
 function rebuildLibrarySelect(target,source,allLabel,additional,extraLabel){
@@ -4024,6 +4046,23 @@ function mountPhotoEditor(holder,id){
   };
 }
 
+function renderHomeSubtitle(){
+  const subtitle=byId('subtitle');
+  subtitle.replaceChildren();
+  for(const [index,line] of t(homeSubtitle).split('\n').entries()){
+    if(index)subtitle.append('\n');
+    const paragraph=document.createElement('span');
+    paragraph.className='home-subtitle-line';
+    const roleName=line.match(/^(组织者|参与者|Organizers|Participants)/)?.[0]||'';
+    if(roleName){
+      const emphasis=document.createElement('strong');
+      emphasis.textContent=roleName;
+      paragraph.append(emphasis);
+    }
+    paragraph.append(line.slice(roleName.length));
+    subtitle.append(paragraph);
+  }
+}
 function renderRole(moveFocus){
   byId('public-library').hidden=!libraryOpen;
   byId('portals').hidden=Boolean(role)||libraryOpen;
@@ -4045,7 +4084,7 @@ function renderRole(moveFocus){
     if(moveFocus) byId('admin-title').focus();
   }else{
     setText('title','校园同行');
-    setText('subtitle','检查校园活动的参与障碍，确认并发布无障碍安排。');
+    renderHomeSubtitle();
     if(moveFocus) byId('portal-title').focus();
   }
 }
@@ -4193,7 +4232,7 @@ byId('report-form').onsubmit=async event=>{
   if(role!==reportingRole||!libraryOpen||librarySection!=='report')return;
   form.reset();
   refreshReportResources();
-  setText('report-status','报障已提交。');
+  setText('report-status','报障已保存，可在当前浏览器的资源管理员页面查看。');
   const status=byId('report-status');
   status.append(' ');
   element('span','工单编号',status);
